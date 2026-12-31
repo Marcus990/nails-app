@@ -34,18 +34,23 @@ function averageOf(colors: WeightedColor[]): WeightedColor {
   return { lab: [sum[0] / weight, sum[1] / weight, sum[2] / weight], weight };
 }
 
+function contrastBetween({ lab, trusted }: SampledNail, cell: number, neighbor: number): number {
+  if (trusted[neighbor] !== 1) return 0;
+  return (
+    Math.abs((lab[cell * 3] ?? 0) - (lab[neighbor * 3] ?? 0)) +
+    Math.abs((lab[cell * 3 + 1] ?? 0) - (lab[neighbor * 3 + 1] ?? 0)) +
+    Math.abs((lab[cell * 3 + 2] ?? 0) - (lab[neighbor * 3 + 2] ?? 0))
+  );
+}
+
 /** Largest colour change to a neighbour. High on edges, where the camera mixes two polishes. */
 export function edgeContrast(nail: SampledNail, cell: number): number {
-  let contrast = 0;
-  for (const neighbor of [cell - 1, cell + 1, cell - nail.width, cell + nail.width]) {
-    if (nail.trusted[neighbor] !== 1) continue;
-    const difference =
-      Math.abs((nail.lab[cell * 3] ?? 0) - (nail.lab[neighbor * 3] ?? 0)) +
-      Math.abs((nail.lab[cell * 3 + 1] ?? 0) - (nail.lab[neighbor * 3 + 1] ?? 0)) +
-      Math.abs((nail.lab[cell * 3 + 2] ?? 0) - (nail.lab[neighbor * 3 + 2] ?? 0));
-    contrast = Math.max(contrast, difference);
-  }
-  return contrast;
+  return Math.max(
+    contrastBetween(nail, cell, cell - 1),
+    contrastBetween(nail, cell, cell + 1),
+    contrastBetween(nail, cell, cell - nail.width),
+    contrastBetween(nail, cell, cell + nail.width),
+  );
 }
 
 /** 1 on flat colour, falling towards 0 on edges. */

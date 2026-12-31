@@ -99,6 +99,7 @@ export function polishDistance(first: Lab, second: Lab): number {
   const projection = deltaL * meanL + deltaA * meanA + deltaB * meanB;
   const shadingSquared = (projection * projection) / meanSquared;
   const totalSquared = deltaL * deltaL + deltaA * deltaA + deltaB * deltaB;
-  const acrossSquared = Math.max(0, totalSquared - shadingSquared);
+  // Rounding can push the shading part just above the total.
+  const acrossSquared = totalSquared > shadingSquared ? totalSquared - shadingSquared : 0;
   return Math.sqrt(acrossSquared + SHADING_WEIGHT * SHADING_WEIGHT * shadingSquared);
 }

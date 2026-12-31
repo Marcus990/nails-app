@@ -26,14 +26,14 @@ export type SampledNail = {
 
 /** Averages 0-255 RGB into `target`; false when the point is outside the photo. */
 function readBilinear(image: PixelImage, x: number, y: number, target: Float64Array): boolean {
-  if (x < 0 || y < 0 || x > image.width || y > image.height) return false;
-  // Pixel centres sit at half coordinates.
-  const left = Math.min(image.width - 1, Math.max(0, x - 0.5));
-  const top = Math.min(image.height - 1, Math.max(0, y - 0.5));
+  if (x < 0 || y < 0 || x >= image.width || y >= image.height) return false;
+  // Pixel centres sit at half coordinates. This runs for every sample, so it avoids calls.
+  const left = x < 0.5 ? 0 : x - 0.5;
+  const top = y < 0.5 ? 0 : y - 0.5;
   const column = Math.floor(left);
   const row = Math.floor(top);
-  const nextColumn = Math.min(image.width - 1, column + 1);
-  const nextRow = Math.min(image.height - 1, row + 1);
+  const nextColumn = column + 1 < image.width ? column + 1 : column;
+  const nextRow = row + 1 < image.height ? row + 1 : row;
   const weightX = left - column;
   const weightY = top - row;
   const topLeft = (row * image.width + column) * CHANNELS;
@@ -120,12 +120,14 @@ export function sampleNail(image: PixelImage, frame: NailFrame, isInside: IsInsi
 
       sum.fill(0);
       let hits = 0;
-      for (let sample = 0; sample < subsamples * subsamples; sample++) {
-        const localX = column + ((sample % subsamples) + 0.5) / subsamples - width / 2;
-        const localY = row + (Math.floor(sample / subsamples) + 0.5) / subsamples - height / 2;
-        const x = centerX + localX * cos - localY * sin;
-        const y = centerY + localX * sin + localY * cos;
-        if (readBilinear(image, x, y, sum)) hits++;
+      for (let down = 0; down < subsamples; down++) {
+        const localY = row + (down + 0.5) / subsamples - height / 2;
+        for (let across = 0; across < subsamples; across++) {
+          const localX = column + (across + 0.5) / subsamples - width / 2;
+          const x = centerX + localX * cos - localY * sin;
+          const y = centerY + localX * sin + localY * cos;
+          if (readBilinear(image, x, y, sum)) hits++;
+        }
       }
       if (hits === 0) {
         missingCount++;
