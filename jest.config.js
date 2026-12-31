@@ -15,7 +15,7 @@ module.exports = {
   testEnvironment: '@shopify/react-native-skia/jestEnv.js',
   // The Skia environment replaces React Native's, so keep the export conditions that one sets.
   testEnvironmentOptions: { customExportConditions: ['require', 'react-native'] },
-  setupFilesAfterEnv: ['@shopify/react-native-skia/jestSetup.js'],
+  setupFilesAfterEnv: ['@shopify/react-native-skia/jestSetup.js', '<rootDir>/jest.setup.js'],
   transformIgnorePatterns,
   // Reanimated needs its own resolver to load in tests; without it, gestures cannot be rendered.
   resolver: 'react-native-reanimated/jest/resolver.js',
