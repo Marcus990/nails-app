@@ -6,6 +6,7 @@ export {
   isPlausiblePointsPerMm,
   type CalibrationResult,
 } from './calibration';
+export { getDeviceScreen } from './deviceScreen';
 export {
   NAIL_SIZE_PRESETS,
   NAIL_WIDTH_LIMITS_MM,
@@ -18,3 +19,9 @@ export {
   type NailSizePreset,
   type NailWidthProblem,
 } from './nailSizes';
+export {
+  pointsPerMm,
+  type ScaleSource,
+  type ScreenScale,
+  type ScreenScaleInput,
+} from './pointsPerMm';
