@@ -39,3 +39,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Engineering standards
+
+- Solve the general case in the module that owns it. Do not patch a caller, special-case one guide or photo, or add a flag to get around a design problem. If the shared model is wrong, change the model and its tests.
+- Keep functions small and named for what they do. Prefer data over branching: extend a lookup or a union, not a chain of conditions.
+- No `any`, no unexplained casts, no magic numbers in logic. Name constants and say where a non-obvious value comes from.
+- Test behaviour through a module's public API. Cover limits and invalid input, not only the happy path. Fix a bug by first adding a test that fails.
+- Every control has an accessible label and a touch target of at least 44 points. Text uses the theme tokens and scales with system text size.
+- One concern per pull request, with small Conventional Commits. CI must pass and review comments must be resolved before merging.
+- See `docs/architecture.md` for module boundaries.

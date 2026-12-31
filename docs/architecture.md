@@ -1,0 +1,27 @@
+# Architecture
+
+Coat by Coat turns a nail design into painting steps, colours and life-size outlines.
+Everything runs on the phone; there is no server yet.
+
+## Modules
+
+| Folder               | Responsibility                                                         | Public API (`index.ts`)                                            |
+| -------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `validateGuide`                                           |
+| `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                 |
+| `src/components`     | Shared UI: `Screen`, `AppText`, `Button`, `Chip`, `Card`, `SwatchDot`  | components                                                         |
+| `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `nailAspect`, `nailOutlinePath`, `markPath` |
+| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `analyzeNails`, `buildPhotoGuide`, `loadPixels`                    |
+| `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `themes`                                     |
+| `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`                     |
+| `src/measure`        | Millimetres to screen points                                           | `pointsPerMm`, `nailSizePresets`                                   |
+| `src/features/*`     | One folder per user flow; composes the modules above                   | screens                                                            |
+| `src/app`            | Routes only. Each file renders a feature screen.                       | –                                                                  |
+
+## Rules
+
+- Features import a module through its `index.ts`, never its internals.
+- Features do not import each other. They navigate by route.
+- `domain`, `nail-art/geometry` and `photo-analysis/core` stay free of React and native imports,
+  which lint enforces, so they can be tested quickly and moved to a server later.
+- Nail coordinates are defined once, at the top of `src/domain/types.ts`.

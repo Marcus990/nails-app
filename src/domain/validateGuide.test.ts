@@ -1,0 +1,36 @@
+import { buildGuide } from './testing/buildGuide';
+import { validateGuide } from './validateGuide';
+
+describe('validateGuide', () => {
+  it('accepts a complete guide', () => {
+    expect(validateGuide(buildGuide())).toEqual([]);
+  });
+
+  it('reports layers that point at missing steps and swatches', () => {
+    const guide = buildGuide({
+      nails: [
+        { finger: 'index', layers: [{ stepId: 'x', swatchId: 'y', mark: { kind: 'fill' } }] },
+      ],
+    });
+    expect(validateGuide(guide)).toEqual(['uses unknown step "x"', 'uses unknown swatch "y"']);
+  });
+
+  it('reports layers painted out of step order', () => {
+    const guide = buildGuide();
+    guide.nails[0]!.layers.reverse();
+    expect(validateGuide(guide)).toContain('paints index layers out of step order');
+  });
+
+  it('reports invalid colours, repeated ids and missing content', () => {
+    const swatch = { id: 'base', name: 'Base', hex: 'pink' };
+    const guide = buildGuide({ swatches: [swatch, swatch], steps: [], nails: [] });
+    expect(validateGuide(guide)).toEqual(
+      expect.arrayContaining([
+        'has no steps',
+        'needs one to five nails',
+        'repeats swatch "base"',
+        'swatch "base" has an invalid colour',
+      ]),
+    );
+  });
+});
