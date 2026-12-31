@@ -7,10 +7,11 @@ const WIDTH = 320;
 
 describe('nailSetLayout', () => {
   it.each(NAIL_LENGTHS)('fits a full %s set exactly into the width', (length) => {
-    const { positions, height } = nailSetLayout(FINGERS, length, WIDTH);
+    const { positions, height, gap } = nailSetLayout(FINGERS, length, WIDTH);
     const last = positions[positions.length - 1];
 
     expect(positions.map(({ finger }) => finger)).toEqual([...FINGERS]);
+    expect(gap).toBeGreaterThan(0);
     expect(positions[0]?.x).toBeCloseTo(0);
     expect((last?.x ?? 0) + (last?.width ?? 0)).toBeCloseTo(WIDTH);
     expect(Math.min(...positions.map(({ y }) => y))).toBe(0);
@@ -18,7 +19,7 @@ describe('nailSetLayout', () => {
       const next = positions[index + 1];
       expect(nail.height / nail.width).toBeCloseTo(nailAspect(length));
       expect(nail.y + nail.height).toBeLessThanOrEqual(height);
-      if (next) expect(next.x).toBeGreaterThan(nail.x + nail.width);
+      if (next) expect(next.x).toBeCloseTo(nail.x + nail.width + gap);
     });
   });
 
@@ -51,7 +52,12 @@ describe('nailSetLayout', () => {
   });
 
   it('is empty without nails', () => {
-    expect(nailSetLayout([], 'medium', WIDTH)).toEqual({ width: WIDTH, height: 0, positions: [] });
+    expect(nailSetLayout([], 'medium', WIDTH)).toEqual({
+      width: WIDTH,
+      height: 0,
+      positions: [],
+      gap: 0,
+    });
   });
 });
 
@@ -95,6 +101,6 @@ describe('fitNailSet', () => {
   });
 
   it('is empty without nails', () => {
-    expect(fitNailSet([], 'medium', area)).toEqual({ ...area, positions: [] });
+    expect(fitNailSet([], 'medium', area)).toEqual({ ...area, positions: [], gap: 0 });
   });
 });

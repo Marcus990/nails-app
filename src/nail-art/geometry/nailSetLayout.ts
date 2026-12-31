@@ -21,7 +21,11 @@ const MIN_ROW_WIDTH = 2.5;
 const MAX_ROWS = 2;
 
 export type NailPosition = Size & { finger: Finger; x: number; y: number };
-export type NailSetLayout = Size & { positions: NailPosition[] };
+export type NailSetLayout = Size & {
+  positions: NailPosition[];
+  /** Space between neighbouring nails in a row. */
+  gap: number;
+};
 
 function inFingerOrder(fingers: readonly Finger[]): Finger[] {
   return FINGERS.filter((finger) => fingers.includes(finger));
@@ -53,7 +57,8 @@ function placeRow(
 
   const top = Math.min(...placed.map(({ y }) => y));
   const positions = placed.map((position) => ({ ...position, y: position.y - top }));
-  return { width, height: Math.max(...positions.map(({ y, height }) => y + height)), positions };
+  const height = Math.max(...positions.map((position) => position.y + position.height));
+  return { width, height, positions, gap: GAP * unit };
 }
 
 /** Places nails side by side in finger order within `width`, lined up along the cuticle. */
@@ -63,7 +68,7 @@ export function nailSetLayout(
   width: number,
 ): NailSetLayout {
   const row = inFingerOrder(fingers);
-  if (row.length === 0) return { width, height: 0, positions: [] };
+  if (row.length === 0) return { width, height: 0, positions: [], gap: 0 };
   const unit = width / Math.max(MIN_ROW_WIDTH, relativeRowWidth(row));
   return placeRow(row, length, width, unit);
 }
@@ -90,7 +95,7 @@ function stackRows(
     top += placed.height + ROW_GAP * unit;
     return moved;
   });
-  return { width, height: top - ROW_GAP * unit, positions };
+  return { width, height: top - ROW_GAP * unit, positions, gap: GAP * unit };
 }
 
 /**
@@ -114,7 +119,7 @@ export function fitNailSet(
     return { rows, width, unit: Math.min(area.width / width, area.height / height) };
   });
   const [first, ...others] = options;
-  if (!first) return { ...area, positions: [] };
+  if (!first) return { ...area, positions: [], gap: 0 };
 
   const { rows, width, unit } = others.reduce(
     (best, option) => (option.unit > best.unit ? option : best),
@@ -125,6 +130,7 @@ export function fitNailSet(
   const top = (area.height - stacked.height) / 2;
   return {
     ...area,
+    gap: stacked.gap,
     positions: stacked.positions.map((position) => ({
       ...position,
       x: position.x + left,
