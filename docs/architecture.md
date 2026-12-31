@@ -12,7 +12,7 @@ Everything runs on the phone; there is no server yet.
 | `src/components`     | Shared UI: `Screen`, `AppText`, `Button`, `Chip`, `Card`, `SwatchDot`  | components                                                                                   |
 | `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                           |
 | `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `analyzeNails`, `buildPhotoGuide`, `loadPixels`                                              |
-| `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `themes`                                                               |
+| `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                               |
 | `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                           |
 | `src/measure`        | Millimetres to screen points                                           | `pointsPerMm`, `getDeviceScreen`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints` |
 | `src/features/*`     | One folder per user flow; composes the modules above                   | screens                                                                                      |
