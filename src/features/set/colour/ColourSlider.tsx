@@ -20,7 +20,7 @@ export type ColourSliderProps = {
   max: number;
   /** Such as "120°". Shown beside the label and read by VoiceOver. */
   valueText: string;
-  /** Colours along the track from 0 to `max`, so people can see where to go. */
+  /** Two or more evenly spaced colours from 0 to `max`, so people can see where to go. */
   trackColours: readonly string[];
   onChange: (value: number) => void;
 };
@@ -84,11 +84,16 @@ export function ColourSlider({
         onResponderMove={onDrag}
         style={styles.touchArea}
       >
-        <View pointerEvents="none" style={[styles.track, { borderColor: colors.border }]}>
-          {trackColours.map((colour, index) => (
-            <View key={index} style={[styles.trackPart, { backgroundColor: colour }]} />
-          ))}
-        </View>
+        <View
+          pointerEvents="none"
+          style={[
+            styles.track,
+            {
+              borderColor: colors.border,
+              backgroundImage: `linear-gradient(to right, ${trackColours.join(', ')})`,
+            },
+          ]}
+        />
         <View
           pointerEvents="none"
           style={[
@@ -116,12 +121,9 @@ const styles = StyleSheet.create({
   track: {
     height: TRACK_HEIGHT,
     marginHorizontal: (THUMB_SIZE - TRACK_HEIGHT) / 2,
-    flexDirection: 'row',
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.pill,
-    overflow: 'hidden',
   },
-  trackPart: { flex: 1 },
   thumb: {
     position: 'absolute',
     width: THUMB_SIZE,
