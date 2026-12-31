@@ -149,9 +149,9 @@ describe('useLibrary', () => {
 
   it('changes one swatch colour and rejects anything that is not a colour', async () => {
     const app = await setUpWithSet();
-    await act(async () => app.library().changeSwatchColour('set-1', 'red', '#102030'));
+    await act(async () => app.library().changeSwatchColour('set-1', 'red', { hex: '#102030' }));
     expect(app.set().guide.swatches.map((swatch) => swatch.hex)).toEqual(['#F6CFD8', '#102030']);
-    expect(() => app.library().changeSwatchColour('set-1', 'red', 'blue')).toThrow(
+    expect(() => app.library().changeSwatchColour('set-1', 'red', { hex: 'blue' })).toThrow(
       'invalid colour',
     );
   });

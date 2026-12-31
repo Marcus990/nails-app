@@ -97,19 +97,25 @@ export function resetProgress(sets: Sets, id: string, now: string): Sets {
   );
 }
 
-/** Throws unless the colour is written as #RRGGBB. */
+/** A polish colour. Without a name, the swatch keeps the one it has. */
+export type PolishColour = { hex: string; name?: string };
+
+/** Throws unless the colour is written as #RRGGBB. A blank name keeps the old one. */
 export function changeSwatchColour(
   sets: Sets,
   id: string,
   swatchId: string,
-  hex: string,
+  { hex, name }: PolishColour,
   now: string,
 ): Sets {
   return changeSet(sets, id, now, (set) => {
     const swatch = set.guide.swatches.find((candidate) => candidate.id === swatchId);
-    if (!swatch || swatch.hex.toUpperCase() === hex.toUpperCase()) return set;
+    if (!swatch) return set;
+    const changed = { ...swatch, hex, name: name?.trim() || swatch.name };
+    const sameHex = swatch.hex.toUpperCase() === hex.toUpperCase();
+    if (sameHex && changed.name === swatch.name) return set;
     const swatches = set.guide.swatches.map((candidate) =>
-      candidate === swatch ? { ...swatch, hex } : candidate,
+      candidate === swatch ? changed : candidate,
     );
     return changeGuide(set, { swatches });
   });
