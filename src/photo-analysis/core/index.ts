@@ -1,4 +1,5 @@
 export { analyzeNails, type AnalyzeNailsInput } from './analyzeNails';
+export { mergeColors, removeColor } from './editColors';
 export { PhotoAnalysisError, type PhotoAnalysisErrorCode } from './errors';
 export {
   DETAILS,
