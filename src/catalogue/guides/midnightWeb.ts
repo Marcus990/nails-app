@@ -43,13 +43,13 @@ export const midnightWeb: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the thumb and middle nails midnight, the index and pinky nails plum and the ring nail grey mist. Use two thin coats and let each one set, because dark gel can stay soft under a thick coat.',
+      'Paint the thumb and middle nails {midnight}, the index and pinky nails {plum} and the ring nail {mist}. Use two thin coats and let each one set, because dark gel can stay soft under a thick coat.',
     ),
     {
       id: 'tips',
       title: 'Add the pointed tips',
       instruction:
-        'On the index and pinky nails, draw a midnight V from each side to the centre, then fill it up to the tip. Check that both sides start at the same height.',
+        'On the index and pinky nails, draw a {midnight} V from each side to the centre, then fill it up to the tip. Check that both sides start at the same height.',
       tool: 'liner-brush',
       needsSetting: true,
     },
@@ -57,7 +57,7 @@ export const midnightWeb: Guide = {
       id: 'spokes',
       title: 'Draw the web spokes',
       instruction:
-        'With silver, pull thin straight lines out from one point: the left cuticle corner on the thumb, and just above the centre on the middle nail. Lift the brush at the end of each line.',
+        'With {silver}, pull thin straight lines out from one point: the left cuticle corner on the thumb, and just above the centre on the middle nail. Lift the brush at the end of each line.',
       tip: 'On the full web, paint the upright line first, then divide the space evenly on each side.',
       tool: 'liner-brush',
       needsSetting: true,
@@ -75,15 +75,15 @@ export const midnightWeb: Guide = {
       id: 'spider',
       title: 'Hang the spider',
       instruction:
-        'On the ring nail, draw a midnight thread from the cuticle to the centre. Dot a large body and a small head on it, then flick four curved legs from each side.',
+        'On the ring nail, draw a {midnight} thread from the cuticle to the centre. Dot a large body and a small head on it, then flick four curved legs from each side.',
       tool: 'detail-brush',
       needsSetting: true,
     },
     {
       id: 'dew',
-      title: 'Add silver dew',
+      title: 'Add {silver} dew',
       instruction:
-        'Place one small silver dot just below the point of each V and one on the back of the spider. Keep the webs clear so their fine lines stay easy to read.',
+        'Place one small {silver} dot just below the point of each V and one on the back of the spider. Keep the webs clear so their fine lines stay easy to read.',
       tool: 'dotting-tool',
       needsSetting: true,
     },

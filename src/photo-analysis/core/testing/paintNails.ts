@@ -1,4 +1,4 @@
-import type { Finger, Point } from '@/domain/types';
+import { NAIL_ASPECT, type Finger, type Point } from '@/domain/types';
 import type { NailFrame, PixelImage } from '../types';
 
 type Rgb = [number, number, number];
@@ -19,7 +19,7 @@ export type FakeNail = {
 
 export type FakePhoto = { image: PixelImage; frames: NailFrame[] };
 
-export const ASPECT = 1.5;
+export const ASPECT = NAIL_ASPECT.medium;
 const SKIN = '#D9A58B';
 
 export const dots = (hex: string, centers: Point[], radius: number): Paint => ({

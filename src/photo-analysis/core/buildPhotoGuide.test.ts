@@ -1,5 +1,7 @@
+import { stepText } from '@/domain/stepText';
 import { validateGuide } from '@/domain/validateGuide';
-import { analyzeNails, buildPhotoGuide, removeColor } from './index';
+import { NAIL_SHAPES } from '@/domain/types';
+import { analyzeNails, buildPhotoGuide, DETAILS, removeColor } from './index';
 import { dots, frenchTip, horizontalStripe, paintNails, type FakeNail } from './testing/paintNails';
 
 const spots = [
@@ -30,19 +32,44 @@ describe('buildPhotoGuide', () => {
     expect(guide).toMatchObject({ source: 'photo', shape: 'almond', length: 'long' });
   });
 
+  it.each(NAIL_SHAPES.flatMap((shape) => DETAILS.map((detail) => [shape, detail] as const)))(
+    'builds a valid guide from a rough photo of %s nails at %s detail',
+    (shape, detail) => {
+      const photo = paintNails(
+        [
+          // A crowded print in two colours, where shapes are small and run off the nail.
+          {
+            base: '#D8A979',
+            rotation: 0.4,
+            paints: [
+              { hex: '#3A2218', covers: (x, y) => Math.sin(25 * x) * Math.sin(21 * y) > 0.3 },
+              { hex: '#FAFAFA', covers: (x, y) => Math.sin(40 * x + 9 * y) > 0.8 },
+            ],
+          },
+          // A fade, which has no painted edges at all.
+          { base: '#2B6BD0', glare: ({ y }) => Math.max(0, 0.9 - y) },
+        ],
+        { noise: 20, blurRadius: 1, nailWidth: 70 },
+      );
+      const analysis = analyzeNails({ ...photo, shape, detail });
+      expect(validateGuide(build(analysis))).toEqual([]);
+    },
+  );
+
   it('starts every nail with a full base coat', () => {
     build(busy).nails.forEach(({ layers }) => expect(layers[0]?.mark).toEqual({ kind: 'fill' }));
   });
 
-  it('gives every step a colour name, tool and instruction', () => {
-    expect(build(plain).steps).toEqual([
-      expect.objectContaining({
-        title: 'Paint the cherry red base',
-        tool: 'polish-brush',
-        instruction: expect.stringContaining('two thin coats of cherry red'),
-        needsSetting: true,
-      }),
-    ]);
+  it('gives every step a tool, and text that names its current colour', () => {
+    const { steps, swatches } = build(plain);
+    const [step] = steps;
+    expect(steps).toHaveLength(1);
+    expect(step).toMatchObject({ tool: 'polish-brush', needsSetting: true });
+    expect(stepText(step!.title, swatches)).toBe('Paint the cherry red base');
+    expect(stepText(step!.instruction, swatches)).toContain('two thin coats of cherry red');
+
+    const recoloured = swatches.map((swatch) => ({ ...swatch, name: 'Navy' }));
+    expect(stepText(step!.title, recoloured)).toBe('Paint the navy base');
   });
 
   it('uses each colour name once', () => {

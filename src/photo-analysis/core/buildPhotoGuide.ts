@@ -41,9 +41,10 @@ function estimateMinutes(steps: PaintingStep[]): number {
   return Math.ceil(minutes / MINUTES_ROUNDING) * MINUTES_ROUNDING;
 }
 
-function describeStep({ id, technique }: PaintingStep, colorName: string): Step {
+/** Names the colour by its swatch id, so the text still fits after the colour is changed. */
+function describeStep({ id, technique, swatchId }: PaintingStep): Step {
   const guide = TECHNIQUE_GUIDES[technique];
-  const color = colorName.toLowerCase();
+  const color = `{${swatchId}}`;
   return {
     id,
     title: guide.title(color),
@@ -77,7 +78,6 @@ export function buildPhotoGuide({ analysis, id, title, shape, length }: PhotoGui
   const swatches = palette
     .filter((color) => used.has(color.id))
     .map((color) => ({ id: color.id, name: color.name, hex: color.hex }));
-  const names = new Map(swatches.map((swatch) => [swatch.id, swatch.name]));
   return {
     id,
     title,
@@ -87,7 +87,7 @@ export function buildPhotoGuide({ analysis, id, title, shape, length }: PhotoGui
     shape,
     length,
     swatches,
-    steps: steps.map((step) => describeStep(step, names.get(step.swatchId) ?? '')),
+    steps: steps.map(describeStep),
     nails: nails.map(({ frameId, finger }) => ({ finger, layers: layersFor(steps, frameId) })),
   };
 }

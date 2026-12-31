@@ -23,6 +23,12 @@ describe('navigation', () => {
     expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
   });
 
+  it('shows the screen for a saved set', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/set/set-1' });
+    expect(screen).toHavePathname('/set/set-1');
+    expect(await screen.findByRole('header', { name: 'Set not found' })).toBeOnTheScreen();
+  });
+
   it('opens settings from Guides and goes back', async () => {
     await renderRouter(APP_DIR);
     await userEvent.press(screen.getByRole('button', { name: 'Settings' }));

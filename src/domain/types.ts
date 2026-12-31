@@ -69,6 +69,10 @@ export type NailArt = { finger: Finger; layers: Layer[] };
 export type Tool =
   'polish-brush' | 'liner-brush' | 'detail-brush' | 'dotting-tool' | 'sponge' | 'striping-tape';
 
+/**
+ * `title`, `instruction` and `tip` refer to a colour by swatch id in braces, as in "Add the {cherry}
+ * tips". Use `stepText` to turn them into words before showing or speaking them.
+ */
 export type Step = {
   id: string;
   title: string;

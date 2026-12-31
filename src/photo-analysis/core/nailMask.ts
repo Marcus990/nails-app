@@ -11,20 +11,21 @@ type Outline = {
 };
 
 /**
- * Rough outlines, only good enough to tell polish from background. The exact outline that the app
- * draws belongs to the nail-art module and clips whatever this module traces.
+ * Approximations of the outlines in `nail-art/geometry`, only good enough to tell polish from
+ * background. The exact outline clips whatever this module traces. The values were fitted
+ * to those outlines at every length, and a test keeps the two close.
  */
 const OUTLINES: Record<NailShape, Outline> = {
-  square: { tipWidth: 1, shoulder: 0.01, roundness: 1 },
-  squoval: { tipWidth: 0.7, shoulder: 0.18, roundness: 2 },
-  round: { tipWidth: 0, shoulder: 0.5, roundness: 2 },
-  almond: { tipWidth: 0, shoulder: 0.85, roundness: 1.8 },
-  coffin: { tipWidth: 0.5, shoulder: 1, roundness: 1 },
-  stiletto: { tipWidth: 0, shoulder: 1.2, roundness: 1.3 },
+  square: { tipWidth: 0.2, shoulder: 0.05, roundness: 2.2 },
+  squoval: { tipWidth: 0.15, shoulder: 0.2, roundness: 2.1 },
+  round: { tipWidth: 0, shoulder: 0.55, roundness: 2.1 },
+  almond: { tipWidth: 0, shoulder: 1, roundness: 1.6 },
+  coffin: { tipWidth: 0.5, shoulder: 1.2, roundness: 1.2 },
+  stiletto: { tipWidth: 0, shoulder: 1.15, roundness: 1.2 },
 };
 
 /** Depth of the curved cuticle, in nail widths. */
-const CUTICLE_DEPTH = 0.3;
+const CUTICLE_DEPTH = 0.5;
 const FULL_ROUND = 2;
 
 /** Half width of a curve that starts at 0 and reaches 0.5 after `progress` 1. */
@@ -34,9 +35,11 @@ function flare(progress: number, roundness: number): number {
 
 export function createNailMask(shape: NailShape, aspect: number): IsInside {
   const { tipWidth, shoulder, roundness } = OUTLINES[shape];
+  // On a short nail the tip only reaches down to where the cuticle starts to curve.
+  const reach = Math.min(shoulder, Math.max(CUTICLE_DEPTH, aspect - CUTICLE_DEPTH));
   return ({ x, y }) => {
     if (y < 0 || y > 1) return false;
-    const taper = flare((y * aspect) / shoulder, roundness);
+    const taper = flare((y * aspect) / reach, roundness);
     const tipHalf = tipWidth / 2 + (1 - tipWidth) * taper;
     const cuticleHalf = flare(((1 - y) * aspect) / CUTICLE_DEPTH, FULL_ROUND);
     return Math.abs(x - 0.5) <= Math.min(tipHalf, cuticleHalf);

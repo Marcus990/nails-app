@@ -22,4 +22,18 @@ describe('EmptyState', () => {
     await userEvent.press(screen.getByRole('button', { name: 'Browse guides' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('offers a second action', async () => {
+    const onPress = jest.fn();
+    await render(
+      <EmptyState
+        title="No saved sets"
+        message="Sets you save appear here."
+        action={{ label: 'Browse guides', onPress: jest.fn() }}
+        secondaryAction={{ label: 'Use a photo', onPress }}
+      />,
+    );
+    await userEvent.press(screen.getByRole('button', { name: 'Use a photo' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });

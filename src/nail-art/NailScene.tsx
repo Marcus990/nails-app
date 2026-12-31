@@ -10,6 +10,7 @@ import {
 import { useMemo } from 'react';
 
 import type { Layer, NailLength, NailShape, Swatch } from '@/domain/types';
+import { contrastRatio } from '@/theme';
 
 import {
   fadeGradient,
@@ -37,7 +38,13 @@ export type NailSceneProps = {
   stepIds?: readonly string[];
   /** Emphasise the marks of this step. */
   highlightStepId?: string;
+  /** Line around the marks of the highlighted step. It gets a halo that keeps it visible. */
+  highlightColor?: string;
   mode?: 'color' | 'outline';
+  /**
+   * Every line in outline mode, and the soft edge of the nail in colour mode. Pass the text colour of
+   * the theme, so that the nail stands out from the surface behind it.
+   */
   outlineColor?: string;
   /** Flip left and right, for decals that are applied face down. */
   mirrored?: boolean;
@@ -55,12 +62,15 @@ type PaintedLayer = {
   stepId: string;
 };
 
-const DEFAULT_OUTLINE_COLOR = '#1F1330';
-const HIGHLIGHT_HALO_COLOR = '#FFFFFF';
+/** One dark and one light colour, so that one of the two shows on any polish. */
+const DARK_INK = '#1F1330';
+const LIGHT_INK = '#FFFFFF';
 /** An unpainted natural tip, so the nail is visible before its first coat. */
 const BARE_NAIL_COLOR = '#F5E6DF';
-const EDGE_SHADE_COLOR = '#1F1330';
-const GLOSS_COLOR = '#FFFFFF';
+const EDGE_SHADE_COLOR = DARK_INK;
+const GLOSS_COLOR = LIGHT_INK;
+/** A light edge has to be stronger to separate dark polish from a dark screen. */
+const EDGE_OPACITY = { dark: 0.14, light: 0.45 } as const;
 
 /** Line widths as a share of the nail width, but never thinner than `MIN_LINE`. */
 const LINE_SHARE = 0.012;
@@ -70,6 +80,10 @@ const MIN_LINE = 1;
 
 function lineWidth(share: number, width: number): number {
   return Math.max(MIN_LINE, share * width);
+}
+
+function toneOf(color: string): 'dark' | 'light' {
+  return contrastRatio(color, DARK_INK) > contrastRatio(color, LIGHT_INK) ? 'light' : 'dark';
 }
 
 function paintLayers(
@@ -128,10 +142,18 @@ function PolishLayer({ layer }: { layer: PaintedLayer }) {
 }
 
 /**
- * Rounds the nail with darker sides and a faint rim, which also keeps white polish visible on a
+ * Rounds the nail with darker sides and a soft edge, which also keeps white polish visible on a
  * white screen, and adds one soft streak of reflected light.
  */
-function Gloss({ size: { width, height }, outline }: { size: Size; outline: string }) {
+function Gloss({
+  size: { width, height },
+  outline,
+  edgeColor,
+}: {
+  size: Size;
+  outline: string;
+  edgeColor: string;
+}) {
   const shade = [0.16, 0, 0, 0.16].map((alpha) => withAlpha(EDGE_SHADE_COLOR, alpha));
   const streak = { x: width * 0.2, y: height * 0.16, width: width * 0.13, height: height * 0.56 };
   return (
@@ -148,7 +170,7 @@ function Gloss({ size: { width, height }, outline }: { size: Size; outline: stri
         path={outline}
         style="stroke"
         strokeWidth={lineWidth(LINE_SHARE, width) * 2}
-        color={withAlpha(EDGE_SHADE_COLOR, 0.14)}
+        color={withAlpha(edgeColor, EDGE_OPACITY[toneOf(edgeColor)])}
       />
       <RoundedRect {...streak} r={streak.width / 2}>
         <LinearGradient
@@ -162,7 +184,7 @@ function Gloss({ size: { width, height }, outline }: { size: Size; outline: stri
   );
 }
 
-/** Traces the marks of a step; a light halo keeps the line visible on dark polish. */
+/** Traces the marks of a step; a halo of the opposite tone keeps the line visible on any polish. */
 function Highlight({
   layers,
   width,
@@ -172,8 +194,9 @@ function Highlight({
   width: number;
   color: string;
 }) {
+  const haloColor = toneOf(color) === 'light' ? DARK_INK : LIGHT_INK;
   const lines = [
-    { color: HIGHLIGHT_HALO_COLOR, strokeWidth: lineWidth(HALO_SHARE, width) },
+    { color: haloColor, strokeWidth: lineWidth(HALO_SHARE, width) },
     { color, strokeWidth: lineWidth(HIGHLIGHT_SHARE, width) },
   ];
   return lines.map((line) =>
@@ -199,8 +222,9 @@ export function NailScene({
   throughStepId,
   stepIds,
   highlightStepId,
+  highlightColor = DARK_INK,
   mode = 'color',
-  outlineColor = DEFAULT_OUTLINE_COLOR,
+  outlineColor = DARK_INK,
   mirrored = false,
 }: NailSceneProps) {
   const size = useMemo(() => nailSize(length, width), [length, width]);
@@ -220,7 +244,7 @@ export function NailScene({
           {painted.map((layer, index) => (
             <PolishLayer key={index} layer={layer} />
           ))}
-          <Gloss size={size} outline={outline} />
+          <Gloss size={size} outline={outline} edgeColor={outlineColor} />
         </>
       ) : (
         painted
@@ -229,7 +253,7 @@ export function NailScene({
             <Path key={index} path={path} style="stroke" strokeWidth={line} color={outlineColor} />
           ))
       )}
-      <Highlight layers={highlighted} width={width} color={outlineColor} />
+      <Highlight layers={highlighted} width={width} color={highlightColor} />
       {mode === 'outline' && (
         // Half of this line is clipped away, so the drawn edge stays exactly life-size.
         <Path path={outline} style="stroke" strokeWidth={line * 2} color={outlineColor} />

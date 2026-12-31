@@ -1,9 +1,10 @@
 import type { Point } from '@/domain/types';
 
-const SAMPLES = 16;
-
-/** Points along SVG path data made of M, L, C and Z commands, for checking bounds in tests. */
-export function pathPoints(path: string): Point[] {
+/**
+ * Points along SVG path data made of M, L, C and Z commands, for checking bounds in tests. Each
+ * curve gives `samples` points.
+ */
+export function pathPoints(path: string, samples = 16): Point[] {
   const points: Point[] = [];
   let from: Point = { x: 0, y: 0 };
   for (const [, command, args = ''] of path.matchAll(/([MLCZ])([^MLCZ]*)/g)) {
@@ -17,8 +18,8 @@ export function pathPoints(path: string): Point[] {
       points.push(from);
     } else if (command === 'C') {
       const [a, b, c, d] = [from, at(0), at(1), at(2)];
-      for (let step = 1; step <= SAMPLES; step += 1) {
-        const t = step / SAMPLES;
+      for (let step = 1; step <= samples; step += 1) {
+        const t = step / samples;
         const mix = (axis: 'x' | 'y') =>
           (1 - t) ** 3 * a[axis] +
           3 * (1 - t) ** 2 * t * b[axis] +

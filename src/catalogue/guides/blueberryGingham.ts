@@ -54,13 +54,13 @@ export const blueberryGingham: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the index nail blueberry, the pinky gingham blue and the other three cream. Use two thin coats and let each one set fully before you draw on it.',
+      'Paint the index nail {berry}, the pinky {gingham} and the other three {cream}. Use two thin coats and let each one set fully before you draw on it.',
     ),
     {
       id: 'vertical',
       title: 'Paint the long stripes',
       instruction:
-        'Thin the gingham blue with matching clear polish or clear gel until it is see-through. On the thumb and ring nails, paint four even stripes from cuticle to tip.',
+        'Thin the {gingham} with matching clear polish or clear gel until it is see-through. On the thumb and ring nails, paint four even stripes from cuticle to tip.',
       tip: 'Leave gaps the same width as the stripes. Place the two middle stripes first.',
       tool: 'liner-brush',
       needsSetting: true,
@@ -69,7 +69,7 @@ export const blueberryGingham: Guide = {
       id: 'horizontal',
       title: 'Cross the stripes',
       instruction:
-        'Once the first stripes have set, paint the same sheer blue across the nail with matching gaps. The checks turn darker wherever two stripes overlap.',
+        'Once the first stripes have set, paint the same sheer {gingham} across the nail with matching gaps. The checks turn darker wherever two stripes overlap.',
       tip: 'If the first stripes smear, stop and let them set for longer.',
       tool: 'liner-brush',
       needsSetting: true,
@@ -78,7 +78,7 @@ export const blueberryGingham: Guide = {
       id: 'berries',
       title: 'Add the blueberries',
       instruction:
-        'Use a large dotting tool to press on three touching berries on the middle nail and two near the cuticle of the thumb. Circle the tool gently to widen each dot.',
+        'Use a large dotting tool to press on three touching {berry} dots on the middle nail and two near the cuticle of the thumb. Circle the tool gently to widen each dot.',
       tool: 'dotting-tool',
       needsSetting: true,
     },
@@ -86,7 +86,7 @@ export const blueberryGingham: Guide = {
       id: 'details',
       title: 'Add crowns and leaves',
       instruction:
-        'Paint a tiny dark star in the centre of each berry with short strokes outwards from the middle. Add green leaves at the edge of each bunch.',
+        'Paint a tiny {crown} star in the centre of each berry with short strokes outwards from the middle. Add leaves in {leaf} at the edge of each bunch.',
       tool: 'detail-brush',
       needsSetting: true,
     },
@@ -94,7 +94,7 @@ export const blueberryGingham: Guide = {
       id: 'highlights',
       title: 'Add the highlights',
       instruction:
-        'Draw a short cream curve on the upper left of each berry. Dot an even cream pattern over the index nail.',
+        'Draw a short {cream} curve on the upper left of each berry. Paint an even pattern of {cream} dots over the index nail.',
       tool: 'liner-brush',
       needsSetting: true,
     },

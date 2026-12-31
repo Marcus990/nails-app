@@ -11,6 +11,8 @@ const SIMPLIFY_TOLERANCE = 0.25;
 const PADDING = 4;
 /** Loops smaller than this, in cells, are smoothing leftovers. */
 const MIN_LOOP_AREA = 2;
+/** Fewer points enclose nothing. */
+const MIN_LOOP_POINTS = 3;
 /** Nail-space decimals: finer than a pixel at any size the app draws. */
 const PRECISION = 1e4;
 
@@ -206,5 +208,6 @@ export function traceContour(filled: Uint8Array, mask: Uint8Array, width: number
         x: toNail(x, width),
         y: toNail(y, height),
       })),
-    );
+    )
+    .filter((loop) => loop.length >= MIN_LOOP_POINTS);
 }

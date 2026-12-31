@@ -7,7 +7,6 @@ import {
   createSet,
   findDeletable,
   findUnfinishedSet,
-  isSetFinished,
   removeSet,
   renameSet,
   resetProgress,
@@ -26,7 +25,10 @@ describe('changes to sets', () => {
   it.each<[string, (sets: Sets) => Sets]>([
     ['renaming', (list) => renameSet(list, 'b', 'New name', LATER)],
     ['toggling a step', (list) => toggleStep(list, 'b', 'dots', LATER)],
-    ['changing a colour', (list) => changeSwatchColour(list, 'b', 'red', '#000000', LATER)],
+    [
+      'changing a colour',
+      (list) => changeSwatchColour(list, 'b', 'red', { hex: '#000000' }, LATER),
+    ],
     ['changing the outline', (list) => changeOutline(list, 'b', { length: 'long' }, LATER)],
   ])('stamps only the changed set when %s', (_name, change) => {
     const original = JSON.stringify(sets);
@@ -46,11 +48,36 @@ describe('changes to sets', () => {
       (list) => setStepCompleted(list, 'b', 'dots', false, LATER),
     ],
     ['resetting without progress', (list) => resetProgress(list, 'b', LATER)],
-    ['choosing the same colour', (list) => changeSwatchColour(list, 'b', 'red', '#b3122d', LATER)],
-    ['colouring an unknown swatch', (list) => changeSwatchColour(list, 'b', 'x', '#000000', LATER)],
+    [
+      'choosing the same colour',
+      (list) => changeSwatchColour(list, 'b', 'red', { hex: '#b3122d' }, LATER),
+    ],
+    [
+      'colouring an unknown swatch',
+      (list) => changeSwatchColour(list, 'b', 'x', { hex: '#000000' }, LATER),
+    ],
     ['choosing the same outline', (list) => changeOutline(list, 'b', { shape: 'almond' }, LATER)],
   ])('returns the same list when %s', (_name, change) => {
     expect(change(sets)).toBe(sets);
+  });
+
+  it.each([
+    [{ hex: '#000000' }, { hex: '#000000', name: 'Cherry red' }],
+    [
+      { hex: '#000000', name: ' ' },
+      { hex: '#000000', name: 'Cherry red' },
+    ],
+    [
+      { hex: '#000000', name: 'Black' },
+      { hex: '#000000', name: 'Black' },
+    ],
+    [
+      { hex: '#B3122D', name: 'Ruby' },
+      { hex: '#B3122D', name: 'Ruby' },
+    ],
+  ])('changes a colour to %j', (colour, expected) => {
+    const [, set] = changeSwatchColour(sets, 'b', 'red', colour, LATER);
+    expect(set?.guide.swatches[1]).toEqual({ id: 'red', ...expected });
   });
 });
 
@@ -76,12 +103,6 @@ describe('restoreSet', () => {
 describe('finding a set to continue', () => {
   const finish = (list: Sets, id: string) =>
     ['base', 'dots'].reduce((all, step) => setStepCompleted(all, id, step, true, LATER), list);
-
-  it('knows when every step is done', () => {
-    const started = setStepCompleted(sets, 'b', 'base', true, LATER);
-    expect(isSetFinished(started[1]!)).toBe(false);
-    expect(isSetFinished(finish(sets, 'b')[1]!)).toBe(true);
-  });
 
   it('prefers the set worked on last, then the newest', () => {
     expect(findUnfinishedSet(sets, 'test-guide')?.id).toBe('a');

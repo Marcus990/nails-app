@@ -34,14 +34,14 @@ export const starChrome: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the thumb and middle nails metallic silver and the other three navy. Use two thin coats, brush silver from cuticle to tip in single strokes, and let each coat set.',
+      'Paint the thumb and middle nails {chrome} and the other three {night}. Use two thin coats, brush the {chrome} from cuticle to tip in single strokes, and let each coat set.',
       'Metallic polish shows brush marks. Do not go back over it once it starts to set.',
     ),
     {
       id: 'shade',
-      title: 'Shade the silver',
+      title: 'Shade the {chrome}',
       instruction:
-        'On the silver nails, sponge a little steel shadow at the tip and bright silver at the cuticle. Tap lightly so both melt into the middle.',
+        'On the {chrome} nails, sponge a little {steel} at the tip and {light} at the cuticle. Tap lightly so both melt into the middle.',
       tool: 'sponge',
       needsSetting: true,
     },
@@ -49,7 +49,7 @@ export const starChrome: Guide = {
       id: 'stars',
       title: 'Paint the stars',
       instruction:
-        'For each star, draw a fine cross, then curve the sides in to join the four points. Paint navy stars on the thumb and silver stars on the index and ring nails.',
+        'For each star, draw a fine cross, then curve the sides in to join the four points. Paint {night} stars on the thumb and {chrome} stars on the index and ring nails.',
       tip: 'Start each point at the middle and lift the brush as you pull out. That keeps the ends sharp.',
       tool: 'liner-brush',
       needsSetting: true,
@@ -58,7 +58,7 @@ export const starChrome: Guide = {
       id: 'glints',
       title: 'Add the glints',
       instruction:
-        'Place a few tiny bright silver dots between the stars on the index and ring nails, and three in a line near the cuticle of the pinky. On the middle nail, use a liner brush to pull one slim bright curve down the left side.',
+        'Place a few tiny {light} dots between the stars on the index and ring nails, and three in a line near the cuticle of the pinky. On the middle nail, use a liner brush to pull one slim {light} curve down the left side.',
       tool: 'dotting-tool',
       needsSetting: true,
     },

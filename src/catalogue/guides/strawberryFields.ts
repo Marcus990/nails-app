@@ -42,13 +42,13 @@ export const strawberryFields: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the index and pinky nails red and the other three pink. Use two thin coats and let each one set before the next.',
+      'Paint the index and pinky nails {red} and the other three {pink}. Use two thin coats and let each one set before the next.',
     ),
     {
       id: 'berries',
       title: 'Paint small strawberries',
       instruction:
-        'On the middle nail, paint three small red strawberries. Place two dots side by side, then draw them together into a soft point towards the tip.',
+        'On the middle nail, paint three small {red} strawberries. Place two dots side by side, then draw them together into a soft point towards the tip.',
       tool: 'detail-brush',
       needsSetting: true,
     },
@@ -56,7 +56,7 @@ export const strawberryFields: Guide = {
       id: 'leaves',
       title: 'Add the leaves',
       instruction:
-        'Fan five green leaves up from the cuticle on the index and pinky, and at the cuticle end of each small strawberry. Add two leaves around each blossom on the thumb and ring nails.',
+        'Fan five leaves in {leaf} up from the cuticle on the index and pinky, and at the cuticle end of each small strawberry. Add two leaves around each blossom on the thumb and ring nails.',
       tip: 'Press the brush down for the wide part of the leaf, then lift as you pull to a point.',
       tool: 'detail-brush',
       needsSetting: true,
@@ -65,7 +65,7 @@ export const strawberryFields: Guide = {
       id: 'blossoms',
       title: 'Paint the blossoms',
       instruction:
-        'On the thumb and ring nails, press five cream dots in a circle for each flower. While they are wet, drag each one gently towards the middle.',
+        'On the thumb and ring nails, press five {cream} dots in a circle for each flower. While they are wet, drag each one gently towards the middle.',
       tool: 'dotting-tool',
       needsSetting: true,
     },
@@ -73,7 +73,7 @@ export const strawberryFields: Guide = {
       id: 'seeds',
       title: 'Add seeds and centres',
       instruction:
-        'Dot cream seeds in staggered rows on every strawberry, using the smallest tool. Finish each blossom with one yellow dot in the middle.',
+        'Dot {cream} seeds in staggered rows on every strawberry, using the smallest tool. Finish each blossom with one {yellow} dot in the middle.',
       tip: 'Wipe the tool every few dots. Built-up polish makes the seeds grow.',
       tool: 'dotting-tool',
       needsSetting: true,
