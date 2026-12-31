@@ -1,12 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 
-import { AppText, Button } from '@/components';
+import { Notice } from '@/components';
 import type { PolishSystem, SavedSet } from '@/domain/types';
 import { useLibrary } from '@/library';
-import { spacing } from '@/theme';
 
 import { FinishedView } from './FinishedView';
 import { TIMER_PRESETS } from './settingTimer';
@@ -92,11 +91,10 @@ function SaveErrorNotice() {
   const { saveError, retrySave } = useLibrary();
   if (!saveError) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={styles.notice}>
-      <AppText>Your progress could not be saved on this phone.</AppText>
-      <Button label="Save again" variant="secondary" onPress={retrySave} />
-    </View>
+    <Notice
+      tone="problem"
+      message="Your progress could not be saved on this phone."
+      actions={[{ label: 'Save again', onPress: retrySave }]}
+    />
   );
 }
-
-const styles = StyleSheet.create({ notice: { gap: spacing.sm } });
