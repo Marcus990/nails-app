@@ -15,8 +15,15 @@ const EDGE_CONTRAST = 6;
 const FADE_STEP = 0.4;
 /** Fewer touching cells than this say nothing about the edge between two colours. */
 const MIN_CONTACT = 12;
+/**
+ * Two colours are one polish in changing light only if they share nails over at least this part of
+ * the rarer one. A little shine on a navy nail can look like the blue of another nail.
+ */
+const MIN_OVERLAP = 0.5;
 
 type WeightedColor = { lab: Lab; weight: number };
+/** A colour with the number of cells it covers on each nail. */
+type SpreadColor = WeightedColor & { cells: readonly number[] };
 
 function labAt(values: Float32Array, cell: number): Lab {
   return [values[cell * 3] ?? 0, values[cell * 3 + 1] ?? 0, values[cell * 3 + 2] ?? 0];
@@ -138,13 +145,19 @@ function cluster(bins: WeightedColor[], seeds: Lab[]): WeightedColor[] {
 }
 
 /** The colour change where two clusters touch, summed over all touching cells. */
-type Contact = { count: number; step: [number, number, number] };
+type Contact = {
+  count: number;
+  step: [number, number, number];
+  /** The nails on which they touch. */
+  nails: ReadonlySet<number>;
+};
 
 const contactKey = (from: number, to: number) => from * MAX_SEEDS + to;
 
 function addContact(contacts: Map<number, Contact>, key: number, added: Contact, sign: 1 | -1) {
-  const contact = contacts.get(key) ?? { count: 0, step: [0, 0, 0] };
+  const contact = contacts.get(key) ?? { count: 0, step: [0, 0, 0], nails: new Set() };
   contact.count += added.count;
+  contact.nails = new Set([...contact.nails, ...added.nails]);
   contact.step = [
     contact.step[0] + sign * added.step[0],
     contact.step[1] + sign * added.step[1],
@@ -154,12 +167,11 @@ function addContact(contacts: Map<number, Contact>, key: number, added: Contact,
 }
 
 /** Measured over four cells, so that a slightly soft photo still shows its painted edges. */
-function measureContacts(nails: SampledNail[], clusters: WeightedColor[]): Map<number, Contact> {
+function measureContacts(nails: SampledNail[], nailLabels: Uint8Array[]): Map<number, Contact> {
   const contacts = new Map<number, Contact>();
-  const centers = clusters.map(({ lab }) => lab);
-  nails.forEach((nail) => {
-    const { width, lab } = nail;
-    const labels = labelCells(nail, centers);
+  nails.forEach(({ width, lab }, nail) => {
+    const labels = nailLabels[nail] ?? new Uint8Array();
+    const touched = new Set([nail]);
     for (let cell = 0; cell < labels.length; cell++) {
       for (const stride of [1, width]) {
         const next = cell + stride;
@@ -177,15 +189,25 @@ function measureContacts(nails: SampledNail[], clusters: WeightedColor[]): Map<n
         ];
         // Stored from the lower to the higher index, so opposite sides of a shape add up.
         const key = from < to ? contactKey(from, to) : contactKey(to, from);
-        addContact(contacts, key, { count: 1, step }, from < to ? 1 : -1);
+        addContact(contacts, key, { count: 1, step, nails: touched }, from < to ? 1 : -1);
       }
     }
   });
   return contacts;
 }
 
-function fades(first: Lab, second: Lab, contact: Contact | undefined): boolean {
-  if (!contact || contact.count < MIN_CONTACT) return false;
+const sumOf = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
+
+/** Whether two colours appear side by side, in similar amounts, on the nails where they touch. */
+function overlaps(first: SpreadColor, second: SpreadColor, { nails }: Contact): boolean {
+  const shared = sumOf(
+    [...nails].map((nail) => Math.min(first.cells[nail] ?? 0, second.cells[nail] ?? 0)),
+  );
+  return shared >= MIN_OVERLAP * Math.min(sumOf(first.cells), sumOf(second.cells));
+}
+
+function fades({ lab: first }: SpreadColor, { lab: second }: SpreadColor, contact: Contact) {
+  if (contact.count < MIN_CONTACT) return false;
   const gap = [second[0] - first[0], second[1] - first[1], second[2] - first[2]] as const;
   const gapSquared = gap[0] ** 2 + gap[1] ** 2 + gap[2] ** 2;
   // Only the part of the step that leads from one colour to the other matters.
@@ -195,14 +217,35 @@ function fades(first: Lab, second: Lab, contact: Contact | undefined): boolean {
   return along < FADE_STEP * gapSquared;
 }
 
+function joinColors(first: SpreadColor, second: SpreadColor): SpreadColor {
+  const cells = first.cells.map((count, nail) => count + (second.cells[nail] ?? 0));
+  return { ...averageOf([first, second]), cells };
+}
+
 /** Repeatedly joins the closest pair of clusters that count as the same polish. */
 function mergeSimilar(
   nails: SampledNail[],
   clusters: WeightedColor[],
   settings: DetailSettings,
 ): WeightedColor[] {
-  const contacts = measureContacts(nails, clusters);
-  const merged = new Map(clusters.map((color, index) => [index, color]));
+  const centers = clusters.map(({ lab }) => lab);
+  const labels = nails.map((nail) => labelCells(nail, centers));
+  const contacts = measureContacts(nails, labels);
+  const merged = new Map<number, SpreadColor>(
+    clusters.map((color, index) => [
+      index,
+      {
+        ...color,
+        cells: labels.map((nail) => nail.filter((label) => label === index).length),
+      },
+    ]),
+  );
+  const isOnePolish = (into: number, first: SpreadColor, from: number, second: SpreadColor) => {
+    const contact = contacts.get(contactKey(into, from));
+    return (
+      contact !== undefined && fades(first, second, contact) && overlaps(first, second, contact)
+    );
+  };
   for (;;) {
     let closest: { from: number; into: number } | undefined;
     let shortest = Infinity;
@@ -213,8 +256,7 @@ function mergeSimilar(
         if (distance >= shortest) return;
         const isSame =
           distance < settings.mergeDistance ||
-          (distance < settings.fadeDistance &&
-            fades(first.lab, second.lab, contacts.get(contactKey(into, from))));
+          (distance < settings.fadeDistance && isOnePolish(into, first, from, second));
         if (!isSame) return;
         shortest = distance;
         closest = { from, into };
@@ -223,8 +265,8 @@ function mergeSimilar(
     if (!closest) return [...merged.values()];
 
     const { from, into } = closest;
-    const pair = [merged.get(into), merged.get(from)].filter((color) => color !== undefined);
-    merged.set(into, averageOf(pair));
+    const [kept, joined] = [merged.get(into), merged.get(from)];
+    if (kept && joined) merged.set(into, joinColors(kept, joined));
     merged.delete(from);
     merged.forEach((_, other) => {
       if (other === into) return;
