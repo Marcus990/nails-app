@@ -4,3 +4,5 @@ export { Card, type CardProps } from './Card';
 export { Chip, type ChipProps } from './Chip';
 export { Icon, type IconName, type IconProps } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { ProgressBar, type ProgressBarProps } from './ProgressBar';
+export { SwatchDot, type SwatchDotProps } from './SwatchDot';
