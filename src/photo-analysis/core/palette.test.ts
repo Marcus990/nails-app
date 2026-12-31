@@ -65,6 +65,16 @@ describe('findPalette', () => {
     expect(paletteOf(nails)).toHaveLength(1);
   });
 
+  it('keeps navy and blue nails apart when shine makes a little of the navy look blue', () => {
+    const shine = ({ x, y }: { x: number; y: number }) =>
+      0.2 * Math.exp(-(((x - 0.3) / 0.12) ** 2) - ((y - 0.3) / 0.2) ** 2);
+    const palette = paletteOf([{ base: '#3A4C8F', glare: shine }, { base: '#5170A5' }], {
+      noise: 6,
+    });
+    expect(missBy(palette, '#3A4C8F')).toBeLessThan(5);
+    expect(missBy(palette, '#5170A5')).toBeLessThan(5);
+  });
+
   it('keeps more colours at higher detail', () => {
     const nail = { base: '#F3C6CF', paints: [dots('#F3B4C4', [{ x: 0.5, y: 0.5 }], 0.2)] };
     expect(paletteOf([nail], { detail: 'simple' })).toHaveLength(1);
