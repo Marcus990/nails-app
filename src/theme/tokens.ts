@@ -35,6 +35,14 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as cons
 
 export const radius = { sm: 10, md: 16, lg: 24, pill: 999 } as const;
 
+/** Minimum heights for anything that can be pressed, in points. */
+export const touchTarget = {
+  /** Smallest size allowed by Apple's Human Interface Guidelines. */
+  minimum: 44,
+  /** For main actions, which people may press with wet polish on their hands. */
+  comfortable: 52,
+} as const;
+
 export const typography = {
   display: { fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -0.8 },
   title: { fontSize: 24, lineHeight: 29, fontWeight: '700', letterSpacing: -0.4 },
