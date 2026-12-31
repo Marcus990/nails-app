@@ -113,7 +113,7 @@ export const goldCountdown: Guide = {
       finger: 'index',
       layers: [
         ...paint('base', 'black', { kind: 'fill' }),
-        ...paint('glitter', 'gold', { kind: 'fill' }, { fade: { from: 'tip', extent: 0.6 } }),
+        ...paint('glitter', 'gold', { kind: 'fill' }, { fade: { from: 'tip', extent: 1.1 } }),
       ],
     },
     {

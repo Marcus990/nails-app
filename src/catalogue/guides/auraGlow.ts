@@ -5,8 +5,8 @@ import { baseCoats, topCoat } from '../builders/steps';
 
 const fill: Mark = { kind: 'fill' };
 const glow = (extent: number): { fade: Fade } => ({ fade: { from: 'center', extent } });
-const halo = glow(0.62);
-const core = glow(0.36);
+const halo = glow(0.72);
+const core = glow(0.44);
 
 const auraNail = (
   finger: NailArt['finger'],

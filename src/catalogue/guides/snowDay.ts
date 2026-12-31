@@ -127,7 +127,7 @@ export const snowDay: Guide = {
       finger: 'thumb',
       layers: [
         ...paint('base', 'ice', { kind: 'fill' }),
-        ...paint('fade', 'dusk', { kind: 'fill' }, { fade: { from: 'tip', extent: 0.7 } }),
+        ...paint('fade', 'dusk', { kind: 'fill' }, { fade: { from: 'tip', extent: 1.25 } }),
         ...paint('trees', 'pine', forest),
         ...paint('drifts', 'snow', snowdrift(0.8, 0.74, 0.86)),
         ...paint('snowfall', 'snow', thumbSnow),
@@ -141,7 +141,7 @@ export const snowDay: Guide = {
       finger: 'middle',
       layers: [
         ...paint('base', 'ice', { kind: 'fill' }),
-        ...paint('fade', 'dusk', { kind: 'fill' }, { fade: { from: 'tip', extent: 0.8 } }),
+        ...paint('fade', 'dusk', { kind: 'fill' }, { fade: { from: 'tip', extent: 1.4 } }),
       ],
     },
     {

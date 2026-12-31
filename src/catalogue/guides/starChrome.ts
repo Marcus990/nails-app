@@ -10,8 +10,8 @@ const star = (center: Point, radius: number): Mark => ({ kind: 'star', center, r
 /** Silver with a darker tip and a bright cuticle end, the way chrome reflects a room. */
 const chromeBase: Layer[] = [
   ...paint('base', 'chrome', { kind: 'fill' }),
-  ...paint('shade', 'steel', { kind: 'fill' }, { fade: { from: 'tip', extent: 0.55 } }),
-  ...paint('shade', 'light', { kind: 'fill' }, { fade: { from: 'cuticle', extent: 0.5 } }),
+  ...paint('shade', 'steel', { kind: 'fill' }, { fade: { from: 'tip', extent: 1 } }),
+  ...paint('shade', 'light', { kind: 'fill' }, { fade: { from: 'cuticle', extent: 0.9 } }),
 ];
 
 /** A slim reflection down the left side, following the edge of the nail. */
