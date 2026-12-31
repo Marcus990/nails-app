@@ -1,6 +1,6 @@
-import { Group } from '@shopify/react-native-skia';
+import { AlphaType, ColorType, Group } from '@shopify/react-native-skia';
 
-import { drawOffscreen, imageFromPixels, type Pixel } from '@/nail-art/testing/drawOffscreen';
+import { drawOffscreen, offscreenSkia, type Pixel } from '@/nail-art/testing/drawOffscreen';
 import type { NailFrame } from '@/photo-analysis';
 
 import { createStage, frameOnStage } from './frameGeometry';
@@ -30,9 +30,18 @@ function photoPixels(): Uint8Array {
   return data;
 }
 
+async function photoImage() {
+  const skia = await offscreenSkia();
+  return skia.Image.MakeImage(
+    { ...photo, colorType: ColorType.RGBA_8888, alphaType: AlphaType.Unpremul },
+    skia.Data.fromBytes(photoPixels()),
+    photo.width * 4,
+  );
+}
+
 describe('PhotoNailScene', () => {
   it('turns the nail upright: tip up, and not mirrored', async () => {
-    const image = await imageFromPixels(photoPixels(), photo);
+    const image = await photoImage();
     const size = { width: 80, height: 140 };
     const drawing = await drawOffscreen(
       <PhotoNailScene

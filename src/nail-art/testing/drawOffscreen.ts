@@ -1,4 +1,3 @@
-import { AlphaType, ColorType, type SkImage } from '@shopify/react-native-skia';
 import {
   drawOffscreen as draw,
   getSkiaExports,
@@ -37,20 +36,6 @@ async function withoutActWarnings<T>(run: () => Promise<T>): Promise<T> {
 }
 
 let canvasKit: Promise<void> | undefined;
-
-/** An image that `drawOffscreen` can draw, from RGBA pixels. */
-export async function imageFromPixels(data: Uint8Array, { width, height }: Size): Promise<SkImage> {
-  canvasKit ??= loadCanvasKit();
-  await canvasKit;
-  const { Skia } = getSkiaExports();
-  const image = Skia.Image.MakeImage(
-    { width, height, colorType: ColorType.RGBA_8888, alphaType: AlphaType.Unpremul },
-    Skia.Data.fromBytes(data),
-    width * 4,
-  );
-  if (!image) throw new Error('Could not make the image');
-  return image;
-}
 
 /** The Skia that `drawOffscreen` draws with. Use it to make fonts and paragraphs for a drawing. */
 export async function offscreenSkia() {
