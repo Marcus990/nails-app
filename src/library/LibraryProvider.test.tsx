@@ -192,6 +192,7 @@ describe('useLibrary', () => {
 
   it('reads back every kind of mark', async () => {
     const center = { x: 0.5, y: 0.5 };
+    const triangle = [center, { x: 0.7, y: 0.5 }, { x: 0.6, y: 0.7 }];
     const marks: { [Kind in Mark['kind']]: Extract<Mark, { kind: Kind }> } = {
       fill: { kind: 'fill' },
       french: { kind: 'french', depth: 0.2, style: 'smile' },
@@ -204,8 +205,8 @@ describe('useLibrary', () => {
       leaf: { kind: 'leaf', base: center, length: 0.3, angle: 45 },
       checks: { kind: 'checks', columns: 4 },
       bands: { kind: 'bands', direction: 'vertical', count: 3, width: 0.1 },
-      blob: { kind: 'blob', points: [center] },
-      contour: { kind: 'contour', loops: [[center]] },
+      blob: { kind: 'blob', points: triangle },
+      contour: { kind: 'contour', loops: [triangle] },
     };
     const layers = Object.values(marks).map((mark) => ({
       stepId: 'base',

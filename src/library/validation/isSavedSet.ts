@@ -1,4 +1,5 @@
 import {
+  FRENCH_STYLES,
   FINGERS,
   NAIL_LENGTHS,
   NAIL_SHAPES,
@@ -40,7 +41,7 @@ const markGuards: { [Kind in Mark['kind']]: Guard<MarkOf<Kind>> } = {
   french: shapeOf<MarkOf<'french'>>({
     kind: oneOf(['french']),
     depth: isNumber,
-    style: oneOf(['smile', 'v', 'side']),
+    style: oneOf(FRENCH_STYLES),
   }),
   dots: shapeOf<MarkOf<'dots'>>({
     kind: oneOf(['dots']),
