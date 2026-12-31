@@ -6,7 +6,10 @@ import { bowSeason } from './guides/bowSeason';
 import { checkerHeart } from './guides/checkerHeart';
 import { cherryMilk } from './guides/cherryMilk';
 import { daisyMeadow } from './guides/daisyMeadow';
+import { goldCountdown } from './guides/goldCountdown';
+import { midnightWeb } from './guides/midnightWeb';
 import { snowDay } from './guides/snowDay';
+import { starChrome } from './guides/starChrome';
 import { strawberryFields } from './guides/strawberryFields';
 import { tortoiseshell } from './guides/tortoiseshell';
 
@@ -14,20 +17,25 @@ import { tortoiseshell } from './guides/tortoiseshell';
 export const guides: readonly Guide[] = [
   cherryMilk,
   bowSeason,
+  midnightWeb,
   blueberryGingham,
   daisyMeadow,
+  starChrome,
   snowDay,
   strawberryFields,
   tortoiseshell,
   auraGlow,
   checkerHeart,
+  goldCountdown,
 ];
 
 export const themes: readonly { id: Theme; name: string }[] = [
   { id: 'sweet', name: 'Sweet' },
+  { id: 'dark', name: 'Dark' },
   { id: 'retro', name: 'Retro' },
   { id: 'nature', name: 'Nature' },
   { id: 'winter', name: 'Winter' },
+  { id: 'party', name: 'Party' },
 ];
 
 export function getGuide(id: string): Guide | undefined {
