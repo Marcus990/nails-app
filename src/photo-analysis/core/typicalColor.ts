@@ -20,7 +20,11 @@ function lowerHalf(samples: Sample[], measure: (sample: Sample) => number): Samp
  * The colour of a polish as it looks in the bottle. Edges are left out because the camera blends
  * them with the next colour, and the darker half because the sides of a curved nail are in shadow.
  */
-export function typicalColor(nails: SampledNail[], labels: Uint8Array[], label: number): Lab {
+export function typicalColor(
+  nails: readonly SampledNail[],
+  labels: readonly Uint8Array[],
+  label: number,
+): Lab {
   const samples: Sample[] = [];
   nails.forEach((nail, index) =>
     labels[index]?.forEach((value, cell) => {

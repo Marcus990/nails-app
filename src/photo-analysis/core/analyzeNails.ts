@@ -11,6 +11,7 @@ import { createNailMask } from './nailMask';
 import { findPalette, labelCells } from './palette';
 import { assembleAnalysis } from './planSteps';
 import { sampleNail, type SampledNail } from './sampleNail';
+import { removeShine } from './shine';
 import { typicalColor } from './typicalColor';
 import type { Detail, IsInside, NailFrame, PhotoAnalysis, PixelImage } from './types';
 
@@ -49,7 +50,7 @@ function checkInput(image: PixelImage, frames: readonly NailFrame[]): void {
 }
 
 /** Renumbers the labels in use from the most to the least common. */
-function rankLabels(labels: Uint8Array[]): number[] {
+function rankLabels(labels: readonly Uint8Array[]): number[] {
   const counts = new Map<number, number>();
   labels.forEach((nail) =>
     nail.forEach((label) => {
@@ -94,8 +95,15 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
     maskLabels(nailLabels, nails[index]?.mask ?? nailLabels),
   );
 
-  const ranked = rankLabels(masked);
-  const labs = ranked.map((label) => typicalColor(nails, masked, label));
+  yield;
+
+  const unlit = removeShine(
+    { nails, labels: masked },
+    found.map((_, label) => typicalColor(nails, masked, label)),
+  );
+  yield;
+  const ranked = rankLabels(unlit.labels);
+  const labs = ranked.map((label) => typicalColor(unlit.nails, unlit.labels, label));
   const names = nameColors(labs);
   const colors = labs.map((lab, index) => ({
     id: `color-${index + 1}`,
@@ -109,7 +117,7 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
       frameId: frame.id,
       finger: frame.finger,
       gridWidth: width,
-      labels: (masked[index] ?? new Uint8Array()).map((label) =>
+      labels: (unlit.labels[index] ?? new Uint8Array()).map((label) =>
         label === UNKNOWN ? UNKNOWN : ranked.indexOf(label),
       ),
     })),

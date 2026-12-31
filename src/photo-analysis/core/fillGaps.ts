@@ -1,6 +1,8 @@
+import { polishDistance } from './color';
 import { findComponents, forEachNeighbor, UNKNOWN, type Component, type Components } from './grid';
+import type { Lab } from './types';
 
-export type GapOptions = {
+type GapOptions = {
   /** How unlike the removed colour a label is. Labels with a lower value grow further. */
   differenceOf: (label: number) => number;
   /** Used for a gap that is the background of the shapes in it. */
@@ -75,7 +77,7 @@ function growInto(
  * larger than all the shapes it touches together is their background instead, so it is repainted
  * in one colour and the shapes keep their size.
  */
-export function fillGaps(
+function fillGaps(
   labels: Uint8Array,
   width: number,
   removed: number,
@@ -99,4 +101,26 @@ export function fillGaps(
     else growInto(result, edges, isGap, width, differenceOf);
   });
   return result;
+}
+
+/**
+ * Removes a colour that is not polish from every nail. The colours around it grow into the gap.
+ * Where it was the background, the most similar of the `others` replaces it. Without others there
+ * is nothing to put in its place, so the result is undefined.
+ */
+export function removeLabel(
+  nails: readonly { labels: Uint8Array; width: number }[],
+  colors: readonly Lab[],
+  removed: number,
+  others: readonly number[],
+): Uint8Array[] | undefined {
+  const differenceOf = (label: number) => {
+    const [first, second] = [colors[removed], colors[label]];
+    return first && second ? polishDistance(first, second) : Infinity;
+  };
+  const [background] = [...others].sort((a, b) => differenceOf(a) - differenceOf(b));
+  if (background === undefined) return undefined;
+  return nails.map(({ labels, width }) =>
+    fillGaps(labels, width, removed, { differenceOf, background }),
+  );
 }
