@@ -1,4 +1,4 @@
-import { AppText, Button } from '@/components';
+import { Button, Notice } from '@/components';
 import type { Guide } from '@/domain/types';
 
 import { usePainting } from './usePainting';
@@ -9,12 +9,11 @@ export function PaintingActions({ guide }: { guide: Guide }) {
 
   if (status === 'error') {
     return (
-      <>
-        <AppText accessibilityRole="alert">
-          Your saved sets did not load, so painting cannot start yet.
-        </AppText>
-        <Button label="Try again" onPress={retryLoad} />
-      </>
+      <Notice
+        tone="problem"
+        message="Your saved sets did not load, so painting cannot start yet."
+        actions={[{ label: 'Try again', onPress: retryLoad }]}
+      />
     );
   }
   if (resume) {

@@ -73,6 +73,8 @@ describe('GuideScreen', () => {
     await openGuide();
     await userEvent.press(await screen.findByRole('button', { name: 'Continue painting' }));
     expect(screen).toHavePathname('/paint/started');
+    // The paint screen opens at the first step that is not done.
+    expect(screen.getByRole('header', { name: guide.steps[1]!.title })).toBeOnTheScreen();
     expect(await storedSets()).toHaveLength(2);
   });
 
