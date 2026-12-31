@@ -5,21 +5,26 @@ import { spacing } from '@/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
+type EmptyStateAction = { label: string; onPress: () => void };
+
 export type EmptyStateProps = {
   title: string;
   message: string;
-  action?: { label: string; onPress: () => void };
+  action?: EmptyStateAction;
+  /** A second way to fill the screen, shown after `action`. */
+  secondaryAction?: EmptyStateAction;
 };
 
 /** Says what belongs on an empty screen and, where possible, how to fill it. */
-export function EmptyState({ title, message, action }: EmptyStateProps) {
+export function EmptyState({ title, message, action, secondaryAction }: EmptyStateProps) {
   return (
     <View style={styles.container}>
       <AppText variant="heading">{title}</AppText>
       <AppText tone="muted">{message}</AppText>
-      {action && (
-        <View style={styles.action}>
-          <Button label={action.label} onPress={action.onPress} />
+      {(action || secondaryAction) && (
+        <View style={styles.actions}>
+          {action && <Button {...action} />}
+          {secondaryAction && <Button {...secondaryAction} variant="secondary" />}
         </View>
       )}
     </View>
@@ -28,5 +33,5 @@ export function EmptyState({ title, message, action }: EmptyStateProps) {
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm, paddingVertical: spacing.lg },
-  action: { alignItems: 'flex-start', paddingTop: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.sm },
 });
