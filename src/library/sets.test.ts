@@ -6,6 +6,8 @@ import {
   changeSwatchColour,
   createSet,
   findDeletable,
+  findUnfinishedSet,
+  isSetFinished,
   removeSet,
   renameSet,
   resetProgress,
@@ -68,5 +70,28 @@ describe('restoreSet', () => {
     const added = createSet(buildGuide(), 'd', LATER);
     const restored = restoreSet(addSet(removeSet(sets, 'a'), added), deleted);
     expect(restored.map((set) => set.id).sort()).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
+describe('finding a set to continue', () => {
+  const finish = (list: Sets, id: string) =>
+    ['base', 'dots'].reduce((all, step) => setStepCompleted(all, id, step, true, LATER), list);
+
+  it('knows when every step is done', () => {
+    const started = setStepCompleted(sets, 'b', 'base', true, LATER);
+    expect(isSetFinished(started[1]!)).toBe(false);
+    expect(isSetFinished(finish(sets, 'b')[1]!)).toBe(true);
+  });
+
+  it('prefers the set worked on last, then the newest', () => {
+    expect(findUnfinishedSet(sets, 'test-guide')?.id).toBe('a');
+    const started = setStepCompleted(sets, 'c', 'base', true, LATER);
+    expect(findUnfinishedSet(started, 'test-guide')?.id).toBe('c');
+  });
+
+  it('ignores finished sets and sets of other guides', () => {
+    const allFinished = ['a', 'b', 'c'].reduce(finish, sets);
+    expect(findUnfinishedSet(allFinished, 'test-guide')).toBeUndefined();
+    expect(findUnfinishedSet(sets, 'other-guide')).toBeUndefined();
   });
 });
