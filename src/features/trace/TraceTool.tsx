@@ -73,7 +73,13 @@ export function TraceTool({ guide, settings, initial }: TraceToolProps) {
   return (
     <View style={styles.screen}>
       <Stack.Screen
-        options={{ headerShown: !locked, gestureEnabled: !locked, autoHideHomeIndicator: locked }}
+        options={{
+          // The drawing needs the room a title of its own would take.
+          title: guide.title,
+          headerShown: !locked,
+          gestureEnabled: !locked,
+          autoHideHomeIndicator: locked,
+        }}
       />
       <StatusBar hidden={locked} />
       <SafeAreaView edges={{ top: true }}>
