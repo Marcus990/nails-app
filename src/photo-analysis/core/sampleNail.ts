@@ -1,6 +1,6 @@
 import { rgbToLab } from './color';
 import { PhotoAnalysisError } from './errors';
-import type { IsInside, NailFrame, PixelImage } from './types';
+import type { IsInside, Lab, NailFrame, PixelImage } from './types';
 
 /** Cells across each nail. A 0.4 mm line on a 12 mm nail is about three cells. */
 export const GRID_WIDTH = 96;
@@ -23,6 +23,11 @@ export type SampledNail = {
   /** 1 where the colour can be relied on. Always 0 outside the mask. */
   trusted: Uint8Array;
 };
+
+/** The colour of one cell. */
+export function labAt({ lab }: Pick<SampledNail, 'lab'>, cell: number): Lab {
+  return [lab[cell * 3] ?? 0, lab[cell * 3 + 1] ?? 0, lab[cell * 3 + 2] ?? 0];
+}
 
 /** Averages 0-255 RGB into `target`; false when the point is outside the photo. */
 function readBilinear(image: PixelImage, x: number, y: number, target: Float64Array): boolean {

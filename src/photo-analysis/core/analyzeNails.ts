@@ -1,4 +1,5 @@
 import type { NailShape } from '@/domain/types';
+import { distrustBlur } from './blur';
 import { cleanLabels, dropRareColors } from './cleanLabels';
 import { labToHex } from './color';
 import { nameColors } from './colorNames';
@@ -65,7 +66,9 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
   const settings = DETAIL_SETTINGS[detail];
   const nails: SampledNail[] = [];
   for (const frame of frames) {
-    nails.push(distrustGlare(sampleNail(image, frame, createMask(shape, frame.aspect))));
+    nails.push(
+      distrustBlur(distrustGlare(sampleNail(image, frame, createMask(shape, frame.aspect)))),
+    );
     yield;
   }
   const areas = nails.map(({ mask }) => mask.reduce((sum, inside) => sum + inside, 0));

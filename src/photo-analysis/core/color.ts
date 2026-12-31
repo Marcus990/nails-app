@@ -76,6 +76,16 @@ export function labDistance(first: Lab, second: Lab): number {
   return Math.hypot(first[0] - second[0], first[1] - second[1], first[2] - second[2]);
 }
 
+/** How far a mix may sit from the straight line between two colours, as a share of their gap. */
+const MAX_MIX_OFFSET = 0.3;
+
+/** Whether a colour could be the camera's mix of two others. */
+export function isMixOf(color: Lab, first: Lab, second: Lab): boolean {
+  const gap = labDistance(first, second);
+  const detour = labDistance(color, first) + labDistance(color, second) - gap;
+  return detour < gap * MAX_MIX_OFFSET;
+}
+
 /** How much a pure change of exposure counts, compared with a change of hue or saturation. */
 const SHADING_WEIGHT = 0.4;
 
