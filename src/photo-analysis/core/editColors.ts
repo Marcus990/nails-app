@@ -1,6 +1,5 @@
-import { polishDistance } from './color';
 import { PhotoAnalysisError } from './errors';
-import { fillGaps } from './fillGaps';
+import { removeLabel } from './fillGaps';
 import { assembleAnalysis } from './planSteps';
 import type { PhotoAnalysis } from './types';
 
@@ -34,20 +33,18 @@ export function mergeColors(
  */
 export function removeColor(analysis: PhotoAnalysis, swatchId: string): PhotoAnalysis {
   const removed = labelOf(analysis, swatchId);
-  const differenceOf = (label: number) => {
-    const [first, second] = [analysis.colors[removed], analysis.colors[label]];
-    return first && second ? polishDistance(first.lab, second.lab) : Infinity;
-  };
-  const [background] = analysis.palette
+  const others = analysis.palette
     .filter(({ id }) => id !== swatchId)
-    .map(({ id }) => labelOf(analysis, id))
-    .sort((a, b) => differenceOf(a) - differenceOf(b));
-  if (background === undefined) throw new PhotoAnalysisError('last-color');
+    .map(({ id }) => labelOf(analysis, id));
+  const filled = removeLabel(
+    analysis.nails.map(({ labels, gridWidth }) => ({ labels, width: gridWidth })),
+    analysis.colors.map(({ lab }) => lab),
+    removed,
+    others,
+  );
+  if (!filled) throw new PhotoAnalysisError('last-color');
   return assembleAnalysis(
     analysis.colors,
-    analysis.nails.map((nail) => ({
-      ...nail,
-      labels: fillGaps(nail.labels, nail.gridWidth, removed, { differenceOf, background }),
-    })),
+    analysis.nails.map((nail, index) => ({ ...nail, labels: filled[index] ?? nail.labels })),
   );
 }

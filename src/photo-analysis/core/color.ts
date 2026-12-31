@@ -37,29 +37,37 @@ function inverseLabCurve(value: number): number {
   return cube > EPSILON ? cube : (116 * value - LIGHTNESS_OFFSET) / KAPPA;
 }
 
-/** Channels run 0-255 and may be fractional. */
-export function rgbToLab(red: number, green: number, blue: number): Lab {
-  const r = toLinear(red);
-  const g = toLinear(green);
-  const b = toLinear(blue);
+/** Amounts of red, green and blue light, 0-1. Light adds up on this scale. */
+type LinearRgb = readonly [red: number, green: number, blue: number];
+
+function linearToLab([r, g, b]: LinearRgb): Lab {
   const x = labCurve((0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / WHITE_X);
   const y = labCurve(0.2126729 * r + 0.7151522 * g + 0.072175 * b);
   const z = labCurve((0.0193339 * r + 0.119192 * g + 0.9503041 * b) / WHITE_Z);
   return [116 * y - LIGHTNESS_OFFSET, 500 * (x - y), 200 * (y - z)];
 }
 
-/** `#RRGGBB`. Colours outside sRGB are clamped. */
-export function labToHex([lightness, a, b]: Lab): string {
+/** Values lie outside 0-1 for colours that a screen cannot show. */
+function labToLinear([lightness, a, b]: Lab): LinearRgb {
   const fy = (lightness + LIGHTNESS_OFFSET) / 116;
   const x = inverseLabCurve(fy + a / 500) * WHITE_X;
   const y = inverseLabCurve(fy);
   const z = inverseLabCurve(fy - b / 200) * WHITE_Z;
-  const channels = [
+  return [
     3.2404542 * x - 1.5371385 * y - 0.4985314 * z,
     -0.969266 * x + 1.8760108 * y + 0.041556 * z,
     0.0556434 * x - 0.2040259 * y + 1.0572252 * z,
   ];
-  return `#${channels
+}
+
+/** Channels run 0-255 and may be fractional. */
+export function rgbToLab(red: number, green: number, blue: number): Lab {
+  return linearToLab([toLinear(red), toLinear(green), toLinear(blue)]);
+}
+
+/** `#RRGGBB`. Colours outside sRGB are clamped. */
+export function labToHex(lab: Lab): string {
+  return `#${labToLinear(lab)
     .map((channel) => fromLinear(channel).toString(16).padStart(2, '0'))
     .join('')
     .toUpperCase()}`;
@@ -112,4 +120,34 @@ export function polishDistance(first: Lab, second: Lab): number {
   // Rounding can push the shading part just above the total.
   const acrossSquared = totalSquared > shadingSquared ? totalSquared - shadingSquared : 0;
   return Math.sqrt(acrossSquared + SHADING_WEIGHT * SHADING_WEIGHT * shadingSquared);
+}
+
+/**
+ * How brightly the polish under a reflection may be lit, compared with the rest of it. Metallic
+ * polish reflects light in its own colour, so it can look several times as bright.
+ */
+const LIGHT_UNDER_SHINE = [0.6, 0.8, 1, 1.2, 1.4, 1.7, 2, 2.4, 2.8];
+/** White light that a reflection adds, as a share of the brightest the camera records. */
+const ADDED_LIGHT_STEP = 0.02;
+
+/**
+ * How far a colour is from the best match for a polish with white light reflected on it. A camera
+ * cuts off light that is too bright, which is why strong reflections lose their tint.
+ */
+export function shineDistance(color: Lab, polish: Lab): number {
+  const under = labToLinear(polish);
+  const lit = (channel: number, light: number, added: number) =>
+    Math.min(1, Math.max(0, channel * light + added));
+  let shortest = Infinity;
+  LIGHT_UNDER_SHINE.forEach((light) => {
+    for (let added = ADDED_LIGHT_STEP; added <= 1; added += ADDED_LIGHT_STEP) {
+      const shine = linearToLab([
+        lit(under[0], light, added),
+        lit(under[1], light, added),
+        lit(under[2], light, added),
+      ]);
+      shortest = Math.min(shortest, labDistance(color, shine));
+    }
+  });
+  return shortest;
 }
