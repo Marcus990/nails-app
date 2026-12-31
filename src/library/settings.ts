@@ -1,5 +1,10 @@
-import { type NailSizes, type PolishSystem, type Settings } from '@/domain/types';
-import { isPlausiblePointsPerMm, nailSizePresets, validateNailSizes } from '@/measure';
+import {
+  type NailSizes,
+  type PolishSystem,
+  type ScreenCalibration,
+  type Settings,
+} from '@/domain/types';
+import { isPlausibleCalibration, nailSizePresets, validateNailSizes } from '@/measure';
 
 import type { DocumentDefinition } from './storage/readDocument';
 import {
@@ -29,13 +34,18 @@ const hasNailSizesShape = shapeOf<NailSizes>({
 const isNailSizes: Guard<NailSizes> = (value): value is NailSizes =>
   hasNailSizesShape(value) && Object.keys(validateNailSizes(value)).length === 0;
 
-const isPointsPerMm: Guard<number> = (value): value is number =>
-  isNumber(value) && isPlausiblePointsPerMm(value);
+const hasCalibrationShape = shapeOf<ScreenCalibration>({
+  pointsPerMm: isNumber,
+  screenWidthPoints: isNumber,
+});
+
+const isCalibration: Guard<ScreenCalibration> = (value): value is ScreenCalibration =>
+  hasCalibrationShape(value) && isPlausibleCalibration(value);
 
 const settingGuards: Shape<Settings> = {
   polishSystem: oneOf(membersOf<PolishSystem>({ gel: true, regular: true })),
   nailSizes: isNailSizes,
-  pointsPerMm: optional(isPointsPerMm),
+  calibration: optional(isCalibration),
 };
 
 const isSettings = shapeOf<Settings>(settingGuards);
@@ -55,13 +65,13 @@ export const settingsDocument: DocumentDefinition<Settings> = {
   /** Replaces each damaged setting with its default and keeps the others. */
   parse(data) {
     if (!isRecord(data)) return undefined;
-    const { polishSystem, nailSizes, pointsPerMm } = data;
+    const { polishSystem, nailSizes, calibration } = data;
     const settings: Settings = {
       polishSystem: settingGuards.polishSystem(polishSystem)
         ? polishSystem
         : DEFAULT_SETTINGS.polishSystem,
       nailSizes: settingGuards.nailSizes(nailSizes) ? nailSizes : DEFAULT_SETTINGS.nailSizes,
-      pointsPerMm: settingGuards.pointsPerMm(pointsPerMm) ? pointsPerMm : undefined,
+      calibration: settingGuards.calibration(calibration) ? calibration : undefined,
     };
     return { data: settings, complete: isSettings(data) };
   },

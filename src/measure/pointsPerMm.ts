@@ -1,4 +1,6 @@
-import { isPlausiblePointsPerMm } from './calibration';
+import type { ScreenCalibration } from '@/domain/types';
+
+import { isPlausibleCalibration, isPlausiblePointsPerMm } from './calibration';
 import { DEFAULT_SCREEN, IPHONE_SCREENS, type Screen } from './iphoneScreens';
 
 const MM_PER_INCH = 25.4;
@@ -13,11 +15,11 @@ export type ScreenScaleInput = {
   modelId?: string | null;
   /**
    * Current portrait width of the screen in points. Display Zoom changes it, and with it the size of
-   * a point. Leave it out to assume the standard setting.
+   * a point. Without it, the standard setting is assumed and `calibration` is not used.
    */
   screenWidthPoints?: number;
-  /** Points per millimetre measured by the user. Ignored when it is not plausible. */
-  calibrated?: number;
+  /** Measured by the user. Used only on a screen as wide as the one it was made on. */
+  calibration?: ScreenCalibration;
 };
 
 function screenPointsPerMm(screen: Screen, widthPoints = screen.widthPoints): number {
@@ -25,11 +27,15 @@ function screenPointsPerMm(screen: Screen, widthPoints = screen.widthPoints): nu
   return widthPoints / widthMm;
 }
 
+function appliesTo(calibration: ScreenCalibration, screenWidthPoints?: number): boolean {
+  return isPlausibleCalibration(calibration) && calibration.screenWidthPoints === screenWidthPoints;
+}
+
 /** Screen points in one millimetre on this phone, and how far to trust the value. */
 export function pointsPerMm(input: ScreenScaleInput = {}): ScreenScale {
-  const { modelId, screenWidthPoints, calibrated } = input;
-  if (calibrated !== undefined && isPlausiblePointsPerMm(calibrated))
-    return { pointsPerMm: calibrated, source: 'measured' };
+  const { modelId, screenWidthPoints, calibration } = input;
+  if (calibration && appliesTo(calibration, screenWidthPoints))
+    return { pointsPerMm: calibration.pointsPerMm, source: 'measured' };
 
   const estimate = screenPointsPerMm(DEFAULT_SCREEN);
   const screen =

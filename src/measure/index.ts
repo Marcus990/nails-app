@@ -3,8 +3,10 @@ export {
   POINTS_PER_MM_LIMITS,
   calibrateFromCard,
   cardShortSideInPoints,
+  isPlausibleCalibration,
   isPlausiblePointsPerMm,
   type CalibrationResult,
+  type CardMeasurement,
 } from './calibration';
 export { getDeviceScreen } from './deviceScreen';
 export {

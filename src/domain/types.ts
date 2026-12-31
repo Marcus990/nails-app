@@ -89,10 +89,16 @@ export type SavedSet = {
   updatedAt: string;
 };
 
+/**
+ * Screen scale measured by the user. It holds only for a screen that is this many points wide: Display
+ * Zoom and the other screen of a folding phone both change the width and the scale.
+ */
+export type ScreenCalibration = { pointsPerMm: number; screenWidthPoints: number };
+
 export type Settings = {
   polishSystem: PolishSystem;
   /** Width of each tip in millimetres. */
   nailSizes: NailSizes;
-  /** Screen points per millimetre measured by the user; undefined until calibrated. */
-  pointsPerMm?: number;
+  /** Undefined until the user calibrates. */
+  calibration?: ScreenCalibration;
 };

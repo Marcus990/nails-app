@@ -12,6 +12,7 @@ import { MemoryStore } from './testing/memoryStore';
 const SETS_KEY = 'coat-by-coat/sets';
 const SETTINGS_KEY = 'coat-by-coat/settings';
 const START = Date.parse('2026-01-01T00:00:00.000Z');
+const calibration = { pointsPerMm: 6.1, screenWidthPoints: 393 };
 const at = (minute: number) => new Date(START + minute * 60_000).toISOString();
 
 const stored = (data: unknown) => JSON.stringify({ version: 1, data });
@@ -260,37 +261,55 @@ describe('useSettings', () => {
     const app = await setUp();
     await act(async () => {
       app.settings().updateSettings({ polishSystem: 'regular' });
-      app.settings().updateSettings({ pointsPerMm: 6.1 });
+      app.settings().updateSettings({ calibration });
     });
     const restarted = await setUp(app.storage);
     expect(restarted.settings().settings).toEqual({
       ...DEFAULT_SETTINGS,
       polishSystem: 'regular',
-      pointsPerMm: 6.1,
+      calibration,
     });
 
-    await act(async () => restarted.settings().updateSettings({ pointsPerMm: undefined }));
-    expect((await setUp(app.storage)).settings().settings.pointsPerMm).toBeUndefined();
+    await act(async () => restarted.settings().updateSettings({ calibration: undefined }));
+    expect((await setUp(app.storage)).settings().settings.calibration).toBeUndefined();
   });
 
   it('refuses invalid values', async () => {
     const app = await setUp();
-    expect(() => app.settings().updateSettings({ pointsPerMm: 100 })).toThrow('invalid settings');
+    expect(() =>
+      app.settings().updateSettings({ calibration: { ...calibration, pointsPerMm: 100 } }),
+    ).toThrow('invalid settings');
     expect(() =>
       app.settings().updateSettings({ nailSizes: { ...nailSizePresets.M, thumb: 0 } }),
     ).toThrow('invalid settings');
   });
 
   it('replaces only the damaged setting', async () => {
-    const raw = stored({ polishSystem: 'regular', nailSizes: { thumb: 'wide' }, pointsPerMm: 6 });
+    const raw = stored({ polishSystem: 'regular', nailSizes: { thumb: 'wide' }, calibration });
     const app = await setUp(new MemoryStore({ [SETTINGS_KEY]: raw }));
     expect(app.settings().settings).toEqual({
       polishSystem: 'regular',
       nailSizes: nailSizePresets.M,
-      pointsPerMm: 6,
+      calibration,
     });
     expect(app.settings().recovery?.reason).toBe('partial');
     expect(app.library().recovery).toBeUndefined();
+  });
+});
+
+describe('stored calibration', () => {
+  it.each([
+    ['is a bare number', 6.1],
+    ['has no screen width', { pointsPerMm: 6.1 }],
+    ['has an impossible screen width', { ...calibration, screenWidthPoints: 0 }],
+    ['has an implausible scale', { ...calibration, pointsPerMm: 100 }],
+    ['has text for a scale', { ...calibration, pointsPerMm: '6.1' }],
+  ])('is dropped when it %s, keeping the other settings', async (_name, damaged) => {
+    const raw = stored({ ...DEFAULT_SETTINGS, polishSystem: 'regular', calibration: damaged });
+    const app = await setUp(new MemoryStore({ [SETTINGS_KEY]: raw }));
+    expect(app.settings().settings).toEqual({ ...DEFAULT_SETTINGS, polishSystem: 'regular' });
+    expect(app.settings().recovery?.reason).toBe('partial');
+    expect(app.storage.items.get(app.settings().recovery!.backupKey)).toBe(raw);
   });
 });
 

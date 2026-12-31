@@ -49,19 +49,46 @@ describe('pointsPerMm', () => {
     expect(pointsPerMm({ modelId: 'iPhone17,3', screenWidthPoints: 0 }).source).toBe('estimated');
   });
 
-  it('prefers a measured scale over the known one', () => {
-    expect(pointsPerMm({ modelId: 'iPhone17,1', calibrated: 6.1 })).toEqual({
-      pointsPerMm: 6.1,
-      source: 'measured',
-    });
-  });
+  describe('with a calibration', () => {
+    const calibration = { pointsPerMm: 6.1, screenWidthPoints: 402 };
 
-  it.each([0, -6, Number.NaN, Infinity, POINTS_PER_MM_LIMITS.max + 1])(
-    'ignores an implausible measured scale (%s)',
-    (calibrated) => {
-      expect(pointsPerMm({ modelId: 'iPhone17,1', calibrated }).source).toBe('known');
-    },
-  );
+    it('prefers it over the known scale on the same screen', () => {
+      const scale = pointsPerMm({ modelId: 'iPhone17,1', screenWidthPoints: 402, calibration });
+      expect(scale).toEqual({ pointsPerMm: 6.1, source: 'measured' });
+    });
+
+    it('ignores it after Display Zoom changes', () => {
+      const zoomed = { modelId: 'iPhone17,1', screenWidthPoints: 320 };
+      expect(pointsPerMm({ ...zoomed, calibration })).toEqual(pointsPerMm(zoomed));
+      expect(pointsPerMm(zoomed).source).toBe('known');
+    });
+
+    it('ignores it on the other screen of a folding phone, until folded back', () => {
+      const outer = { modelId: 'iPhone19,4', screenWidthPoints: 466 };
+      const inner = { modelId: 'iPhone19,4', screenWidthPoints: 626 };
+      const madeOnOuter = { pointsPerMm: 6.05, screenWidthPoints: 466 };
+      expect(pointsPerMm({ ...inner, calibration: madeOnOuter }).source).toBe('estimated');
+      expect(pointsPerMm({ ...outer, calibration: madeOnOuter }).source).toBe('measured');
+    });
+
+    it('ignores it when the current screen width is not given', () => {
+      expect(pointsPerMm({ modelId: 'iPhone17,1', calibration }).source).toBe('known');
+    });
+
+    it.each([0, -6, Number.NaN, Infinity, POINTS_PER_MM_LIMITS.max + 1])(
+      'ignores an implausible scale (%s)',
+      (value) => {
+        const implausible = { pointsPerMm: value, screenWidthPoints: 402 };
+        expect(
+          pointsPerMm({
+            modelId: 'iPhone17,1',
+            screenWidthPoints: 402,
+            calibration: implausible,
+          }).source,
+        ).toBe('known');
+      },
+    );
+  });
 });
 
 describe('getDeviceScreen', () => {

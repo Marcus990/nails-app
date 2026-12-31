@@ -5,10 +5,15 @@ import {
   cardShortSideInPoints,
 } from './index';
 
+const screenWidthPoints = 393;
+
 describe('calibrateFromCard', () => {
-  it('recovers the scale the card was drawn at', () => {
-    const result = calibrateFromCard(cardShortSideInPoints(6.04));
-    expect(result).toEqual({ ok: true, pointsPerMm: expect.closeTo(6.04, 5) });
+  it('recovers the scale the card was drawn at, for the current screen', () => {
+    const shortSidePoints = cardShortSideInPoints(6.04);
+    expect(calibrateFromCard({ shortSidePoints, screenWidthPoints })).toEqual({
+      ok: true,
+      calibration: { pointsPerMm: expect.closeTo(6.04, 5), screenWidthPoints },
+    });
   });
 
   it('fits the card on the narrowest supported screen', () => {
@@ -22,7 +27,18 @@ describe('calibrateFromCard', () => {
     ['invalid', -300],
     ['invalid', Number.NaN],
     ['invalid', Infinity],
-  ])('rejects a length that is %s (%s points)', (reason, points) => {
-    expect(calibrateFromCard(points)).toEqual({ ok: false, reason });
+  ])('rejects a length that is %s (%s points)', (reason, shortSidePoints) => {
+    expect(calibrateFromCard({ shortSidePoints, screenWidthPoints })).toEqual({
+      ok: false,
+      reason,
+    });
+  });
+
+  it.each([0, -393, Number.NaN, Infinity])('rejects a screen width of %s', (width) => {
+    const shortSidePoints = cardShortSideInPoints(6.04);
+    expect(calibrateFromCard({ shortSidePoints, screenWidthPoints: width })).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
   });
 });
