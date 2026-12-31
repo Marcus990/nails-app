@@ -1,11 +1,10 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Finger } from '@/domain/types';
 
 import { nailSetLayout } from './geometry';
-import { imageAccessibility } from './imageAccessibility';
+import { NailCanvas } from './NailCanvas';
 import { NailSetScene, type NailSetSceneProps } from './NailSetScene';
 
 export type NailButtons = {
@@ -43,9 +42,9 @@ export const NailSet = memo(function NailSet({
   );
 
   const drawing = (
-    <Canvas style={{ width, height: layout.height }} {...imageAccessibility(accessibilityLabel)}>
+    <NailCanvas size={{ width, height: layout.height }} accessibilityLabel={accessibilityLabel}>
       <NailSetScene {...scene} guide={guide} layout={layout} />
-    </Canvas>
+    </NailCanvas>
   );
   if (!nailButtons) return drawing;
 

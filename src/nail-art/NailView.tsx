@@ -1,8 +1,7 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { memo } from 'react';
 
 import { nailSize } from './geometry';
-import { imageAccessibility } from './imageAccessibility';
+import { NailCanvas } from './NailCanvas';
 import { NailScene, type NailSceneProps } from './NailScene';
 
 export type NailViewProps = NailSceneProps & {
@@ -13,8 +12,8 @@ export type NailViewProps = NailSceneProps & {
 /** One nail, exactly `width` points wide, tip at the top. */
 export const NailView = memo(function NailView({ accessibilityLabel, ...scene }: NailViewProps) {
   return (
-    <Canvas style={nailSize(scene.length, scene.width)} {...imageAccessibility(accessibilityLabel)}>
+    <NailCanvas size={nailSize(scene.length, scene.width)} accessibilityLabel={accessibilityLabel}>
       <NailScene {...scene} />
-    </Canvas>
+    </NailCanvas>
   );
 });
