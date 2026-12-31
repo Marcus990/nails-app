@@ -1,6 +1,6 @@
-import { labDistance } from './color';
+import { polishDistance } from './color';
 import { PhotoAnalysisError } from './errors';
-import { fillUnknown, UNKNOWN } from './grid';
+import { fillGaps } from './fillGaps';
 import { assembleAnalysis } from './planSteps';
 import type { PhotoAnalysis } from './types';
 
@@ -28,37 +28,26 @@ export function mergeColors(
   );
 }
 
-/** The remaining colour that looks most like the given one. */
-function closestColor(analysis: PhotoAnalysis, swatchId: string): number {
-  const removed = analysis.palette.find(({ id }) => id === swatchId);
-  const [closest] = analysis.palette
-    .filter(({ id }) => id !== swatchId)
-    .map(({ id, lab }) => ({ id, distance: removed ? labDistance(lab, removed.lab) : 0 }))
-    .sort((a, b) => a.distance - b.distance);
-  if (!closest) throw new PhotoAnalysisError('last-color');
-  return labelOf(analysis, closest.id);
-}
-
 /**
  * Removes a colour that is not polish, such as a reflection, shadow or skin. The colours around it
- * grow into the gap. A nail with no other colour takes the most similar remaining one.
+ * grow into the gap. Where it was the background, the most similar remaining colour replaces it.
  */
 export function removeColor(analysis: PhotoAnalysis, swatchId: string): PhotoAnalysis {
   const removed = labelOf(analysis, swatchId);
-  const fallback = closestColor(analysis, swatchId);
+  const differenceOf = (label: number) => {
+    const [first, second] = [analysis.colors[removed], analysis.colors[label]];
+    return first && second ? polishDistance(first.lab, second.lab) : Infinity;
+  };
+  const [background] = analysis.palette
+    .filter(({ id }) => id !== swatchId)
+    .map(({ id }) => labelOf(analysis, id))
+    .sort((a, b) => differenceOf(a) - differenceOf(b));
+  if (background === undefined) throw new PhotoAnalysisError('last-color');
   return assembleAnalysis(
     analysis.colors,
-    analysis.nails.map((nail) => {
-      const remaining = nail.labels.map((label) => (label === removed ? UNKNOWN : label));
-      const filled = fillUnknown(remaining, nail.gridWidth);
-      return {
-        ...nail,
-        labels: nail.labels.map((label, cell) => {
-          if (label === UNKNOWN) return UNKNOWN;
-          const grown = filled[cell] ?? UNKNOWN;
-          return grown === UNKNOWN ? fallback : grown;
-        }),
-      };
-    }),
+    analysis.nails.map((nail) => ({
+      ...nail,
+      labels: fillGaps(nail.labels, nail.gridWidth, removed, { differenceOf, background }),
+    })),
   );
 }
