@@ -1,25 +1,28 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card } from '@/components';
+import { AppText, Card, useContentWidth } from '@/components';
 import { paintedSoFar, progressText, setProgress } from '@/domain/setProgress';
 import type { SavedSet } from '@/domain/types';
 import { NailSet } from '@/nail-art';
 import { spacing, useTheme } from '@/theme';
 
-type SetCardProps = {
-  set: SavedSet;
-  /** Width of the nails in points. */
-  nailsWidth: number;
-  onPress: () => void;
-};
+const CARD_PADDING = spacing.md;
 
-export function SetCard({ set, nailsWidth, onPress }: SetCardProps) {
+type SetCardProps = { set: SavedSet; onOpen: (setId: string) => void };
+
+/** Memoised, so a change to one set does not redraw the others. */
+export const SetCard = memo(function SetCard({ set, onOpen }: SetCardProps) {
   const colors = useTheme();
+  const nailsWidth = useContentWidth() - 2 * (CARD_PADDING + StyleSheet.hairlineWidth);
   const painted = useMemo(() => paintedSoFar(set), [set]);
   const progress = progressText(setProgress(set));
   return (
-    <Card label={`${set.guide.title}, ${progress}`} onPress={onPress} style={styles.card}>
+    <Card
+      label={`${set.guide.title}, ${progress}`}
+      onPress={() => onOpen(set.id)}
+      style={styles.card}
+    >
       <NailSet guide={painted} width={nailsWidth} outlineColor={colors.text} />
       <View>
         <AppText variant="heading">{set.guide.title}</AppText>
@@ -27,6 +30,6 @@ export function SetCard({ set, nailsWidth, onPress }: SetCardProps) {
       </View>
     </Card>
   );
-}
+});
 
-const styles = StyleSheet.create({ card: { gap: spacing.md } });
+const styles = StyleSheet.create({ card: { padding: CARD_PADDING, gap: spacing.md } });

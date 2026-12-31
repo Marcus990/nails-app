@@ -1,4 +1,4 @@
-import { paintedSoFar, progressText, setProgress } from './setProgress';
+import { isSetFinished, paintedSoFar, progressText, setProgress } from './setProgress';
 import { buildGuide } from './testing/buildGuide';
 import type { SavedSet } from './types';
 
@@ -23,6 +23,13 @@ describe('setProgress', () => {
     const progress = setProgress(withDone(...done));
     expect(progressText(progress)).toBe(text);
     expect(progress).toMatchObject({ completed, total: 2 });
+  });
+});
+
+describe('isSetFinished', () => {
+  it('needs every step', () => {
+    expect(isSetFinished(withDone('base'))).toBe(false);
+    expect(isSetFinished(withDone('dots', 'base'))).toBe(true);
   });
 });
 

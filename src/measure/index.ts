@@ -8,7 +8,7 @@ export {
   type CalibrationResult,
   type CardMeasurement,
 } from './calibration';
-export { getDeviceScreen } from './deviceScreen';
+export { getDeviceScreen, useDeviceScreen } from './deviceScreen';
 export {
   NAIL_SIZE_PRESETS,
   NAIL_WIDTH_LIMITS_MM,
@@ -22,7 +22,9 @@ export {
   type NailWidthProblem,
 } from './nailSizes';
 export {
+  calibrationStatus,
   pointsPerMm,
+  type CalibrationStatus,
   type ScaleSource,
   type ScreenScale,
   type ScreenScaleInput,

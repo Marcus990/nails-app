@@ -39,7 +39,8 @@ export function SetDetails({ set, nailsWidth, onEditColour, onDelete }: SetDetai
   const [renaming, setRenaming] = useState(false);
   const { guide } = set;
   const progress = setProgress(set);
-  const openPainting = () => router.push(`/paint/${set.id}`);
+  const openPainting = () =>
+    router.navigate({ pathname: '/paint/[setId]', params: { setId: set.id } });
 
   const confirmPaintAgain = () =>
     Alert.alert('Paint this set again?', 'Every step will be marked as not done.', [
@@ -101,7 +102,7 @@ export function SetDetails({ set, nailsWidth, onEditColour, onDelete }: SetDetai
         <Button
           label="Trace outlines"
           variant="secondary"
-          onPress={() => router.push(`/trace/${set.id}`)}
+          onPress={() => router.navigate({ pathname: '/trace/[setId]', params: { setId: set.id } })}
         />
         <Button
           label="Share picture"

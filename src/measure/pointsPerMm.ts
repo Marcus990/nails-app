@@ -47,3 +47,12 @@ export function pointsPerMm(input: ScreenScaleInput = {}): ScreenScale {
     ? { pointsPerMm: known, source: 'known' }
     : { pointsPerMm: estimate, source: 'estimated' };
 }
+
+/** `outdated`: the user measured a screen, but not this one, or not at its current Display Zoom. */
+export type CalibrationStatus = ScaleSource | 'outdated';
+
+/** Where the scale of this screen comes from, to explain it and to decide whether to ask for a check. */
+export function calibrationStatus(input: ScreenScaleInput): CalibrationStatus {
+  const { source } = pointsPerMm(input);
+  return input.calibration && source !== 'measured' ? 'outdated' : source;
+}

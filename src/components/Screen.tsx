@@ -4,15 +4,18 @@ import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { spacing, useTheme } from '@/theme';
 
-import { AppText } from './AppText';
+import { contentLayout } from './contentLayout';
+import { ScreenTitle } from './ScreenTitle';
 
 export type ScreenProps = {
   children: ReactNode;
   title?: string;
   /** A control shown beside the title, such as an `IconButton`. Needs a `title`. */
   titleAction?: ReactNode;
-  /** Scrolls the title and content together. Turn off for canvases and virtualised lists. */
+  /** Scrolls the title and content together. Turn off for canvases, and use `ListScreen` for long lists. */
   scroll?: boolean;
+  /** Stays above the content while it scrolls. Use it for a drawing the content refers to. */
+  pinned?: ReactNode;
   /** Stays at the bottom of the screen, below the content. Use it for the main action. */
   footer?: ReactNode;
 };
@@ -21,26 +24,31 @@ export type ScreenProps = {
  * The frame of every screen. Insets come from the native container (stack screen or tab), so
  * they already account for a navigation header or tab bar and callers never need to.
  */
-export function Screen({ children, title, titleAction, scroll = false, footer }: ScreenProps) {
+export function Screen({
+  children,
+  title,
+  titleAction,
+  scroll = false,
+  pinned,
+  footer,
+}: ScreenProps) {
   const colors = useTheme();
   const background = { backgroundColor: colors.background };
 
   const content = (
     <>
-      {title !== undefined && (
-        <View style={styles.titleRow}>
-          <AppText variant="display" style={styles.title}>
-            {title}
-          </AppText>
-          {titleAction}
-        </View>
-      )}
+      {title !== undefined && <ScreenTitle title={title} action={titleAction} />}
       {children}
     </>
   );
 
   return (
     <View style={[styles.fill, background]}>
+      {pinned && (
+        <SafeAreaView edges={{ top: true }} style={styles.pinned}>
+          <View style={styles.pinnedContent}>{pinned}</View>
+        </SafeAreaView>
+      )}
       {scroll ? (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
@@ -50,7 +58,7 @@ export function Screen({ children, title, titleAction, scroll = false, footer }:
           {content}
         </ScrollView>
       ) : (
-        <SafeAreaView edges={{ top: true, bottom: !footer }}>
+        <SafeAreaView edges={{ top: !pinned, bottom: !footer }}>
           <View style={[styles.fill, styles.content]}>{content}</View>
         </SafeAreaView>
       )}
@@ -66,18 +74,12 @@ export function Screen({ children, title, titleAction, scroll = false, footer }:
   );
 }
 
-const contentLayout = {
-  gap: spacing.md,
-  paddingHorizontal: spacing.md,
-  paddingVertical: spacing.md,
-};
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: contentLayout,
   scrollContent: { ...contentLayout, flexGrow: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  title: { flex: 1 },
+  pinned: { flex: 0 },
+  pinnedContent: contentLayout,
   footer: { flex: 0, borderTopWidth: StyleSheet.hairlineWidth },
   footerContent: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
 });

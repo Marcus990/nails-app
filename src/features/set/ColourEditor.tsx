@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Screen, SwatchDot } from '@/components';
 import type { Guide, Swatch } from '@/domain/types';
@@ -49,6 +49,15 @@ export function ColourEditor({
 
   return (
     <Screen
+      scroll
+      pinned={
+        <NailSet
+          guide={preview}
+          width={nailsWidth}
+          outlineColor={colors.text}
+          accessibilityLabel={`Your nails with ${name}`}
+        />
+      }
       footer={
         <View style={styles.actions}>
           <View style={styles.action}>
@@ -60,39 +69,30 @@ export function ColourEditor({
         </View>
       }
     >
-      <NailSet
-        guide={preview}
-        width={nailsWidth}
-        outlineColor={colors.text}
-        accessibilityLabel={`Your nails with ${name}`}
-      />
-      <ScrollView contentContainerStyle={styles.controls} style={styles.fill}>
-        <View style={styles.current}>
-          <SwatchDot hex={hex} name={name} size={CURRENT_DOT_SIZE} />
-          <AppText variant="title" style={styles.fill}>
-            {name}
-          </AppText>
-        </View>
-        {original && original.hex.toUpperCase() !== hex && (
-          <Button
-            label={`Restore ${original.name ?? 'the original'}`}
-            variant="secondary"
-            onPress={() => setColour(hexToHsb(original.hex))}
-          />
-        )}
-        <ColourPicker
-          colour={colour}
-          onChange={setColour}
-          onPickPolish={(polish) => setColour(hexToHsb(polish.hex))}
+      <View style={styles.current}>
+        <SwatchDot hex={hex} name={name} size={CURRENT_DOT_SIZE} />
+        <AppText variant="title" style={styles.name}>
+          {name}
+        </AppText>
+      </View>
+      {original && original.hex.toUpperCase() !== hex && (
+        <Button
+          label={`Restore ${original.name ?? 'the original'}`}
+          variant="secondary"
+          onPress={() => setColour(hexToHsb(original.hex))}
         />
-      </ScrollView>
+      )}
+      <ColourPicker
+        colour={colour}
+        onChange={setColour}
+        onPickPolish={(polish) => setColour(hexToHsb(polish.hex))}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  controls: { gap: spacing.md, paddingBottom: spacing.md },
+  name: { flex: 1 },
   current: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },

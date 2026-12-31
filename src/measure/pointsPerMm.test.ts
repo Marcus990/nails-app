@@ -1,7 +1,14 @@
+import { act, renderHook } from '@testing-library/react-native';
 import * as Device from 'expo-device';
 import { Dimensions } from 'react-native';
 
-import { POINTS_PER_MM_LIMITS, getDeviceScreen, pointsPerMm } from './index';
+import {
+  POINTS_PER_MM_LIMITS,
+  calibrationStatus,
+  getDeviceScreen,
+  pointsPerMm,
+  useDeviceScreen,
+} from './index';
 import { IPHONE_SCREENS } from './iphoneScreens';
 
 jest.mock('expo-device', () => ({ modelId: 'iPhone17,1' }));
@@ -91,11 +98,47 @@ describe('pointsPerMm', () => {
   });
 });
 
+describe('calibrationStatus', () => {
+  const calibration = { pointsPerMm: 6.1, screenWidthPoints: 402 };
+
+  it.each([
+    ['measured', { modelId: 'iPhone17,1', screenWidthPoints: 402, calibration }],
+    ['outdated', { modelId: 'iPhone17,1', screenWidthPoints: 320, calibration }],
+    ['outdated', { modelId: 'iPhone99,1', screenWidthPoints: 626, calibration }],
+    ['known', { modelId: 'iPhone17,1', screenWidthPoints: 402 }],
+    ['estimated', { modelId: 'iPhone99,1', screenWidthPoints: 402 }],
+  ])('is %s for %j', (status, input) => {
+    expect(calibrationStatus(input)).toBe(status);
+  });
+});
+
 describe('getDeviceScreen', () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it('reports the model and the portrait width, even in landscape', () => {
     jest
       .spyOn(Dimensions, 'get')
       .mockReturnValue({ width: 874, height: 402, scale: 3, fontScale: 1 });
     expect(getDeviceScreen()).toEqual({ modelId: Device.modelId, screenWidthPoints: 402 });
+  });
+});
+
+describe('useDeviceScreen', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('follows the phone to a screen of another width', async () => {
+    const size = { height: 900, scale: 3, fontScale: 1 };
+    const get = jest.spyOn(Dimensions, 'get').mockReturnValue({ ...size, width: 466 });
+    const listen = jest.spyOn(Dimensions, 'addEventListener');
+    const { result } = await renderHook(() => useDeviceScreen());
+    expect(result.current).toEqual({ modelId: Device.modelId, screenWidthPoints: 466 });
+
+    get.mockReturnValue({ ...size, width: 626 });
+    await act(async () =>
+      listen.mock.calls.forEach(([, onChange]) =>
+        onChange({ window: Dimensions.get('window'), screen: Dimensions.get('screen') }),
+      ),
+    );
+    expect(result.current.screenWidthPoints).toBe(626);
   });
 });

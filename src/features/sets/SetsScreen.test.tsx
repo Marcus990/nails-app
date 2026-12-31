@@ -68,7 +68,7 @@ describe('My sets', () => {
     await openSets();
     expect(await screen.findByText('Your sets could not be opened')).toBeOnTheScreen();
     await userEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('button', { name: /Cherry/ })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Cherry, Not started' })).toBeOnTheScreen();
   });
 
   it('says when saved sets were damaged until dismissed', async () => {

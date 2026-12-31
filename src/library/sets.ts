@@ -1,3 +1,4 @@
+import { isSetFinished } from '@/domain/setProgress';
 import type { Guide, NailLength, NailShape, SavedSet } from '@/domain/types';
 import { validateGuide } from '@/domain/validateGuide';
 
@@ -24,6 +25,16 @@ export function createSet(guide: Guide, id: string, now: string): SavedSet {
 
 export function addSet(sets: Sets, set: SavedSet): Sets {
   return [set, ...sets];
+}
+
+/** The set of this guide that was worked on last and still has steps to paint. */
+export function findUnfinishedSet(sets: Sets, guideId: string): SavedSet | undefined {
+  return sets
+    .filter((set) => set.guide.id === guideId && !isSetFinished(set))
+    .reduce<SavedSet | undefined>(
+      (latest, set) => (latest && latest.updatedAt >= set.updatedAt ? latest : set),
+      undefined,
+    );
 }
 
 export function findDeletable(sets: Sets, id: string): DeletedSet | undefined {

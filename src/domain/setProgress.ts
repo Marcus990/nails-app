@@ -6,12 +6,18 @@ export type SetProgress =
   | { status: 'in-progress'; completed: number; total: number; currentStep: number }
   | { status: 'finished'; completed: number; total: number };
 
-export function setProgress({ guide, completedStepIds }: SavedSet): SetProgress {
+/** Whether every step of the set is done. */
+export function isSetFinished({ guide, completedStepIds }: SavedSet): boolean {
+  return guide.steps.every(({ id }) => completedStepIds.includes(id));
+}
+
+export function setProgress(set: SavedSet): SetProgress {
+  const { guide, completedStepIds } = set;
   const done = guide.steps.map(({ id }) => completedStepIds.includes(id));
   const total = done.length;
   const completed = done.filter(Boolean).length;
   if (completed === 0) return { status: 'not-started', completed, total };
-  if (completed === total) return { status: 'finished', completed, total };
+  if (isSetFinished(set)) return { status: 'finished', completed, total };
   return { status: 'in-progress', completed, total, currentStep: done.indexOf(false) + 1 };
 }
 

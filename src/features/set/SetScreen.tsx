@@ -1,12 +1,10 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useWindowDimensions } from 'react-native';
 
 import { getGuide } from '@/catalogue';
-import { EmptyState, LoadingState, Screen } from '@/components';
+import { EmptyState, LoadingState, Screen, useContentWidth } from '@/components';
 import type { SavedSet } from '@/domain/types';
 import { useLibrary, type DeletedSet } from '@/library';
-import { spacing } from '@/theme';
 
 import { ColourEditor } from './ColourEditor';
 import { SetDetails } from './SetDetails';
@@ -54,8 +52,7 @@ export function SetScreen({ setId }: SetScreenProps) {
 
 function SavedSetScreen({ set, onDelete }: { set: SavedSet; onDelete: () => void }) {
   const { changeSwatchColour } = useLibrary();
-  const { width } = useWindowDimensions();
-  const nailsWidth = width - spacing.md * 2;
+  const nailsWidth = useContentWidth();
   const [editedId, setEditedId] = useState<string>();
   const edited = set.guide.swatches.find(({ id }) => id === editedId);
   const stopEditing = () => setEditedId(undefined);

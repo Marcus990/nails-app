@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Chip, SwatchDot } from '@/components';
+import { AppText, ChipGroup, SwatchDot } from '@/components';
 import { radius, spacing, touchTarget, useTheme } from '@/theme';
 
 import { ColourSlider } from './ColourSlider';
@@ -13,6 +13,8 @@ const POLISH_DOT_SIZE = 40;
 const TRACK_PARTS = 48;
 const MAX_HUE = 360;
 const MAX_PERCENT = 100;
+
+const FAMILY_OPTIONS = POLISH_FAMILIES.map(({ name }) => ({ value: name, label: name }));
 
 type ColourPickerProps = {
   colour: Hsb;
@@ -36,16 +38,13 @@ export function ColourPicker({ colour, onChange, onPickPolish }: ColourPickerPro
     <View style={styles.sections}>
       <View style={styles.section}>
         <AppText variant="heading">Polish shades</AppText>
-        <View style={styles.chips}>
-          {POLISH_FAMILIES.map(({ name }) => (
-            <Chip
-              key={name}
-              label={name}
-              selected={name === family}
-              onPress={() => setFamily(name)}
-            />
-          ))}
-        </View>
+        <ChipGroup
+          label="Colour family"
+          options={FAMILY_OPTIONS}
+          value={family}
+          onChange={setFamily}
+          scroll
+        />
         <View style={styles.polishes}>
           {polishes.map((polish) => (
             <PolishOption
@@ -115,7 +114,6 @@ function PolishOption({ polish, selected, onPress }: PolishOptionProps) {
 const styles = StyleSheet.create({
   sections: { gap: spacing.lg },
   section: { gap: spacing.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   polishes: { flexDirection: 'row', flexWrap: 'wrap' },
   // Three to a row, so that names such as "Champagne gold" fit.
   polish: {
