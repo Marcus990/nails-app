@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Notice, Screen } from '@/components';
+import { AppText, Button, Notice, Screen, Stepper } from '@/components';
 import type { ScreenCalibration } from '@/domain/types';
 import {
   calibrateFromCard,
@@ -17,7 +17,6 @@ import { spacing } from '@/theme';
 import { CardOutline } from './CardOutline';
 import { scaleDescriptions } from './scaleDescriptions';
 import { SettingsGate } from './SettingsGate';
-import { Stepper } from './Stepper';
 
 /** At least one pixel on every iPhone, and under a tenth of a millimetre. */
 const FINE_STEP_POINTS = 0.5;
