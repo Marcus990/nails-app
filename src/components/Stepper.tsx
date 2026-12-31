@@ -39,28 +39,38 @@ export function Stepper({
       <AppText variant="label" style={styles.label}>
         {label}
       </AppText>
-      <IconButton
-        icon="remove"
-        label={`${label}: ${decrease}`}
-        disabled={!onDecrease}
-        onPress={() => onDecrease?.()}
-      />
-      <AppText style={styles.value}>{valueText}</AppText>
-      <IconButton
-        icon="add"
-        label={`${label}: ${increase}`}
-        disabled={!onIncrease}
-        onPress={() => onIncrease?.()}
-      />
+      <View style={styles.controls}>
+        <IconButton
+          icon="remove"
+          label={`${label}: ${decrease}`}
+          disabled={!onDecrease}
+          onPress={() => onDecrease?.()}
+        />
+        <AppText style={styles.value}>{valueText}</AppText>
+        <IconButton
+          icon="add"
+          label={`${label}: ${increase}`}
+          disabled={!onIncrease}
+          onPress={() => onIncrease?.()}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: touchTarget.minimum, flexDirection: 'row', alignItems: 'center' },
-  label: { flex: 1 },
+  /** The controls move below the label when both do not fit, for example with large text. */
+  row: {
+    minHeight: touchTarget.minimum,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  label: { flexGrow: 1, maxWidth: '100%' },
+  controls: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%' },
   /** Wide enough for the longest value, so the buttons stay put while it changes. */
   value: {
+    flexShrink: 1,
     minWidth: 84,
     paddingHorizontal: spacing.xs,
     textAlign: 'center',

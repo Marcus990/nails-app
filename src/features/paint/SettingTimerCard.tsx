@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { AppText, Button, Card } from '@/components';
+import { AppText, Button, ButtonRow, Card } from '@/components';
 import { spacing } from '@/theme';
 
 import { describeTime, formatTime, type TimerPreset } from './settingTimer';
@@ -35,24 +35,20 @@ function TimerControls({ preset, timer }: SettingTimerCardProps) {
       const change = describeTime(preset.stepMs);
       return (
         <>
-          <View style={styles.row}>
-            <View style={styles.cell}>
-              <Button
-                label={`−${change}`}
-                variant="quiet"
-                disabled={!timer.canShorten}
-                onPress={timer.shorten}
-              />
-            </View>
-            <View style={styles.cell}>
-              <Button
-                label={`+${change}`}
-                variant="quiet"
-                disabled={!timer.canLengthen}
-                onPress={timer.lengthen}
-              />
-            </View>
-          </View>
+          <ButtonRow>
+            <Button
+              label={`−${change}`}
+              variant="quiet"
+              disabled={!timer.canShorten}
+              onPress={timer.shorten}
+            />
+            <Button
+              label={`+${change}`}
+              variant="quiet"
+              disabled={!timer.canLengthen}
+              onPress={timer.lengthen}
+            />
+          </ButtonRow>
           <Button label="Start timer" variant="secondary" onPress={timer.start} />
         </>
       );
@@ -64,14 +60,10 @@ function TimerControls({ preset, timer }: SettingTimerCardProps) {
           ? { label: 'Pause timer', onPress: timer.pause }
           : { label: 'Resume timer', onPress: timer.start };
       return (
-        <View style={styles.row}>
-          <View style={styles.cell}>
-            <Button {...toggle} variant="secondary" />
-          </View>
-          <View style={styles.cell}>
-            <Button label="Reset timer" variant="quiet" onPress={timer.reset} />
-          </View>
-        </View>
+        <ButtonRow>
+          <Button {...toggle} variant="secondary" />
+          <Button label="Reset timer" variant="quiet" onPress={timer.reset} />
+        </ButtonRow>
       );
     }
     case 'finished':
@@ -82,6 +74,4 @@ function TimerControls({ preset, timer }: SettingTimerCardProps) {
 const styles = StyleSheet.create({
   card: { gap: spacing.sm },
   time: { fontVariant: ['tabular-nums'] },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  cell: { flex: 1 },
 });

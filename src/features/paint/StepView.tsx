@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, ProgressBar, Screen, SwatchDot } from '@/components';
+import { AppText, Button, ButtonRow, ProgressBar, Screen, SwatchDot } from '@/components';
 import { toolNames } from '@/domain/labels';
 import { stepText } from '@/domain/stepText';
 import type { Finger, SavedSet, Step } from '@/domain/types';
@@ -37,14 +37,10 @@ export function StepView({ set, step, onBack, onNext, children }: StepViewProps)
     <Screen
       scroll
       footer={
-        <View style={styles.footer}>
-          <View style={styles.back}>
-            <Button label="Back" variant="secondary" disabled={number === 1} onPress={onBack} />
-          </View>
-          <View style={styles.next}>
-            <Button label={number === total ? 'Finish' : 'Next'} onPress={onNext} />
-          </View>
-        </View>
+        <ButtonRow widenLast>
+          <Button label="Back" variant="secondary" disabled={number === 1} onPress={onBack} />
+          <Button label={number === total ? 'Finish' : 'Next'} onPress={onNext} />
+        </ButtonRow>
       }
     >
       <View style={styles.group}>
@@ -91,7 +87,4 @@ const styles = StyleSheet.create({
   swatches: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.sm },
   swatch: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, maxWidth: '100%' },
   swatchName: { flexShrink: 1 },
-  footer: { flexDirection: 'row', gap: spacing.sm },
-  back: { flex: 1 },
-  next: { flex: 2 },
 });
