@@ -1,4 +1,4 @@
-import { labDistance } from './color';
+import { isMixOf } from './color';
 import type { DetailSettings } from './detailSettings';
 import { fillUnknown, findComponents, forEachNeighbor, UNKNOWN, type Component } from './grid';
 import type { Lab } from './types';
@@ -6,8 +6,6 @@ import type { Lab } from './types';
 const MAJORITY_PASSES = 2;
 /** Narrower bands, in cells, are about 0.3 mm: thinner than a brush can paint on purpose. */
 const MAX_BLEND_WIDTH = 2.6;
-/** How far a blend may sit from the straight line between two colours, as a share of their gap. */
-const MAX_BLEND_OFFSET = 0.3;
 /** Each side of a blend touches at least this share of its outline. */
 const MIN_BLEND_CONTACT = 0.2;
 
@@ -53,12 +51,6 @@ function outlineOf(cells: number[], labels: Uint8Array, width: number): Outline 
   return { length, touching };
 }
 
-function isBetween(color: Lab, first: Lab, second: Lab): boolean {
-  const gap = labDistance(first, second);
-  const detour = labDistance(color, first) + labDistance(color, second) - gap;
-  return detour < gap * MAX_BLEND_OFFSET;
-}
-
 /** Whether a thin band is only the camera's mix of the colours on either side of it. */
 function isBlend(
   cells: number[],
@@ -73,7 +65,7 @@ function isBlend(
   const own = palette[labels[cells[0] ?? 0] ?? UNKNOWN];
   if (!first || !second || !own) return false;
   if (sides.some(([, count]) => count < length * MIN_BLEND_CONTACT)) return false;
-  return isBetween(own, first, second);
+  return isMixOf(own, first, second);
 }
 
 /**

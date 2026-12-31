@@ -1,7 +1,7 @@
 import { polishDistance } from './color';
 import type { DetailSettings } from './detailSettings';
 import { UNKNOWN } from './grid';
-import type { SampledNail } from './sampleNail';
+import { labAt, type SampledNail } from './sampleNail';
 import type { Lab } from './types';
 
 /** More starting colours than any design needs; similar ones are merged afterwards. */
@@ -24,10 +24,6 @@ const MIN_OVERLAP = 0.5;
 type WeightedColor = { lab: Lab; weight: number };
 /** A colour with the number of cells it covers on each nail. */
 type SpreadColor = WeightedColor & { cells: readonly number[] };
-
-function labAt(values: Float32Array, cell: number): Lab {
-  return [values[cell * 3] ?? 0, values[cell * 3 + 1] ?? 0, values[cell * 3 + 2] ?? 0];
-}
 
 function averageOf(colors: WeightedColor[]): WeightedColor {
   let weight = 0;
@@ -75,7 +71,7 @@ function binColors(nails: SampledNail[]): WeightedColor[] {
   nails.forEach((nail) => {
     usableCells(nail).forEach((usable, cell) => {
       if (usable !== 1) return;
-      const lab = labAt(nail.lab, cell);
+      const lab = labAt(nail, cell);
       // Lab stays within -128 to 127, so eight bits per axis make a unique key.
       const key = lab.reduce((sum, value) => sum * 256 + Math.round(value / BIN_SIZE) + 128, 0);
       const color = { lab, weight: flatness(nail, cell) };
@@ -169,7 +165,8 @@ function addContact(contacts: Map<number, Contact>, key: number, added: Contact,
 /** Measured over four cells, so that a slightly soft photo still shows its painted edges. */
 function measureContacts(nails: SampledNail[], nailLabels: Uint8Array[]): Map<number, Contact> {
   const contacts = new Map<number, Contact>();
-  nails.forEach(({ width, lab }, nail) => {
+  nails.forEach((sampled, nail) => {
+    const { width } = sampled;
     const labels = nailLabels[nail] ?? new Uint8Array();
     const touched = new Set([nail]);
     for (let cell = 0; cell < labels.length; cell++) {
@@ -180,8 +177,8 @@ function measureContacts(nails: SampledNail[], nailLabels: Uint8Array[]): Map<nu
         if (from === to || from === UNKNOWN || to === UNKNOWN) continue;
         // Leaves out the narrow blends along painted edges, which are not where two colours meet.
         if (labels[cell - stride] !== from || labels[next + stride] !== to) continue;
-        const before = labAt(lab, cell - stride);
-        const after = labAt(lab, next + stride);
+        const before = labAt(sampled, cell - stride);
+        const after = labAt(sampled, next + stride);
         const step: Contact['step'] = [
           after[0] - before[0],
           after[1] - before[1],
@@ -289,6 +286,6 @@ export function findPalette(nails: SampledNail[], settings: DetailSettings): Lab
 /** Index of the nearest palette colour for each trusted cell, and `UNKNOWN` elsewhere. */
 export function labelCells(nail: SampledNail, palette: readonly Lab[]): Uint8Array {
   return usableCells(nail).map((usable, cell) =>
-    usable === 1 ? nearestIndex(palette, labAt(nail.lab, cell)) : UNKNOWN,
+    usable === 1 ? nearestIndex(palette, labAt(nail, cell)) : UNKNOWN,
   );
 }
