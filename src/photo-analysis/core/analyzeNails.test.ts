@@ -188,16 +188,22 @@ describe('analyzeNails', () => {
     expect(analysis.steps).toHaveLength(1);
   });
 
-  it('analyses five busy nails in under two seconds', () => {
+  // Compared with a single nail, because a time limit in seconds depends on the machine.
+  it('takes time in proportion to the number of nails', () => {
     const nail = { base: PINK, paints: [frenchTip(WHITE, 0.3), dots(NAVY, spots, 0.06)] };
-    const photo = paintNails([nail, nail, nail, nail, nail], { noise: 10, nailWidth: 240 });
-    // The fastest of a few runs, so that other work on the machine does not fail the test.
-    const times = [1, 2, 3].map(() => {
-      const start = performance.now();
-      analyzeNails({ ...photo, shape: 'almond', detail: 'detailed' });
-      return performance.now() - start;
-    });
-    expect(Math.min(...times)).toBeLessThan(2000);
+    const fastestRun = (nailCount: number) => {
+      const photo = paintNails(Array(nailCount).fill(nail), { noise: 10, nailWidth: 240 });
+      // The fastest of a few runs, so that other work on the machine does not fail the test.
+      const times = [1, 2, 3].map(() => {
+        const start = performance.now();
+        analyzeNails({ ...photo, shape: 'almond', detail: 'detailed' });
+        return performance.now() - start;
+      });
+      return Math.min(...times);
+    };
+    const [one, five] = [fastestRun(1), fastestRun(5)];
+    // Five times is proportional. Work that grew with the square would take 25 times as long.
+    expect(five / one).toBeLessThan(12);
   });
 });
 
