@@ -37,10 +37,16 @@ async function withoutActWarnings<T>(run: () => Promise<T>): Promise<T> {
 
 let canvasKit: Promise<void> | undefined;
 
-/** Draws Skia elements with CanvasKit, so tests can check real pixels without a device. */
-export async function drawOffscreen(element: ReactNode, size: Size): Promise<Drawing> {
+/** The Skia that `drawOffscreen` draws with. Use it to make fonts and paragraphs for a drawing. */
+export async function offscreenSkia() {
   canvasKit ??= loadCanvasKit();
   await canvasKit;
+  return getSkiaExports().Skia;
+}
+
+/** Draws Skia elements with CanvasKit, so tests can check real pixels without a device. */
+export async function drawOffscreen(element: ReactNode, size: Size): Promise<Drawing> {
+  await offscreenSkia();
   const width = Math.ceil(size.width);
   const surface = makeOffscreenSurface(width, Math.ceil(size.height));
   const image = await withoutActWarnings(() => draw(surface, element));
