@@ -6,6 +6,7 @@ import {
   dragFrame,
   FRAME_LIMITS,
   frameOnStage,
+  grabAt,
   handlePosition,
   limitFrame,
   moveFrame,
@@ -140,5 +141,39 @@ describe('limits', () => {
   it('keeps the rotation within half a turn', () => {
     expect(turnFrame(frame, 1.5 * Math.PI).rotation).toBeCloseTo(-QUARTER);
     expect(limitFrame({ ...frame, rotation: -5 * Math.PI }).rotation).toBeCloseTo(-Math.PI);
+  });
+});
+
+describe('grabAt', () => {
+  /** Beside `frame`, close enough for its width handle to reach over the edge. */
+  const neighbour: NailFrame = { ...frame, id: 'frame-2', center: { x: 0.65, y: 0.5 } };
+  const grab = (point: Point, selectedFrameId = frame.id) => {
+    const found = grabAt(point, { frames: [frame, neighbour], selectedFrameId }, stage);
+    return found && [found.frame.id, found.target];
+  };
+  const handle = handlePosition(frame, 'width', stage);
+
+  it('takes a handle that is visibly under the finger', () => {
+    expect(grab(handle)).toEqual(['frame-1', 'width']);
+  });
+
+  it('takes the nail under the finger, not the handle next to it', () => {
+    expect(grab({ x: handle.x + 16, y: handle.y })).toEqual(['frame-2', 'move']);
+  });
+
+  it('reaches a little beyond a handle where nothing else is', () => {
+    const { x, y } = handlePosition(frame, 'turn', stage);
+    expect(grab({ x, y: y - 18 })).toEqual(['frame-1', 'turn']);
+  });
+
+  it('takes the selected nail where two overlap', () => {
+    const between = { ...neighbour, center: frame.center };
+    const at = toStage(frame.center, stage);
+    const found = grabAt(at, { frames: [frame, between], selectedFrameId: 'frame-2' }, stage);
+    expect(found?.frame.id).toBe('frame-2');
+  });
+
+  it('takes nothing on the empty photo', () => {
+    expect(grab({ x: 60, y: 20 })).toBeUndefined();
   });
 });

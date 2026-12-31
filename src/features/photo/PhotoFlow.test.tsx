@@ -11,7 +11,8 @@ import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-han
 import { validateGuide } from '@/domain/validateGuide';
 import type { SavedSet } from '@/domain/types';
 
-import { dragTestId } from './PhotoStage';
+import type { DragTarget } from './frameGeometry';
+import { DRAG_TEST_ID, handleTestId } from './PhotoStage';
 
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
@@ -104,15 +105,24 @@ async function storedSets(): Promise<SavedSet[]> {
   return raw === null ? [] : JSON.parse(raw).data;
 }
 
-const drag = (target: Parameters<typeof dragTestId>[0], frameId: string, x: number, y: number) =>
-  act(async () =>
-    fireGestureHandler(getByGestureTestId(dragTestId(target, frameId)), [
-      { state: State.BEGAN, translationX: 0, translationY: 0 },
-      { state: State.ACTIVE, translationX: 0, translationY: 0 },
-      { translationX: x, translationY: y },
-      { state: State.END, translationX: x, translationY: y },
+/** Drags from the middle of a nail's outline, or of a handle of the selected nail. */
+async function drag(target: DragTarget, nail: string, byX: number, byY: number) {
+  const grabbed =
+    target === 'move'
+      ? button(`${nail} nail outline`)
+      : screen.getByTestId(handleTestId(target), { includeHiddenElements: true });
+  const { left, top, width, height } = StyleSheet.flatten(grabbed.props.style);
+  const from = { x: left + width / 2, y: top + height / 2 };
+  const to = { x: from.x + byX, y: from.y + byY };
+  await act(async () =>
+    fireGestureHandler(getByGestureTestId(DRAG_TEST_ID), [
+      { state: State.BEGAN, ...from },
+      { state: State.ACTIVE, ...from },
+      to,
+      { state: State.END, ...to },
     ]),
   );
+}
 
 const valueOf = (name: string): string =>
   screen.getByRole('adjustable', { name }).props.accessibilityValue.text;
@@ -186,15 +196,31 @@ describe('marking the nails', () => {
   it('resizes, turns and moves a nail by dragging', async () => {
     await openMarking();
     const [width, length, turn] = ['Width', 'Length', 'Turn'].map(valueOf);
-    await drag('width', 'index', 10, 0);
+    await drag('width', 'Index', 10, 0);
     expect(valueOf('Width')).not.toBe(width);
-    await drag('length', 'index', 0, 15);
+    await drag('length', 'Index', 0, 15);
     expect(valueOf('Length')).not.toBe(length);
-    await drag('turn', 'index', 20, 0);
+    await drag('turn', 'Index', 20, 0);
     expect(valueOf('Turn')).not.toBe(turn);
 
-    await drag('move', 'middle', 0, 30);
+    await drag('move', 'Middle', 0, 30);
     expect(button('Middle nail outline')).toBeSelected();
+  });
+
+  it('follows a nudge that ends as soon as it counts as a drag', async () => {
+    await openMarking();
+    const place = () => StyleSheet.flatten(button('Middle nail outline').props.style);
+    const { left, top, width, height } = place();
+    const from = { x: left + width / 2, y: top + height / 2 };
+    const to = { x: from.x + 4, y: from.y };
+    await act(async () =>
+      fireGestureHandler(getByGestureTestId(DRAG_TEST_ID), [
+        { state: State.BEGAN, ...from },
+        { state: State.ACTIVE, ...to },
+        { state: State.END, ...to },
+      ]),
+    );
+    expect(place().left).toBeCloseTo(left + 4);
   });
 
   it('can do the same with buttons', async () => {
@@ -279,7 +305,7 @@ describe('finding the colours', () => {
 
   it('explains an outline outside the photo and leads back to it', async () => {
     await openMarking();
-    await drag('move', 'index', -400, 0);
+    await drag('move', 'Index', -400, 0);
     await press('Find the colours');
     expect(await screen.findByRole('alert')).toHaveTextContent(/partly outside the photo/);
     await press('Change the outlines');
