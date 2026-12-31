@@ -5,18 +5,18 @@ Everything runs on the phone; there is no server yet.
 
 ## Modules
 
-| Folder               | Responsibility                                                         | Public API (`index.ts`)                                            |
-| -------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `validateGuide`                                           |
-| `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                 |
-| `src/components`     | Shared UI: `Screen`, `AppText`, `Button`, `Chip`, `Card`, `SwatchDot`  | components                                                         |
-| `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `nailAspect`, `nailOutlinePath`, `markPath` |
-| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `analyzeNails`, `buildPhotoGuide`, `loadPixels`                    |
-| `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `themes`                                     |
-| `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`                     |
-| `src/measure`        | Millimetres to screen points                                           | `pointsPerMm`, `nailSizePresets`                                   |
-| `src/features/*`     | One folder per user flow; composes the modules above                   | screens                                                            |
-| `src/app`            | Routes only. Each file renders a feature screen.                       | –                                                                  |
+| Folder               | Responsibility                                                         | Public API (`index.ts`)                                                                      |
+| -------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `validateGuide`                                                                     |
+| `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                                           |
+| `src/components`     | Shared UI: `Screen`, `AppText`, `Button`, `Chip`, `Card`, `SwatchDot`  | components                                                                                   |
+| `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                           |
+| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `analyzeNails`, `buildPhotoGuide`, `loadPixels`                                              |
+| `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `themes`                                                               |
+| `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                           |
+| `src/measure`        | Millimetres to screen points                                           | `pointsPerMm`, `getDeviceScreen`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints` |
+| `src/features/*`     | One folder per user flow; composes the modules above                   | screens                                                                                      |
+| `src/app`            | Routes only. Each file renders a feature screen.                       | –                                                                                            |
 
 ## Rules
 
@@ -25,3 +25,5 @@ Everything runs on the phone; there is no server yet.
 - `domain`, `nail-art/geometry` and `photo-analysis/core` stay free of React and native imports,
   which lint enforces, so they can be tested quickly and moved to a server later.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
+- Saved data has a version. To change its shape, raise the version in its `src/library` document and add
+  a migration from the previous one. Data that cannot be read is copied to a backup key, never dropped.
