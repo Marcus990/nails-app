@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Screen, SwatchDot } from '@/components';
+import { AppText, Button, ButtonRow, Screen, SwatchDot } from '@/components';
 import type { Guide, Swatch } from '@/domain/types';
 import type { PolishColour } from '@/library';
 import { NailSet } from '@/nail-art';
@@ -59,14 +59,10 @@ export function ColourEditor({
         />
       }
       footer={
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button label="Cancel" variant="secondary" onPress={onCancel} />
-          </View>
-          <View style={styles.action}>
-            <Button label="Use this colour" onPress={() => onSave({ hex, name })} />
-          </View>
-        </View>
+        <ButtonRow>
+          <Button label="Cancel" variant="secondary" onPress={onCancel} />
+          <Button label="Use this colour" onPress={() => onSave({ hex, name })} />
+        </ButtonRow>
       }
     >
       <View style={styles.current}>
@@ -94,6 +90,4 @@ export function ColourEditor({
 const styles = StyleSheet.create({
   name: { flex: 1 },
   current: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  actions: { flexDirection: 'row', gap: spacing.sm },
-  action: { flex: 1 },
 });
