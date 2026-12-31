@@ -1,0 +1,84 @@
+import { validateGuide } from '@/domain/validateGuide';
+import { NAIL_SHAPES } from '@/domain/types';
+import { analyzeNails, buildPhotoGuide, DETAILS, removeColor } from './index';
+import { dots, frenchTip, horizontalStripe, paintNails, type FakeNail } from './testing/paintNails';
+
+const spots = [
+  { x: 0.3, y: 0.6 },
+  { x: 0.7, y: 0.7 },
+];
+
+const analyze = (nails: FakeNail[]) =>
+  analyzeNails({ ...paintNails(nails, { noise: 5 }), shape: 'square', detail: 'balanced' });
+const build = (analysis: ReturnType<typeof analyze>) =>
+  buildPhotoGuide({ analysis, id: 'photo-1', title: 'My nails', shape: 'almond', length: 'long' });
+
+const plain = analyze([{ base: '#B3122D' }]);
+const busy = analyze([
+  { base: '#F3C6CF', paints: [frenchTip('#FAFAFA', 0.3), dots('#1B2A4A', spots, 0.07)] },
+  { base: '#1B2A4A', paints: [dots('#F3C6CF', spots, 0.07)] },
+  { base: '#FAFAFA', paints: [horizontalStripe('#1B2A4A', 0.5, 0.06)] },
+]);
+
+describe('buildPhotoGuide', () => {
+  it.each([
+    ['a plain nail', plain],
+    ['a busy set', busy],
+    ['an edited set', removeColor(busy, busy.palette[1]!.id)],
+  ])('builds a valid guide for %s', (_name, analysis) => {
+    const guide = build(analysis);
+    expect(validateGuide(guide)).toEqual([]);
+    expect(guide).toMatchObject({ source: 'photo', shape: 'almond', length: 'long' });
+  });
+
+  it.each(NAIL_SHAPES.flatMap((shape) => DETAILS.map((detail) => [shape, detail] as const)))(
+    'builds a valid guide from a rough photo of %s nails at %s detail',
+    (shape, detail) => {
+      const photo = paintNails(
+        [
+          // A crowded print in two colours, where shapes are small and run off the nail.
+          {
+            base: '#D8A979',
+            rotation: 0.4,
+            paints: [
+              { hex: '#3A2218', covers: (x, y) => Math.sin(25 * x) * Math.sin(21 * y) > 0.3 },
+              { hex: '#FAFAFA', covers: (x, y) => Math.sin(40 * x + 9 * y) > 0.8 },
+            ],
+          },
+          // A fade, which has no painted edges at all.
+          { base: '#2B6BD0', glare: ({ y }) => Math.max(0, 0.9 - y) },
+        ],
+        { noise: 20, blurRadius: 1, nailWidth: 70 },
+      );
+      const analysis = analyzeNails({ ...photo, shape, detail });
+      expect(validateGuide(build(analysis))).toEqual([]);
+    },
+  );
+
+  it('starts every nail with a full base coat', () => {
+    build(busy).nails.forEach(({ layers }) => expect(layers[0]?.mark).toEqual({ kind: 'fill' }));
+  });
+
+  it('gives every step a colour name, tool and instruction', () => {
+    expect(build(plain).steps).toEqual([
+      expect.objectContaining({
+        title: 'Paint the cherry red base',
+        tool: 'polish-brush',
+        instruction: expect.stringContaining('two thin coats of cherry red'),
+        needsSetting: true,
+      }),
+    ]);
+  });
+
+  it('uses each colour name once', () => {
+    const names = build(busy).swatches.map(({ name }) => name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('rates a busy set as harder and slower than a plain nail', () => {
+    const [easy, hard] = [build(plain), build(busy)];
+    expect(easy.difficulty).toBe('easy');
+    expect(hard.difficulty).toBe('advanced');
+    expect(hard.minutes).toBeGreaterThan(easy.minutes);
+  });
+});
