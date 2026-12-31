@@ -1,4 +1,4 @@
-export { analyzeNails, type AnalyzeNailsInput } from './analyzeNails';
+export { analyzeNails, analyzeNailsInParts, type AnalyzeNailsInput } from './analyzeNails';
 export { buildPhotoGuide, type PhotoGuideInput } from './buildPhotoGuide';
 export { mergeColors, removeColor } from './editColors';
 export { PhotoAnalysisError, type PhotoAnalysisErrorCode } from './errors';

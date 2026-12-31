@@ -1,12 +1,88 @@
-import { EmptyState, Screen } from '@/components';
+import { useRouter } from 'expo-router';
+import { Linking, StyleSheet, View } from 'react-native';
+
+import { AppText, Button, Notice, Screen } from '@/components';
+import { spacing } from '@/theme';
+
+import { usePhotoDraft } from './PhotoDraftProvider';
+import { usePhotoSource, type PhotoSourceProblem } from './usePhotoSource';
+
+const problemMessages: Record<PhotoSourceProblem, string> = {
+  'camera-refused':
+    'Coat by Coat is not allowed to use the camera. Allow it in Settings, or choose a photo you already have.',
+  'camera-failed': 'The camera did not open. Try again, or choose a photo you already have.',
+  'library-failed': 'Your photos did not open. Try again.',
+  unreadable: 'This photo could not be read. Try another one.',
+};
+
+const openSettings = { label: 'Open Settings', onPress: () => void Linking.openSettings() };
 
 export function PhotoScreen() {
+  const router = useRouter();
+  const { draft } = usePhotoDraft();
+  const { open, opening, problem } = usePhotoSource();
+  const isUnfinished = draft !== undefined && draft.savedSetId === undefined;
+
   return (
-    <Screen title="From photo" scroll>
-      <EmptyState
-        title="Start from a photo"
-        message="Turning a nail photo into colours and painting steps is coming soon."
-      />
+    <Screen
+      title="From photo"
+      scroll
+      footer={
+        <>
+          <Button
+            label="Choose a photo"
+            loading={opening === 'library'}
+            disabled={opening === 'camera'}
+            onPress={() => void open('library')}
+          />
+          <Button
+            label="Take a photo"
+            variant="secondary"
+            loading={opening === 'camera'}
+            disabled={opening === 'library'}
+            onPress={() => void open('camera')}
+          />
+        </>
+      }
+    >
+      <AppText>
+        Mark the nails in a photo to get a draft of its colours, painting steps and life-size
+        outlines.
+      </AppText>
+      {problem && (
+        <Notice
+          tone="problem"
+          message={problemMessages[problem]}
+          actions={problem === 'camera-refused' ? [openSettings] : []}
+        />
+      )}
+      {isUnfinished && (
+        <Notice
+          message="Your last photo is still here. Another photo replaces it."
+          actions={[{ label: 'Continue with it', onPress: () => router.navigate('/photo/mark') }]}
+        />
+      )}
+      <Advice title="Works well">
+        One hand, photographed straight on in even light. Flat painted designs with clear edges.
+      </Advice>
+      <Advice title="Hard to read">
+        Strong glitter, chrome, 3D gems, blur and bright reflections.
+      </Advice>
+      <Advice title="Good to know">
+        The photo stays on your phone. If another artist made the design, keep your copy for your
+        own practice.
+      </Advice>
     </Screen>
   );
 }
+
+function Advice({ title, children }: { title: string; children: string }) {
+  return (
+    <View style={styles.advice}>
+      <AppText variant="heading">{title}</AppText>
+      <AppText tone="muted">{children}</AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ advice: { gap: spacing.xs } });

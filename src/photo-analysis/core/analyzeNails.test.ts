@@ -1,7 +1,13 @@
 import type { Point } from '@/domain/types';
 import { hexToLab, labDistance } from './color';
 import { signedArea } from './contours';
-import { analyzeNails, DETAILS, PhotoAnalysisError, type PhotoAnalysis } from './index';
+import {
+  analyzeNails,
+  analyzeNailsInParts,
+  DETAILS,
+  PhotoAnalysisError,
+  type PhotoAnalysis,
+} from './index';
 import {
   ASPECT,
   dots,
@@ -192,6 +198,38 @@ describe('analyzeNails', () => {
       return performance.now() - start;
     });
     expect(Math.min(...times)).toBeLessThan(2000);
+  });
+});
+
+describe('analyzeNailsInParts', () => {
+  const input = {
+    ...paintNails([{ base: PINK, paints: [dots(NAVY, spots, 0.08)] }, { base: RED }]),
+    shape: 'square',
+    detail: 'balanced',
+  } as const;
+
+  it('finds the same as analyzeNails', async () => {
+    await expect(analyzeNailsInParts(input, () => false)).resolves.toEqual(analyzeNails(input));
+  });
+
+  it('lets other work run in between', async () => {
+    let turns = 0;
+    const timer = setInterval(() => turns++, 0);
+    await analyzeNailsInParts(input, () => false);
+    clearInterval(timer);
+    expect(turns).toBeGreaterThan(input.frames.length);
+  });
+
+  it('stops once it is cancelled', async () => {
+    let checks = 0;
+    await expect(analyzeNailsInParts(input, () => ++checks > 2)).resolves.toBeUndefined();
+    expect(checks).toBe(3);
+  });
+
+  it('rejects invalid input', async () => {
+    await expect(analyzeNailsInParts({ ...input, frames: [] }, () => false)).rejects.toMatchObject({
+      code: 'no-frames',
+    });
   });
 });
 

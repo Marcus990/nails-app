@@ -1,11 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, IconButton } from '@/components';
 import { spacing, touchTarget } from '@/theme';
 
-type StepperProps = {
+import { AppText } from './AppText';
+import { IconButton } from './IconButton';
+
+export type StepperProps = {
   label: string;
   valueText: string;
+  /** What minus and plus do to the value. */
+  directions?: readonly [decrease: string, increase: string];
   /** Left out when the value cannot go lower. */
   onDecrease?: () => void;
   /** Left out when the value cannot go higher. */
@@ -13,7 +17,13 @@ type StepperProps = {
 };
 
 /** A value with fine minus and plus buttons. VoiceOver treats it as one adjustable control. */
-export function Stepper({ label, valueText, onDecrease, onIncrease }: StepperProps) {
+export function Stepper({
+  label,
+  valueText,
+  directions: [decrease, increase] = ['smaller', 'larger'],
+  onDecrease,
+  onIncrease,
+}: StepperProps) {
   return (
     <View
       accessible
@@ -31,14 +41,14 @@ export function Stepper({ label, valueText, onDecrease, onIncrease }: StepperPro
       </AppText>
       <IconButton
         icon="remove"
-        label={`${label}: smaller`}
+        label={`${label}: ${decrease}`}
         disabled={!onDecrease}
         onPress={() => onDecrease?.()}
       />
       <AppText style={styles.value}>{valueText}</AppText>
       <IconButton
         icon="add"
-        label={`${label}: larger`}
+        label={`${label}: ${increase}`}
         disabled={!onIncrease}
         onPress={() => onIncrease?.()}
       />

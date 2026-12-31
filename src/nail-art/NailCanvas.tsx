@@ -9,7 +9,7 @@ export type NailCanvasProps = {
   children: ReactNode;
 };
 
-/** The surface every nail is drawn on. */
+/** The surface every nail is drawn on. Use it instead of Skia's own `Canvas`. */
 export function NailCanvas({ size, accessibilityLabel, children }: NailCanvasProps) {
   const canvas = useRef<CanvasRef>(null);
 

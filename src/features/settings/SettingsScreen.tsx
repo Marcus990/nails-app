@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, ChipGroup, Notice, Screen } from '@/components';
+import { AppText, Button, ChipGroup, Notice, Screen, Stepper } from '@/components';
 import { fingerNames } from '@/domain/fingers';
 import { FINGERS, type Finger, type NailSizes, type PolishSystem } from '@/domain/types';
 import type { UseSettings } from '@/library';
@@ -19,7 +19,6 @@ import { spacing } from '@/theme';
 import { nextNailWidth } from './nailWidthSteps';
 import { scaleDescriptions } from './scaleDescriptions';
 import { SettingsGate } from './SettingsGate';
-import { Stepper } from './Stepper';
 
 const polishSystems: { value: PolishSystem; label: string }[] = [
   { value: 'gel', label: 'Gel' },

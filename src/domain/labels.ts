@@ -1,4 +1,4 @@
-import type { Difficulty, Step, Tool } from './types';
+import type { Difficulty, NailLength, NailShape, Step, Tool } from './types';
 
 /** What each tool is called on screen, in words a beginner can shop for. */
 export const toolNames: Record<Tool, string> = {
@@ -14,6 +14,21 @@ export const difficultyNames: Record<Difficulty, string> = {
   easy: 'Easy',
   medium: 'Medium',
   advanced: 'Advanced',
+};
+
+export const shapeNames: Record<NailShape, string> = {
+  square: 'Square',
+  squoval: 'Squoval',
+  round: 'Round',
+  almond: 'Almond',
+  coffin: 'Coffin',
+  stiletto: 'Stiletto',
+};
+
+export const lengthNames: Record<NailLength, string> = {
+  short: 'Short',
+  medium: 'Medium',
+  long: 'Long',
 };
 
 /** Every tool the steps use, once each, in the order they are first needed. */
