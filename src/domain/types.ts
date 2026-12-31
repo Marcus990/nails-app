@@ -79,6 +79,7 @@ export type Guide = {
   nails: NailArt[];
 };
 
+/** Nail widths in millimetres, measured flat across the widest part, not over the curve. */
 export type NailSizes = Record<Finger, number>;
 
 export type SavedSet = {
@@ -97,7 +98,6 @@ export type ScreenCalibration = { pointsPerMm: number; screenWidthPoints: number
 
 export type Settings = {
   polishSystem: PolishSystem;
-  /** Width of each tip in millimetres. */
   nailSizes: NailSizes;
   /** Undefined until the user calibrates. */
   calibration?: ScreenCalibration;
