@@ -88,6 +88,17 @@ describe('NailScene', () => {
     expect(at(0.65, 0.42)).toEqual(RED);
   });
 
+  it('leaves no gap where a fan of leaves meets', async () => {
+    const center = { x: 0.5, y: 0.5 };
+    const leaves = [-75, -37.5, 0, 37.5, 75].map((angle): Layer => ({
+      ...dot,
+      mark: { kind: 'leaf', base: center, length: 0.4, angle },
+    }));
+    const at = await draw({ layers: [base, ...leaves] });
+    // From just past the point where they meet to the middle of the leaf that points to the tip.
+    [0.01, 0, -0.02, -0.05, -0.1].forEach((y) => expect(at(center.x, center.y + y)).toEqual(RED));
+  });
+
   it('flips left and right when mirrored', async () => {
     const at = await draw({ mode: 'outline', mirrored: true, outlineColor: '#FF0000' });
     expect(at(1 - right.x - 0.1, right.y).alpha).toBeGreaterThan(0);
