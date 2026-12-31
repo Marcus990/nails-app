@@ -26,6 +26,21 @@ export function addSet(sets: Sets, set: SavedSet): Sets {
   return [set, ...sets];
 }
 
+/** Whether every step of the set is done. */
+export function isSetFinished({ guide, completedStepIds }: SavedSet): boolean {
+  return guide.steps.every(({ id }) => completedStepIds.includes(id));
+}
+
+/** The set of this guide that was worked on last and still has steps to paint. */
+export function findUnfinishedSet(sets: Sets, guideId: string): SavedSet | undefined {
+  return sets
+    .filter((set) => set.guide.id === guideId && !isSetFinished(set))
+    .reduce<SavedSet | undefined>(
+      (latest, set) => (latest && latest.updatedAt >= set.updatedAt ? latest : set),
+      undefined,
+    );
+}
+
 export function findDeletable(sets: Sets, id: string): DeletedSet | undefined {
   const index = sets.findIndex((set) => set.id === id);
   const set = sets[index];
