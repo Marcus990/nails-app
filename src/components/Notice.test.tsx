@@ -22,5 +22,11 @@ describe('Notice', () => {
   it('needs no actions', async () => {
     await render(<Notice message="Turn the brightness up." />);
     expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('announces a problem', async () => {
+    await render(<Notice tone="problem" message="Your last change is not saved." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Your last change is not saved.');
   });
 });

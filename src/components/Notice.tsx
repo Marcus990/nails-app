@@ -7,15 +7,17 @@ import { Button } from './Button';
 
 export type NoticeProps = {
   message: string;
+  /** `problem` is read out by VoiceOver as soon as it appears. */
+  tone?: 'info' | 'problem';
   actions?: readonly { label: string; onPress: () => void }[];
 };
 
 /** Something worth knowing that does not stop the user, with ways to act on it or dismiss it. */
-export function Notice({ message, actions = [] }: NoticeProps) {
+export function Notice({ message, tone = 'info', actions = [] }: NoticeProps) {
   const colors = useTheme();
   return (
     <View style={[styles.notice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <AppText>{message}</AppText>
+      <AppText accessibilityRole={tone === 'problem' ? 'alert' : undefined}>{message}</AppText>
       {actions.length > 0 && (
         <View style={styles.actions}>
           {actions.map(({ label, onPress }, index) => (
