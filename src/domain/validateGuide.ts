@@ -1,4 +1,5 @@
 import { fadeProblems, markProblems, opacityProblems } from './markProblems';
+import { stepTextProblems } from './stepText';
 import type { Guide, Layer } from './types';
 
 function duplicates(ids: string[]): string[] {
@@ -32,6 +33,12 @@ export function validateGuide(guide: Guide): string[] {
   guide.swatches
     .filter((swatch) => !/^#[0-9A-F]{6}$/i.test(swatch.hex))
     .forEach((swatch) => problems.push(`swatch "${swatch.id}" has an invalid colour`));
+
+  guide.steps.forEach((step) =>
+    stepTextProblems(step, swatchIds).forEach((problem) =>
+      problems.push(`step "${step.id}" ${problem}`),
+    ),
+  );
 
   layers.forEach((layer) => {
     if (!stepIds.includes(layer.stepId)) problems.push(`uses unknown step "${layer.stepId}"`);
