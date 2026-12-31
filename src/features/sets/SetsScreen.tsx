@@ -33,13 +33,15 @@ export function SetsScreen() {
       {recovery && (
         <Notice
           message={recoveryMessages[recovery.reason]}
-          action={{ label: 'Dismiss', onPress: library.dismissRecovery }}
+          tone="problem"
+          actions={[{ label: 'Dismiss', onPress: library.dismissRecovery }]}
         />
       )}
       {saveError && (
         <Notice
           message="Your latest changes are not saved on this phone yet."
-          action={{ label: 'Save again', onPress: library.retrySave }}
+          tone="problem"
+          actions={[{ label: 'Save again', onPress: library.retrySave }]}
         />
       )}
     </>

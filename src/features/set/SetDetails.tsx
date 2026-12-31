@@ -77,7 +77,8 @@ export function SetDetails({ set, nailsWidth, onEditColour, onDelete }: SetDetai
       {saveError && (
         <Notice
           message="Your latest changes are not saved on this phone yet."
-          action={{ label: 'Save again', onPress: retrySave }}
+          tone="problem"
+          actions={[{ label: 'Save again', onPress: retrySave }]}
         />
       )}
       <View style={styles.nails}>
@@ -112,11 +113,12 @@ export function SetDetails({ set, nailsWidth, onEditColour, onDelete }: SetDetai
       {sharing.problem && (
         <Notice
           message={shareProblems[sharing.problem]}
-          action={
+          tone="problem"
+          actions={[
             sharing.problem === 'failed'
               ? { label: 'Try again', onPress: sharing.share }
-              : { label: 'Dismiss', onPress: sharing.dismissProblem }
-          }
+              : { label: 'Dismiss', onPress: sharing.dismissProblem },
+          ]}
         />
       )}
       <View>

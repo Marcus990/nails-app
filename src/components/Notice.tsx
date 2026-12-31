@@ -7,31 +7,39 @@ import { Button } from './Button';
 
 export type NoticeProps = {
   message: string;
-  /** How to deal with it, such as trying again or dismissing it. */
-  action: { label: string; onPress: () => void };
+  /** `problem` is read out by VoiceOver as soon as it appears. */
+  tone?: 'info' | 'problem';
+  actions?: readonly { label: string; onPress: () => void }[];
 };
 
-/** Tells people about a problem without getting in the way of the rest of the screen. */
-export function Notice({ message, action }: NoticeProps) {
+/** Something worth knowing that does not stop the user, with ways to act on it or dismiss it. */
+export function Notice({ message, tone = 'info', actions = [] }: NoticeProps) {
   const colors = useTheme();
   return (
-    <View style={[styles.notice, { backgroundColor: colors.surfaceStrong }]}>
-      <AppText accessibilityRole="alert">{message}</AppText>
-      <View style={styles.action}>
-        <Button {...action} variant="quiet" />
-      </View>
+    <View style={[styles.notice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <AppText accessibilityRole={tone === 'problem' ? 'alert' : undefined}>{message}</AppText>
+      {actions.length > 0 && (
+        <View style={styles.actions}>
+          {actions.map(({ label, onPress }, index) => (
+            <Button
+              key={label}
+              label={label}
+              variant={index === 0 ? 'secondary' : 'quiet'}
+              onPress={onPress}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   notice: {
-    gap: spacing.xs,
-    paddingTop: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xs,
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.md,
   },
-  // Lines the text of the quiet button up with the message.
-  action: { alignItems: 'flex-start', marginLeft: -spacing.lg },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

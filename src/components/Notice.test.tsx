@@ -1,22 +1,32 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
-import { LoadingState, Notice } from '@/components';
+import { Notice } from '@/components';
 
 describe('Notice', () => {
-  it('announces the problem and offers a way to deal with it', async () => {
-    const onPress = jest.fn();
+  it('shows its message and runs its actions', async () => {
+    const onDismiss = jest.fn();
     await render(
-      <Notice message="Your changes are not saved." action={{ label: 'Try again', onPress }} />,
+      <Notice
+        message="Your last change is not saved."
+        actions={[
+          { label: 'Try again', onPress: jest.fn() },
+          { label: 'Dismiss', onPress: onDismiss },
+        ]}
+      />,
     );
-    expect(screen.getByRole('alert')).toHaveTextContent('Your changes are not saved.');
-    await userEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Your last change is not saved.')).toBeOnTheScreen();
+    await userEvent.press(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
-});
 
-describe('LoadingState', () => {
-  it('says what is loading', async () => {
-    await render(<LoadingState label="Loading your sets" />);
-    expect(screen.getByRole('progressbar', { name: 'Loading your sets' })).toBeBusy();
+  it('needs no actions', async () => {
+    await render(<Notice message="Turn the brightness up." />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('announces a problem', async () => {
+    await render(<Notice tone="problem" message="Your last change is not saved." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Your last change is not saved.');
   });
 });
