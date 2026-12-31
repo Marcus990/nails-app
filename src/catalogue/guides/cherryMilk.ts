@@ -1,9 +1,10 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide } from '@/domain/types';
 
 import { dots } from '../builders/dots';
 import { cherryPair } from '../builders/fruit';
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const scatteredCherries = [
   cherryPair({ x: 0.36, y: 0.24 }, 0.36),

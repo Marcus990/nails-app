@@ -1,9 +1,10 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Point } from '@/domain/types';
 
 import { knottedBow } from '../builders/bow';
 import { dots, staggeredDots } from '../builders/dots';
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const thumbBow = knottedBow({ x: 0.5, y: 0.46 }, 0.4);
 const tipBow = knottedBow({ x: 0.5, y: 0.33 }, 0.28);

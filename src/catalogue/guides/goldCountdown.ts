@@ -1,9 +1,10 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Point } from '@/domain/types';
 
 import { clock, firework } from '../builders/celebration';
 import { dots } from '../builders/dots';
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const MINUTES_TO_MIDNIGHT = 5;
 const face = clock({ x: 0.5, y: 0.52 }, 0.42, MINUTES_TO_MIDNIGHT);

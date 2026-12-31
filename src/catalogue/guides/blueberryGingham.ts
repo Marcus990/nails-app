@@ -1,3 +1,4 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Mark } from '@/domain/types';
 
 import { staggeredDots } from '../builders/dots';
@@ -5,7 +6,7 @@ import { leaf } from '../builders/flowers';
 import { blueberries } from '../builders/fruit';
 import { paint } from '../builders/layers';
 import { MEDIUM_NAIL_ASPECT } from '../builders/nailSpace';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const CHECK_COLUMNS = 4;
 const bandWidth = 1 / (2 * CHECK_COLUMNS);

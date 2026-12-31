@@ -1,3 +1,4 @@
+import { topCoat, withSafetyAdvice } from '@/domain/sharedSteps';
 import type { Difficulty, Guide, NailArt, NailLength, NailShape, Step } from '@/domain/types';
 import { TECHNIQUE_GUIDES } from './techniques';
 import type { PaintingStep, PhotoAnalysis, Technique } from './types';
@@ -5,6 +6,11 @@ import type { PaintingStep, PhotoAnalysis, Technique } from './types';
 /** Typical time for one coat to cure or become touch dry, across gel and regular polish. */
 const SETTING_MINUTES = 3;
 const MINUTES_ROUNDING = 5;
+const TOP_COAT_MINUTES_PER_NAIL = 0.5;
+
+const FINISH = topCoat(
+  'Brush a thin glossy top coat over every nail with light strokes, and seal the free edge. Make sure the colours have set fully first, so that they do not smear.',
+);
 
 /** How much each technique adds to the difficulty. */
 const SKILL: Record<Technique, number> = {
@@ -32,12 +38,15 @@ function rateDifficulty(steps: PaintingStep[]): Difficulty {
   return DIFFICULTY_LIMITS.find(({ maxScore }) => score <= maxScore)?.difficulty ?? 'advanced';
 }
 
-function estimateMinutes(steps: PaintingStep[]): number {
-  const minutes = steps.reduce((sum, step) => {
-    const { minutesPerNail, minutesPerPiece } = TECHNIQUE_GUIDES[step.technique];
-    const painting = step.regions.length * minutesPerNail + countPieces(step) * minutesPerPiece;
-    return sum + painting + SETTING_MINUTES;
-  }, 0);
+function estimateMinutes(steps: PaintingStep[], nailCount: number): number {
+  const minutes = steps.reduce(
+    (sum, step) => {
+      const { minutesPerNail, minutesPerPiece } = TECHNIQUE_GUIDES[step.technique];
+      const painting = step.regions.length * minutesPerNail + countPieces(step) * minutesPerPiece;
+      return sum + painting + SETTING_MINUTES;
+    },
+    nailCount * TOP_COAT_MINUTES_PER_NAIL + SETTING_MINUTES,
+  );
   return Math.ceil(minutes / MINUTES_ROUNDING) * MINUTES_ROUNDING;
 }
 
@@ -53,6 +62,14 @@ function describeStep({ id, technique, swatchId }: PaintingStep): Step {
     tool: guide.tool,
     needsSetting: true,
   };
+}
+
+/** The painting steps, with the advice and the finish that every guide has. */
+function describeSteps(steps: PaintingStep[]): Step[] {
+  const painting = steps
+    .map(describeStep)
+    .map((step, index) => (index === 0 ? { ...step, tip: withSafetyAdvice(step.tip) } : step));
+  return [...painting, FINISH];
 }
 
 function layersFor(steps: PaintingStep[], frameId: string): NailArt['layers'] {
@@ -83,11 +100,11 @@ export function buildPhotoGuide({ analysis, id, title, shape, length }: PhotoGui
     title,
     source: 'photo',
     difficulty: rateDifficulty(steps),
-    minutes: estimateMinutes(steps),
+    minutes: estimateMinutes(steps, nails.length),
     shape,
     length,
     swatches,
-    steps: steps.map(describeStep),
+    steps: describeSteps(steps),
     nails: nails.map(({ frameId, finger }) => ({ finger, layers: layersFor(steps, frameId) })),
   };
 }

@@ -1,8 +1,9 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Layer, Mark, Point } from '@/domain/types';
 
 import { dots } from '../builders/dots';
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 import { curve } from '../builders/strokes';
 
 const star = (center: Point, radius: number): Mark => ({ kind: 'star', center, radius, points: 4 });
