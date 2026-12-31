@@ -1,8 +1,8 @@
-import { Canvas, Group, Path } from '@shopify/react-native-skia';
-import { StyleSheet } from 'react-native';
+import { Group, Path } from '@shopify/react-native-skia';
+import { StyleSheet, View } from 'react-native';
 
 import type { NailShape } from '@/domain/types';
-import { nailOutlinePath } from '@/nail-art';
+import { NailCanvas, nailOutlinePath } from '@/nail-art';
 import type { NailFrame } from '@/photo-analysis';
 
 import { frameOnStage, type Stage } from './frameGeometry';
@@ -23,13 +23,15 @@ const EDGE_WIDTH = 2;
 /** The outline of every frame, drawn over the photo. */
 export function FrameOutlines(props: FrameOutlinesProps) {
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      <FrameOutlinesScene {...props} />
-    </Canvas>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <NailCanvas size={props.stage.size}>
+        <FrameOutlinesScene {...props} />
+      </NailCanvas>
+    </View>
   );
 }
 
-/** The same outlines as Skia elements, to draw inside a `Canvas`. */
+/** The same outlines as Skia elements, to draw inside a `NailCanvas`. */
 export function FrameOutlinesScene({ frames, selectedFrameId, shape, stage }: FrameOutlinesProps) {
   return frames.map((frame) => {
     const { center, width, height, rotation } = frameOnStage(frame, stage);

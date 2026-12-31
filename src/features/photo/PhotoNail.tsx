@@ -1,7 +1,7 @@
-import { Canvas, Group, Image, type SkImage } from '@shopify/react-native-skia';
+import { Group, Image, type SkImage } from '@shopify/react-native-skia';
 
 import type { NailLength, NailShape } from '@/domain/types';
-import { nailAspect, nailOutlinePath } from '@/nail-art';
+import { nailAspect, NailCanvas, nailOutlinePath } from '@/nail-art';
 import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
 type PhotoNailSceneProps = {
@@ -17,7 +17,7 @@ type PhotoNailSceneProps = {
 
 /**
  * One nail cut out of the photo and turned upright, with its top left corner at the origin. Draw it
- * inside a `Canvas`.
+ * inside a `NailCanvas`.
  */
 export function PhotoNailScene({ image, photo, frame, shape, length, width }: PhotoNailSceneProps) {
   const height = width * nailAspect(length);
@@ -46,13 +46,11 @@ type PhotoNailProps = PhotoNailSceneProps & { accessibilityLabel: string };
 /** A nail from the photo, to hold against the drawn one. */
 export function PhotoNail({ accessibilityLabel, ...scene }: PhotoNailProps) {
   return (
-    <Canvas
-      style={{ width: scene.width, height: scene.width * nailAspect(scene.length) }}
-      accessible
-      accessibilityRole="image"
+    <NailCanvas
+      size={{ width: scene.width, height: scene.width * nailAspect(scene.length) }}
       accessibilityLabel={accessibilityLabel}
     >
       <PhotoNailScene {...scene} />
-    </Canvas>
+    </NailCanvas>
   );
 }
