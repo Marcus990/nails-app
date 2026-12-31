@@ -1,8 +1,9 @@
-import type { Mark, Point } from '@/domain/types';
+import type { FrenchStyle, Mark, Point } from '@/domain/types';
 
 import {
   circle,
   closeContour,
+  mapContour,
   placeContour,
   polygon,
   rectangle,
@@ -18,7 +19,6 @@ import { strokeOutline } from './strokeOutline';
 type MarkKind = Mark['kind'];
 type MarkByKind = { [K in MarkKind]: Extract<Mark, { kind: K }> };
 type MarkOf<K extends MarkKind> = MarkByKind[K];
-type FrenchStyle = MarkOf<'french'>['style'];
 type BandDirection = MarkOf<'bands'>['direction'];
 
 /** How much further a smile line reaches down the side walls than in the middle, in nail widths. */
@@ -28,55 +28,54 @@ const V_SIDE_SHARE = 0.35;
 /** Where a side sweep starts on its shallow side, as a share of its full depth. */
 const SWEEP_START_SHARE = 0.1;
 
-/**
- * Lower edge of a french tip, drawn from the right side wall to the left one. `depth` is measured
- * from the tip: in the middle for a smile or V, and on the right side wall for a side sweep.
- */
-const FRENCH_EDGES: Record<
-  FrenchStyle,
-  (depth: number, width: number) => { right: number; segments: Segment[] }
-> = {
-  smile: (depth, width) => {
-    const side = depth + SMILE_DROP * width;
-    // A cubic with level controls passes three quarters of the way from its ends to them.
-    const control = side - (SMILE_DROP * width) / 0.75;
-    return {
-      right: side,
-      segments: [
-        {
-          via: [
-            { x: width * 0.78, y: control },
-            { x: width * 0.22, y: control },
-          ],
-          to: { x: 0, y: side },
-        },
-      ],
-    };
-  },
-  v: (depth, width) => ({
-    right: depth * V_SIDE_SHARE,
-    segments: [{ to: { x: width / 2, y: depth } }, { to: { x: 0, y: depth * V_SIDE_SHARE } }],
-  }),
-  side: (depth, width) => ({
-    right: depth,
-    segments: [
-      {
-        via: [
-          { x: width * 0.72, y: depth * 0.5 },
-          { x: width * 0.38, y: depth * 0.42 },
-        ],
-        to: { x: 0, y: depth * SWEEP_START_SHARE },
-      },
+/** Everything between the tip and a lower edge that runs from the right side wall to the left. */
+function tipAbove(rightDepth: number, edge: readonly Segment[], width: number): Contour {
+  return closeContour({
+    start: { x: 0, y: 0 },
+    segments: [{ to: { x: width, y: 0 } }, { to: { x: width, y: rightDepth } }, ...edge],
+  });
+}
+
+function smileTip(depth: number, width: number): Contour {
+  const side = depth + SMILE_DROP * width;
+  // A cubic with level controls passes three quarters of the way from its ends to them.
+  const control = side - (SMILE_DROP * width) / 0.75;
+  const edge: Segment = {
+    via: [
+      { x: width * 0.78, y: control },
+      { x: width * 0.22, y: control },
     ],
-  }),
+    to: { x: 0, y: side },
+  };
+  return tipAbove(side, [edge], width);
+}
+
+function vTip(depth: number, width: number): Contour {
+  const side = depth * V_SIDE_SHARE;
+  return tipAbove(side, [{ to: { x: width / 2, y: depth } }, { to: { x: 0, y: side } }], width);
+}
+
+function rightSweepTip(depth: number, width: number): Contour {
+  const edge: Segment = {
+    via: [
+      { x: width * 0.72, y: depth * 0.5 },
+      { x: width * 0.38, y: depth * 0.42 },
+    ],
+    to: { x: 0, y: depth * SWEEP_START_SHARE },
+  };
+  return tipAbove(depth, [edge], width);
+}
+
+const FRENCH_TIPS: Record<FrenchStyle, (depth: number, width: number) => Contour> = {
+  smile: smileTip,
+  v: vTip,
+  'side-right': rightSweepTip,
+  'side-left': (depth, width) =>
+    mapContour(rightSweepTip(depth, width), ({ x, y }) => ({ x: width - x, y })),
 };
 
 function frenchTip({ depth, style }: MarkOf<'french'>, { width }: Size): Contour {
-  const edge = FRENCH_EDGES[style](depth * width, width);
-  return closeContour({
-    start: { x: 0, y: 0 },
-    segments: [{ to: { x: width, y: 0 } }, { to: { x: width, y: edge.right } }, ...edge.segments],
-  });
+  return FRENCH_TIPS[style](depth * width, width);
 }
 
 function checkerboard({ columns }: MarkOf<'checks'>, { width, height }: Size): Contour[] {
@@ -168,7 +167,7 @@ function contoursOf<K extends MarkKind>(kind: K, mark: MarkOf<K>, size: Size): C
 
 /**
  * Closed SVG path data for a mark, ready to be filled or traced. Marks may reach past the size box;
- * clip them to `nailOutlinePath`. A leaf's `angle` is in degrees, clockwise from the tip.
+ * clip them to `nailOutlinePath`.
  */
 export function markPath(mark: Mark, size: Size): string {
   return toSvgPath(contoursOf(mark.kind, mark, size));

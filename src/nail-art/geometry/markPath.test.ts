@@ -18,7 +18,8 @@ const SAMPLES: { [K in Mark['kind']]: Extract<Mark, { kind: K }>[] } = {
   french: [
     { kind: 'french', depth: 0.3, style: 'smile' },
     { kind: 'french', depth: 0.8, style: 'v' },
-    { kind: 'french', depth: 1, style: 'side' },
+    { kind: 'french', depth: 1, style: 'side-left' },
+    { kind: 'french', depth: 1, style: 'side-right' },
   ],
   dots: [{ kind: 'dots', centers: triangle, radius: 0.1 }],
   stroke: [
@@ -114,10 +115,13 @@ describe('markPath', () => {
       expect(lowestAt(v, 0)).toBeLessThan(80);
     });
 
-    it('is deepest on the right for a side sweep', () => {
-      const side: Mark = { kind: 'french', depth: 1, style: 'side' };
-      expect(lowestAt(side, 100)).toBeCloseTo(100);
-      expect(lowestAt(side, 0)).toBeLessThan(50);
+    it.each([
+      { style: 'side-right', deep: 100, shallow: 0 },
+      { style: 'side-left', deep: 0, shallow: 100 },
+    ] as const)('is deepest on its own side for $style', ({ style, deep, shallow }) => {
+      const side: Mark = { kind: 'french', depth: 1, style };
+      expect(lowestAt(side, deep)).toBeCloseTo(100);
+      expect(lowestAt(side, shallow)).toBeLessThan(50);
     });
   });
 
