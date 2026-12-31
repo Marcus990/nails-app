@@ -15,6 +15,9 @@ const symbols = {
   remove: { ios: 'minus', android: 'remove', web: 'remove' },
   settings: { ios: 'gearshape', android: 'settings', web: 'settings' },
   share: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
+  stretchAcross: { ios: 'arrow.left.and.right', android: 'swap_horiz', web: 'swap_horiz' },
+  stretchDown: { ios: 'arrow.up.and.down', android: 'swap_vert', web: 'swap_vert' },
+  turn: { ios: 'arrow.clockwise', android: 'rotate_right', web: 'rotate_right' },
   up: { ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' },
 } satisfies Record<string, SymbolViewProps['name']>;
 

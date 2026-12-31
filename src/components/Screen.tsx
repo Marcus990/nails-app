@@ -52,6 +52,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
+          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}
         >
