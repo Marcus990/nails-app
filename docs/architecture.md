@@ -7,7 +7,7 @@ Everything runs on the phone; there is no server yet.
 
 | Folder               | Responsibility                                                         | Public API (`index.ts`)                                                                                           |
 | -------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `validateGuide`                                                      |
+| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `stepText`, `validateGuide`                                          |
 | `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                |
 | `src/components`     | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
 | `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                  |
@@ -27,5 +27,7 @@ Everything runs on the phone; there is no server yet.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
   same on every phone and can be checked in tests.
+- Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`
+  before showing or speaking it, so it follows a colour that was changed.
 - Saved data has a version. To change its shape, raise the version in its `src/library` document and add
   a migration from the previous one. Data that cannot be read is copied to a backup key, never dropped.

@@ -15,6 +15,14 @@ describe('validateGuide', () => {
     expect(validateGuide(guide)).toEqual(['uses unknown step "x"', 'uses unknown swatch "y"']);
   });
 
+  it('reports step text that refers to a missing swatch', () => {
+    const [base, ...others] = buildGuide().steps;
+    const steps = [{ ...base!, instruction: 'Paint every nail {navy}.' }, ...others];
+    expect(validateGuide(buildGuide({ steps }))).toEqual([
+      'step "base" refers to unknown swatch "navy"',
+    ]);
+  });
+
   it('reports layers painted out of step order', () => {
     const guide = buildGuide();
     guide.nails[0]!.layers.reverse();

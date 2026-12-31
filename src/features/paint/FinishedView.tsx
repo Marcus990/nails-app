@@ -5,7 +5,7 @@ import { useWindowDimensions } from 'react-native';
 import { AppText, Button, Screen } from '@/components';
 import type { SavedSet } from '@/domain/types';
 import { NailSet } from '@/nail-art';
-import { spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 type FinishedViewProps = {
   set: SavedSet;
@@ -15,6 +15,7 @@ type FinishedViewProps = {
 };
 
 export function FinishedView({ set, onBack, children }: FinishedViewProps) {
+  const colors = useTheme();
   const { width } = useWindowDimensions();
   // Both screens are usually open underneath this one, so go back to them where possible.
   const viewSet = () => router.dismissTo({ pathname: '/set/[setId]', params: { setId: set.id } });
@@ -34,6 +35,7 @@ export function FinishedView({ set, onBack, children }: FinishedViewProps) {
       <NailSet
         guide={set.guide}
         width={width - 2 * spacing.md}
+        outlineColor={colors.text}
         accessibilityLabel={`Your finished set, ${set.guide.title}`}
       />
       <AppText variant="heading">{set.guide.title}</AppText>

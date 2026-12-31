@@ -2,20 +2,24 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components';
 import { toolNames } from '@/domain/labels';
-import type { Step } from '@/domain/types';
+import { stepText } from '@/domain/stepText';
+import type { Step, Swatch } from '@/domain/types';
 import { radius, spacing, touchTarget, useTheme } from '@/theme';
 
 export type StepListProps = {
   steps: readonly Step[];
+  swatches: readonly Swatch[];
   selectedStepId: string | undefined;
   onSelect: (stepId: string) => void;
 };
 
-export function StepList({ steps, selectedStepId, onSelect }: StepListProps) {
+export function StepList({ steps, swatches, selectedStepId, onSelect }: StepListProps) {
   const colors = useTheme();
   return (
     <View style={styles.list}>
-      {steps.map(({ id, title, tool }, index) => {
+      {steps.map((step, index) => {
+        const { id, tool } = step;
+        const title = stepText(step.title, swatches);
         const selected = id === selectedStepId;
         return (
           <Pressable

@@ -42,7 +42,7 @@ export function LifeSizeNail({
         throughStepId={stepId}
         stepIds={steps.map(({ id }) => id)}
         highlightStepId={stepId}
-        outlineColor={lightColors.text}
+        highlightColor={lightColors.text}
         accessibilityLabel={accessibilityLabel}
       />
     );

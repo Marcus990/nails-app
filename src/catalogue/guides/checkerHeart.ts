@@ -23,13 +23,13 @@ export const checkerHeart: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the thumb, middle and ring nails cream, the index nail pink and the pinky red. Use two thin coats and let each one set.',
+      'Paint the thumb, middle and ring nails {cream}, the index nail {pink} and the pinky {red}. Use two thin coats and let each one set.',
     ),
     {
       id: 'checks',
       title: 'Paint the checks',
       instruction:
-        'On the thumb and middle nails, mark a light grid four squares wide. Outline every second square in thin pink lines, then fill it in.',
+        'On the thumb and middle nails, mark a light grid four squares wide. Outline every second square in thin {pink} lines, then fill it in.',
       tip: 'Start with a row in the middle of the nail and work outwards. Uneven squares are easiest to hide at the sides.',
       tool: 'liner-brush',
       needsSetting: true,
@@ -38,8 +38,8 @@ export const checkerHeart: Guide = {
       id: 'hearts',
       title: 'Add the hearts',
       instruction:
-        'For each heart, press two dots side by side, then drag both down to meet in a point. Paint one large red heart on the thumb and ring nails, and three small cream hearts on the index nail.',
-      tip: 'If the red looks patchy over the checks, let it set and paint a second thin coat.',
+        'For each heart, press two dots side by side, then drag both down to meet in a point. Paint one large {red} heart on the thumb and ring nails, and three small {cream} hearts on the index nail.',
+      tip: 'If the {red} looks patchy over the checks, let it set and paint a second thin coat.',
       tool: 'dotting-tool',
       needsSetting: true,
     },
@@ -47,7 +47,7 @@ export const checkerHeart: Guide = {
       id: 'small-hearts',
       title: 'Layer the small hearts',
       instruction:
-        'Once the large hearts have set, paint a smaller pink heart inside the one on the ring nail, then add a cream heart near the cuticle of the pinky.',
+        'Once the large hearts have set, paint a smaller {pink} heart inside the one on the ring nail, then add a {cream} heart near the cuticle of the pinky.',
       tool: 'detail-brush',
       needsSetting: true,
     },

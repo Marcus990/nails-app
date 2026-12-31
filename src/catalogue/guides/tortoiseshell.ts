@@ -91,40 +91,40 @@ export const tortoiseshell: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the thumb and middle nails honey, the index and ring nails nude and the pinky espresso. Use two thin coats and let each one set.',
-      'A sheer honey made with clear polish or clear gel looks closest to real shell.',
+      'Paint the thumb and middle nails {honey}, the index and ring nails {nude} and the pinky {espresso}. Use two thin coats and let each one set.',
+      'A sheer {honey} made with clear polish or clear gel looks closest to real shell.',
     ),
     {
       id: 'half',
-      title: 'Block in the honey half',
+      title: 'Block in the {honey} half',
       instruction:
-        'On the ring nail, paint honey from the middle of the nail up to the tip. Aim for a straight lower edge, but do not worry if it wobbles because gold will cover it.',
+        'On the ring nail, paint {honey} from the middle of the nail up to the tip. Aim for a straight lower edge, but do not worry if it wobbles because {gold} will cover it.',
       tool: 'polish-brush',
       needsSetting: true,
     },
     {
       id: 'amber',
-      title: 'Float on amber patches',
+      title: 'Float on {amber} patches',
       instruction:
-        'Thin the amber with matching clear polish or clear gel. Dab on uneven patches over the honey, leaving gaps between them, and let some reach the side edges.',
+        'Thin the {amber} with matching clear polish or clear gel. Dab on uneven patches over the {honey}, leaving gaps between them, and let some reach the side edges.',
       tip: 'Turn the brush as you dab. Patches of different sizes look more natural than round spots.',
       tool: 'detail-brush',
       needsSetting: true,
     },
     {
       id: 'espresso',
-      title: 'Drop in the dark spots',
+      title: 'Drop in the {espresso} spots',
       instruction:
-        'Dab a smaller espresso patch over the edge of each amber one, not in its centre. Soften the edges with a clean brush and a little clear, then stop while plenty of honey still shows.',
+        'Dab a smaller {espresso} patch over the edge of each {amber} one, not in its centre. Soften the edges with a clean brush and a little clear, then stop while plenty of {honey} still shows.',
       tool: 'detail-brush',
       needsSetting: true,
     },
     {
       id: 'gold',
-      title: 'Add the gold lines',
+      title: 'Add the {gold} lines',
       instruction:
-        'Lay striping tape on either side of each line: across the index and ring nails, and down the centre of the pinky. Paint thin gold between the strips and lift the tape while it is wet, one nail at a time. With gel, cure only after the tape is off.',
-      tip: 'Press the tape edges down firmly over a fully set nail, or the gold will creep underneath.',
+        'Lay striping tape on either side of each line: across the index and ring nails, and down the centre of the pinky. Paint a thin layer of {gold} between the strips and lift the tape while it is wet, one nail at a time. With gel, cure only after the tape is off.',
+      tip: 'Press the tape edges down firmly over a fully set nail, or the {gold} will creep underneath.',
       tool: 'striping-tape',
       needsSetting: true,
     },

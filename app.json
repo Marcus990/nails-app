@@ -9,14 +9,16 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.coatbycoat.app"
+      "bundleIdentifier": "com.coatbycoat.app",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      }
     },
     "android": {
       "package": "com.coatbycoat.app",
       "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -29,6 +31,18 @@
           "photosPermission": "Coat by Coat uses the nail photo you pick to work out its colours and painting steps.",
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/launch.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F4F3F8",
+          "dark": {
+            "image": "./assets/launch-dark.png",
+            "backgroundColor": "#140D1F"
+          }
         }
       ]
     ],

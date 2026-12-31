@@ -150,7 +150,9 @@ describe('a step', () => {
     const storage = await openPaint({ prepare: (store) => store.failNextWrite() });
     await press('Next');
     expect(
-      await screen.findByText('Your progress could not be saved on this phone.'),
+      await screen.findByRole('alert', {
+        name: 'Your progress could not be saved on this phone.',
+      }),
     ).toBeOnTheScreen();
     await press('Save again');
     await waitFor(() => expect(completedIn(storage)).toEqual(['base']));
@@ -343,7 +345,7 @@ describe('when there is nothing to paint', () => {
       },
       { initialUrl: '/' },
     );
-    expect(screen.getByLabelText('Loading your set')).toBeOnTheScreen();
+    expect(screen.getByRole('progressbar', { name: 'Loading your set' })).toBeOnTheScreen();
   });
 });
 

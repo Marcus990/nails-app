@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { fingerNames } from '@/domain/fingers';
+import { stepText } from '@/domain/stepText';
 import type { Guide, Settings } from '@/domain/types';
 import { calibrationStatus, nailSizeInPoints, pointsPerMm, useDeviceScreen } from '@/measure';
 import { nailAspect } from '@/nail-art';
@@ -61,7 +62,8 @@ export function TraceTool({ guide, settings, initial }: TraceToolProps) {
       'Faint lines show the steps before this one.',
   ].filter((hint) => typeof hint === 'string');
 
-  const stepTitle = guide.steps.find(({ id }) => id === stepId)?.title ?? 'All steps';
+  const step = guide.steps.find(({ id }) => id === stepId);
+  const stepTitle = step ? stepText(step.title, guide.swatches) : 'All steps';
   const description = [
     `${fingerNames[finger]} nail, life size, ${widthMm} mm wide`,
     stepTitle,

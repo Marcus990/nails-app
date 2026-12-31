@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { AppText, Button, ChipGroup, Notice } from '@/components';
 import { fingerNames } from '@/domain/fingers';
+import { stepText } from '@/domain/stepText';
 import type { Finger, Guide } from '@/domain/types';
 import type { CalibrationStatus } from '@/measure';
 import { spacing, useTheme } from '@/theme';
@@ -19,7 +20,7 @@ export type TraceOptions = {
 };
 
 type TraceControlsProps = {
-  guide: Pick<Guide, 'nails' | 'steps'>;
+  guide: Pick<Guide, 'nails' | 'steps' | 'swatches'>;
   options: TraceOptions;
   onChange: (changes: Partial<TraceOptions>) => void;
   nailWidthMm: number;
@@ -93,7 +94,7 @@ export function TraceControls({
             { value: undefined, label: 'All steps' },
             ...guide.steps.map(({ id, title }, index) => ({
               value: id,
-              label: `${index + 1}. ${title}`,
+              label: `${index + 1}. ${stepText(title, guide.swatches)}`,
             })),
           ]}
           value={stepId}

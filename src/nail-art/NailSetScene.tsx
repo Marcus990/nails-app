@@ -8,7 +8,7 @@ import { NailScene, type NailSceneProps } from './NailScene';
 
 export type NailSetSceneProps = Pick<
   NailSceneProps,
-  'throughStepId' | 'highlightStepId' | 'mode' | 'outlineColor' | 'mirrored'
+  'throughStepId' | 'highlightStepId' | 'highlightColor' | 'mode' | 'outlineColor' | 'mirrored'
 > & {
   guide: Pick<Guide, 'shape' | 'length' | 'swatches' | 'steps' | 'nails'>;
   layout: NailSetLayout;
