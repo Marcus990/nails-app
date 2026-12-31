@@ -1,4 +1,4 @@
-import type { Finger, Mark, NailShape, Point } from '@/domain/types';
+import type { Finger, Mark, Point } from '@/domain/types';
 
 /** Row-major RGBA pixels, four bytes each, in sRGB. */
 export type PixelImage = { width: number; height: number; data: Uint8Array };
@@ -39,20 +39,13 @@ export type PaletteColor = {
   share: number;
 };
 
-/** Which colour each cell shows, as indexes into `AnalyzedNail.colorIds`. Never mutated. */
-export type LabelGrid = {
-  width: number;
-  height: number;
-  labels: Uint8Array;
-  /** 1 where the cell lies on the nail. */
-  mask: Uint8Array;
-};
-
+/** The nail as a straight grid of colours. Never mutated. */
 export type AnalyzedNail = {
   frameId: string;
   finger: Finger;
-  grid: LabelGrid;
-  colorIds: string[];
+  gridWidth: number;
+  /** Per cell, an index into `PhotoAnalysis.colors`, or `UNKNOWN` outside the nail. */
+  labels: Uint8Array;
 };
 
 /** One colour painted with one technique on one nail. */
@@ -72,8 +65,9 @@ export type PaintingStep = {
 };
 
 export type PhotoAnalysis = {
-  shape: NailShape;
-  /** Largest share first. */
+  /** Every colour found, including ones removed since. Labels are indexes into this list. */
+  colors: Omit<PaletteColor, 'share'>[];
+  /** Colours in use, largest share first. */
   palette: PaletteColor[];
   nails: AnalyzedNail[];
   /** In painting order. */
