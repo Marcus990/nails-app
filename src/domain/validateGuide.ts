@@ -1,7 +1,16 @@
-import type { Guide } from './types';
+import { fadeProblems, markProblems, opacityProblems } from './markProblems';
+import type { Guide, Layer } from './types';
 
 function duplicates(ids: string[]): string[] {
   return ids.filter((id, index) => ids.indexOf(id) !== index);
+}
+
+function layerProblems({ mark, opacity, fade }: Layer): string[] {
+  return [
+    ...markProblems(mark),
+    ...(opacity === undefined ? [] : opacityProblems(opacity)),
+    ...(fade ? fadeProblems(fade) : []),
+  ];
 }
 
 /** Returns a readable list of problems; an empty list means the guide is usable. */
@@ -34,6 +43,12 @@ export function validateGuide(guide: Guide): string[] {
     const order = nail.layers.map((layer) => stepIds.indexOf(layer.stepId));
     if (order.some((step, index) => index > 0 && step < (order[index - 1] ?? 0)))
       problems.push(`paints ${nail.finger} layers out of step order`);
+
+    nail.layers.forEach((layer) =>
+      layerProblems(layer).forEach((problem) =>
+        problems.push(`${nail.finger} ${layer.mark.kind} in step "${layer.stepId}": ${problem}`),
+      ),
+    );
   });
 
   return problems;

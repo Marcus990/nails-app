@@ -33,4 +33,20 @@ describe('validateGuide', () => {
       ]),
     );
   });
+
+  it('names the nail, mark and step of a layer that cannot be drawn', () => {
+    const guide = buildGuide();
+    guide.nails[0]!.layers[1] = {
+      stepId: 'dots',
+      swatchId: 'red',
+      mark: { kind: 'dots', centers: [], radius: 0.1 },
+      opacity: 2,
+      fade: { from: 'tip', extent: 0 },
+    };
+    expect(validateGuide(guide)).toEqual([
+      'index dots in step "dots": number of centers must be at least 1',
+      'index dots in step "dots": opacity must be from 0 to 1',
+      'index dots in step "dots": fade extent must be more than 0',
+    ]);
+  });
 });
