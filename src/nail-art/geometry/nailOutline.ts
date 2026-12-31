@@ -24,10 +24,15 @@ const HALF_WIDTH = 0.5;
 /** Height of the curved cuticle end. */
 const CUTICLE_DEPTH = 0.5;
 
+/** How far the controls of a corner sit towards the point where its two edges would meet. */
+const CORNER_CONTROL = 0.62;
+
 /** A nearly flat free edge that turns into the side wall with the given corner radius. */
 function flatTip(cornerRadius: number, crown: number): TipProfile {
-  const control = cornerRadius * 0.45;
   const cornerStart = HALF_WIDTH - cornerRadius;
+  // The free edge is a parabola. The corner leaves it at the same slope, so no angle shows.
+  const slope = (2 * crown) / cornerStart;
+  const edgeEnd = crown + slope * cornerRadius;
   return {
     reach: cornerRadius + crown,
     draw: (sideStart) => ({
@@ -35,15 +40,18 @@ function flatTip(cornerRadius: number, crown: number): TipProfile {
       segments: [
         {
           via: [
-            { x: cornerStart * 0.5, y: 0 },
-            { x: cornerStart * 0.8, y: crown * 0.6 },
+            { x: cornerStart / 3, y: 0 },
+            { x: (cornerStart * 2) / 3, y: crown / 3 },
           ],
           to: { x: cornerStart, y: crown },
         },
         {
           via: [
-            { x: HALF_WIDTH - control, y: crown * 1.3 },
-            { x: HALF_WIDTH, y: crown + control },
+            {
+              x: cornerStart + cornerRadius * CORNER_CONTROL,
+              y: crown + slope * cornerRadius * CORNER_CONTROL,
+            },
+            { x: HALF_WIDTH, y: sideStart - (sideStart - edgeEnd) * CORNER_CONTROL },
           ],
           to: { x: HALF_WIDTH, y: sideStart },
         },
@@ -54,7 +62,7 @@ function flatTip(cornerRadius: number, crown: number): TipProfile {
 
 const TIP_PROFILES: Record<NailShape, TipProfile> = {
   square: flatTip(0.07, 0.015),
-  squoval: flatTip(0.2, 0.03),
+  squoval: flatTip(0.21, 0.02),
   round: {
     reach: 0.55,
     draw: (sideStart) => ({
