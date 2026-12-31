@@ -44,11 +44,18 @@ describe('the shared picture', () => {
     );
   });
 
-  it('shortens a long title to two lines', async () => {
-    const short = await drawSharedSet(guide);
-    const long = await drawSharedSet({ ...guide, title: LONG_TITLE });
-    const lineHeight = short.text.title.getHeight();
-    expect(long.text.title.getHeight()).toBeCloseTo(lineHeight * 2, 0);
+  it('makes a long title smaller, and shortens it only after two small lines', async () => {
+    const titleHeight = async (title: string) =>
+      (await drawSharedSet({ ...guide, title })).text.title.getHeight();
+    const oneLine = await titleHeight('Test guide');
+    const twoLines = await titleHeight('Bows for my sister’s wedding');
+    const small = await titleHeight('Daisies for my sister’s garden wedding in June');
+    const shortened = await titleHeight(LONG_TITLE.repeat(3));
+    expect(twoLines).toBeCloseTo(oneLine * 2, 0);
+    expect(small).toBeLessThan(twoLines);
+    expect(small).toBeGreaterThan(oneLine);
+    expect(shortened).toBeLessThanOrEqual(small);
+    expect(shortened).toBeGreaterThan(oneLine);
   });
 
   it('shows up to eight colours and counts the rest', async () => {

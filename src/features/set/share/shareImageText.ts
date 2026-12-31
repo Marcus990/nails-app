@@ -21,17 +21,20 @@ type TextStyle = {
   weight: FontWeight;
   color: string;
   letterSpacing?: number;
-  maxLines: number;
+  maxLines?: number;
   width: number;
 };
 
+/** Long titles try each smaller size in turn before they are shortened. */
+const TITLE_SIZES = [104, 86, 70] as const;
+
 const styles = {
   title: {
-    size: 104,
+    size: TITLE_SIZES[0],
     lineHeight: 1.05,
     weight: FontWeight.ExtraBold,
     color: lightColors.text,
-    letterSpacing: -2.5,
+    letterSpacing: -2,
     maxLines: 2,
     width: CONTENT_WIDTH,
   },
@@ -79,7 +82,10 @@ export function shareImageText(
   guide: Pick<Guide, 'title' | 'swatches'>,
 ): ShareImageText {
   const paragraph = (text: string, style: TextStyle) => {
-    const built = skia.ParagraphBuilder.Make({ maxLines: style.maxLines, ellipsis: '…' }, fonts)
+    const built = skia.ParagraphBuilder.Make(
+      style.maxLines === undefined ? {} : { maxLines: style.maxLines, ellipsis: '…' },
+      fonts,
+    )
       .pushStyle({
         fontFamilies: [SHARE_FONT_FAMILY],
         fontSize: style.size,
@@ -95,8 +101,15 @@ export function shareImageText(
     return built;
   };
 
+  const titleStyles = TITLE_SIZES.map((size) => ({ ...styles.title, size }));
+  const fits = (style: TextStyle & { maxLines: number }) => {
+    const unlimited = paragraph(guide.title, { ...style, maxLines: undefined });
+    return unlimited.getHeight() < (style.maxLines + 0.5) * style.size * style.lineHeight;
+  };
+  const titleStyle = titleStyles.find(fits) ?? titleStyles[titleStyles.length - 1] ?? styles.title;
+
   return {
-    title: paragraph(guide.title, styles.title),
+    title: paragraph(guide.title, titleStyle),
     colours: colourLines(guide).map(({ name, hex }) => ({
       name: paragraph(name, styles.swatch),
       hex,
