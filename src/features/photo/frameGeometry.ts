@@ -1,5 +1,6 @@
 import type { Point } from '@/domain/types';
 import type { NailFrame } from '@/photo-analysis';
+import { touchTarget } from '@/theme';
 
 type Size = { width: number; height: number };
 
@@ -19,6 +20,8 @@ export type DragTarget = 'move' | FrameHandle;
 
 /** Makes a nail about as wide as a thumb, so that its edge can be followed. */
 const ZOOM = 2.5;
+/** Width of the round button drawn for a handle. */
+export const HANDLE_SIZE = 28;
 /** From the frame's edge to the middle of a handle. Half a handle, so it never covers the nail. */
 const HANDLE_DISTANCE = 22;
 const FULL_TURN = 2 * Math.PI;
@@ -94,6 +97,52 @@ export function handlePosition(frame: NailFrame, handle: FrameHandle, stage: Sta
     x: inReach(center.x + offset.x, stage.size.width),
     y: inReach(center.y + offset.y, stage.size.height),
   };
+}
+
+/** Whether a point lies on a frame, which counts as at least `minimum` points on each side. */
+function isOnFrame(point: Point, frame: NailFrame, stage: Stage, minimum = 0): boolean {
+  const { center, width, height, rotation } = frameOnStage(frame, stage);
+  const offset = rotate({ x: point.x - center.x, y: point.y - center.y }, -rotation);
+  return (
+    Math.abs(offset.x) <= Math.max(width, minimum) / 2 &&
+    Math.abs(offset.y) <= Math.max(height, minimum) / 2
+  );
+}
+
+export type Grab = { frame: NailFrame; target: DragTarget };
+
+/**
+ * What a finger at a point takes hold of. Whatever is visibly under it wins. Only then do the
+ * larger touch areas count, so that a handle never takes a touch meant for the nail beside it.
+ */
+export function grabAt(
+  point: Point,
+  { frames, selectedFrameId }: { frames: readonly NailFrame[]; selectedFrameId: string },
+  stage: Stage,
+): Grab | undefined {
+  const selected = frames.find(({ id }) => id === selectedFrameId);
+  // The selected frame is drawn on top.
+  const topFirst = selected ? [selected, ...frames.filter((other) => other !== selected)] : frames;
+  const handleWithin = (reach: number): Grab | undefined => {
+    if (!selected) return undefined;
+    const [nearest] = FRAME_HANDLES.map((target) => {
+      const { x, y } = handlePosition(selected, target, stage);
+      return { target, distance: Math.hypot(point.x - x, point.y - y) };
+    }).sort((a, b) => a.distance - b.distance);
+    return nearest && nearest.distance <= reach
+      ? { frame: selected, target: nearest.target }
+      : undefined;
+  };
+  const frameWithin = (minimum?: number): Grab | undefined => {
+    const frame = topFirst.find((candidate) => isOnFrame(point, candidate, stage, minimum));
+    return frame && { frame, target: 'move' };
+  };
+  return (
+    handleWithin(HANDLE_SIZE / 2) ??
+    frameWithin() ??
+    handleWithin(touchTarget.minimum / 2) ??
+    frameWithin(touchTarget.minimum)
+  );
 }
 
 /** Keeps the middle of a frame on the photo, its size usable and its rotation within half a turn. */
