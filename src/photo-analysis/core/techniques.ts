@@ -1,0 +1,110 @@
+import type { Tool } from '@/domain/types';
+import type { ShapeFeatures } from './shapeFeatures';
+import { TECHNIQUES, type Technique } from './types';
+
+type TechniqueGuide = {
+  tool: Tool;
+  /** `color` is a lower-case colour name. */
+  title: (color: string) => string;
+  instruction: (color: string) => string;
+  tip: string;
+  /** Working time per nail and per separate shape, without setting time. */
+  minutesPerNail: number;
+  minutesPerPiece: number;
+};
+
+export const TECHNIQUE_GUIDES: Record<Technique, TechniqueGuide> = {
+  base: {
+    tool: 'polish-brush',
+    title: (color) => `Paint the ${color} base`,
+    instruction: (color) =>
+      `Cover the whole nail with two thin coats of ${color}. Let the first coat set before you add the second.`,
+    tip: 'Leave a hair-thin gap at the cuticle so the polish does not touch the skin.',
+    minutesPerNail: 2,
+    minutesPerPiece: 0,
+  },
+  'french-tip': {
+    tool: 'liner-brush',
+    title: (color) => `Paint the ${color} tips`,
+    instruction: (color) =>
+      `Draw the edge of the tip in ${color} with a thin brush, from one side to the other. Then fill in up to the free edge with a thin coat.`,
+    tip: 'Clean the line with a flat brush dipped in remover before the polish sets.',
+    minutesPerNail: 2,
+    minutesPerPiece: 0,
+  },
+  dots: {
+    tool: 'dotting-tool',
+    title: (color) => `Add the ${color} dots`,
+    instruction: (color) =>
+      `Dip a dotting tool in ${color} and touch it straight down for each dot. Pick up fresh polish often to keep the dots the same size.`,
+    tip: 'Let dots set for longer than a flat coat, because they are thicker.',
+    minutesPerNail: 0.5,
+    minutesPerPiece: 0.2,
+  },
+  lines: {
+    tool: 'liner-brush',
+    title: (color) => `Draw the ${color} lines`,
+    instruction: (color) =>
+      `Load a liner brush lightly with ${color}. Pull each line in one slow stroke, resting your hand on the table.`,
+    tip: 'If a line wobbles, straighten its edge with a clean brush dipped in remover.',
+    minutesPerNail: 1,
+    minutesPerPiece: 0.75,
+  },
+  'large-area': {
+    tool: 'polish-brush',
+    title: (color) => `Fill in the ${color} areas`,
+    instruction: (color) =>
+      `Trace the edge of each area in ${color}, then fill it with a thin coat. Add a second thin coat if the colour below shows through.`,
+    tip: 'Work from the edge inwards, so polish does not pool along the line.',
+    minutesPerNail: 1,
+    minutesPerPiece: 1,
+  },
+  details: {
+    tool: 'detail-brush',
+    title: (color) => `Add the ${color} details`,
+    instruction: (color) =>
+      `Use the tip of a detail brush to paint the small shapes in ${color}. Outline each one first, then fill it in thinly.`,
+    tip: 'Wipe the brush between shapes to keep the edges clean.',
+    minutesPerNail: 0.5,
+    minutesPerPiece: 0.75,
+  },
+};
+
+type Requirement = { [Feature in keyof ShapeFeatures]?: { min?: number; max?: number } };
+
+/** Checked in order; the first technique whose requirements are all met is used. */
+const RULES: readonly { technique: Technique; needs: Requirement }[] = [
+  {
+    technique: 'french-tip',
+    needs: { tipCoverage: { min: 0.75 }, tipHalfShare: { min: 0.8 }, areaShare: { max: 0.5 } },
+  },
+  { technique: 'dots', needs: { dotShare: { min: 0.7 } } },
+  { technique: 'lines', needs: { lineShare: { min: 0.6 } } },
+  { technique: 'large-area', needs: { areaShare: { min: 0.12 } } },
+  { technique: 'details', needs: {} },
+];
+
+const FEATURES = [
+  'areaShare',
+  'pieceCount',
+  'dotShare',
+  'lineShare',
+  'tipCoverage',
+  'tipHalfShare',
+] as const satisfies readonly (keyof ShapeFeatures)[];
+
+function meets(features: ShapeFeatures, needs: Requirement): boolean {
+  return FEATURES.every((feature) => {
+    const { min = -Infinity, max = Infinity } = needs[feature] ?? {};
+    return features[feature] >= min && features[feature] <= max;
+  });
+}
+
+export function chooseTechnique(features: ShapeFeatures): Technique {
+  return RULES.find(({ needs }) => meets(features, needs))?.technique ?? 'details';
+}
+
+/** Position in the table, for a stable order between equal steps. */
+export function techniqueRank(technique: Technique): number {
+  return TECHNIQUES.indexOf(technique);
+}
