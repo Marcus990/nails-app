@@ -1,7 +1,8 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Fade, Guide, Mark, NailArt } from '@/domain/types';
 
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const fill: Mark = { kind: 'fill' };
 const glow = (extent: number): { fade: Fade } => ({ fade: { from: 'center', extent } });

@@ -63,13 +63,19 @@ describe('buildPhotoGuide', () => {
   it('gives every step a tool, and text that names its current colour', () => {
     const { steps, swatches } = build(plain);
     const [step] = steps;
-    expect(steps).toHaveLength(1);
+    expect(steps).toHaveLength(2);
     expect(step).toMatchObject({ tool: 'polish-brush', needsSetting: true });
     expect(stepText(step!.title, swatches)).toBe('Paint the cherry red base');
     expect(stepText(step!.instruction, swatches)).toContain('two thin coats of cherry red');
 
     const recoloured = swatches.map((swatch) => ({ ...swatch, name: 'Navy' }));
     expect(stepText(step!.title, recoloured)).toBe('Paint the navy base');
+  });
+
+  it('opens with the safety advice and ends with a top coat', () => {
+    const { steps } = build(busy);
+    expect(steps.filter(({ tip }) => tip?.includes('lamp time'))).toEqual([steps[0]]);
+    expect(steps.at(-1)?.id).toBe('top-coat');
   });
 
   it('uses each colour name once', () => {

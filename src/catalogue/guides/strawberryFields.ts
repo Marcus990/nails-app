@@ -1,10 +1,11 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide } from '@/domain/types';
 
 import { staggeredDots } from '../builders/dots';
 import { flowerField, leafBehind, leafFan, type Bloom } from '../builders/flowers';
 import { strawberry } from '../builders/fruit';
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const berries = [
   strawberry({ x: 0.36, y: 0.22 }, 0.4),

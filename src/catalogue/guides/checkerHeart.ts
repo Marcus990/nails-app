@@ -1,7 +1,8 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Mark, Point } from '@/domain/types';
 
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 
 const heart = (center: Point, radius: number): Mark => ({ kind: 'heart', center, radius });
 const checks: Mark = { kind: 'checks', columns: 4 };

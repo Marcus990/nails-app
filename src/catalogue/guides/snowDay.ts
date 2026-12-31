@@ -1,8 +1,9 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Mark } from '@/domain/types';
 
 import { dots } from '../builders/dots';
 import { paint } from '../builders/layers';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 import { firTree, snowdrift, snowflake } from '../builders/winter';
 
 const largeFlake = snowflake({ x: 0.5, y: 0.5 }, 0.42, 0.05);

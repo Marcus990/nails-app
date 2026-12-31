@@ -1,7 +1,7 @@
 import type { Mark } from '@/domain/types';
 
 import { paint } from './layers';
-import { baseCoats, topCoat } from './steps';
+import { baseCoats } from './steps';
 
 const fill: Mark = { kind: 'fill' };
 
@@ -18,14 +18,8 @@ describe('paint', () => {
   });
 });
 
-describe('shared steps', () => {
-  it('always includes the safety advice with the base coats', () => {
-    const safety = baseCoats('Paint.').tip ?? '';
-    expect(safety).toMatch(/skin/);
-    expect(baseCoats('Paint.', 'Work slowly.').tip).toBe(`Work slowly. ${safety}`);
-  });
-
-  it('builds a finishing step', () => {
-    expect(topCoat('Seal it.')).toMatchObject({ id: 'top-coat', instruction: 'Seal it.' });
+describe('baseCoats', () => {
+  it('always includes the safety advice', () => {
+    expect(baseCoats('Paint.', 'Work slowly.').tip).toMatch(/^Work slowly\..*skin/);
   });
 });

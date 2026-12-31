@@ -1,8 +1,9 @@
+import { topCoat } from '@/domain/sharedSteps';
 import type { Guide, Mark } from '@/domain/types';
 
 import { paint } from '../builders/layers';
 import { patch } from '../builders/patches';
-import { baseCoats, topCoat } from '../builders/steps';
+import { baseCoats } from '../builders/steps';
 import { line } from '../builders/strokes';
 
 /** Patch outlines. Real shell runs in slanted smears with a few rounder pools between them. */
