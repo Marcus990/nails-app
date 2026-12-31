@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { userEvent, waitFor } from '@testing-library/react-native';
+import { userEvent } from '@testing-library/react-native';
 import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 
 import { getGuide } from '@/catalogue';
@@ -62,7 +62,7 @@ describe('GuideScreen', () => {
     await userEvent.press(
       await screen.findByRole('button', { name: 'Start painting', busy: false }),
     );
-    await waitFor(async () => expect(await storedSets()).toHaveLength(1));
+    expect(await storedSets()).toHaveLength(1);
     const [set] = await storedSets();
     expect(set?.guide).toEqual(guide);
     expect(screen).toHavePathname(`/paint/${set?.id}`);
@@ -83,11 +83,11 @@ describe('GuideScreen', () => {
     await openGuide();
     await userEvent.press(await screen.findByRole('button', { name: 'Start a new set' }));
     expect(screen).not.toHavePathname('/paint/started');
-    await waitFor(async () => expect(await storedSets()).toHaveLength(2));
+    expect(await storedSets()).toHaveLength(2);
 
     await testRouter.back();
     await userEvent.press(button('Start a new set'));
-    await waitFor(async () => expect(await storedSets()).toHaveLength(3));
+    expect(await storedSets()).toHaveLength(3);
   });
 
   it('starts afresh when every saved set of the guide is finished', async () => {

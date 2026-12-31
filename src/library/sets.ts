@@ -1,3 +1,4 @@
+import { isSetFinished } from '@/domain/setProgress';
 import type { Guide, NailLength, NailShape, SavedSet } from '@/domain/types';
 import { validateGuide } from '@/domain/validateGuide';
 
@@ -24,11 +25,6 @@ export function createSet(guide: Guide, id: string, now: string): SavedSet {
 
 export function addSet(sets: Sets, set: SavedSet): Sets {
   return [set, ...sets];
-}
-
-/** Whether every step of the set is done. */
-export function isSetFinished({ guide, completedStepIds }: SavedSet): boolean {
-  return guide.steps.every(({ id }) => completedStepIds.includes(id));
 }
 
 /** The set of this guide that was worked on last and still has steps to paint. */
@@ -112,19 +108,25 @@ export function resetProgress(sets: Sets, id: string, now: string): Sets {
   );
 }
 
-/** Throws unless the colour is written as #RRGGBB. */
+/** A polish colour. Without a name, the swatch keeps the one it has. */
+export type PolishColour = { hex: string; name?: string };
+
+/** Throws unless the colour is written as #RRGGBB. A blank name keeps the old one. */
 export function changeSwatchColour(
   sets: Sets,
   id: string,
   swatchId: string,
-  hex: string,
+  { hex, name }: PolishColour,
   now: string,
 ): Sets {
   return changeSet(sets, id, now, (set) => {
     const swatch = set.guide.swatches.find((candidate) => candidate.id === swatchId);
-    if (!swatch || swatch.hex.toUpperCase() === hex.toUpperCase()) return set;
+    if (!swatch) return set;
+    const changed = { ...swatch, hex, name: name?.trim() || swatch.name };
+    const sameHex = swatch.hex.toUpperCase() === hex.toUpperCase();
+    if (sameHex && changed.name === swatch.name) return set;
     const swatches = set.guide.swatches.map((candidate) =>
-      candidate === swatch ? { ...swatch, hex } : candidate,
+      candidate === swatch ? changed : candidate,
     );
     return changeGuide(set, { swatches });
   });

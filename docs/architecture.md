@@ -7,10 +7,10 @@ Everything runs on the phone; there is no server yet.
 
 | Folder               | Responsibility                                                         | Public API (`index.ts`)                                                                                           |
 | -------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `validateGuide`                                                                     |
+| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `validateGuide`                                                      |
 | `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                |
 | `src/components`     | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
-| `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                                                |
+| `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                  |
 | `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `analyzeNails`, `buildPhotoGuide`, `loadPixels`                                                                   |
 | `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                    |
 | `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                |
@@ -25,5 +25,7 @@ Everything runs on the phone; there is no server yet.
 - `domain`, `nail-art/geometry` and `photo-analysis/core` stay free of React and native imports,
   which lint enforces, so they can be tested quickly and moved to a server later.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
+- The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
+  same on every phone and can be checked in tests.
 - Saved data has a version. To change its shape, raise the version in its `src/library` document and add
   a migration from the previous one. Data that cannot be read is copied to a backup key, never dropped.

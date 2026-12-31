@@ -14,6 +14,7 @@ import {
   toggleStep,
   type DeletedSet,
   type Outline,
+  type PolishColour,
   type Sets,
 } from './sets';
 import { setsDocument } from './setsDocument';
@@ -41,7 +42,7 @@ export type SetActions = {
   completeStep: (setId: string, stepId: string) => void;
   resetProgress: (setId: string) => void;
   /** Throws unless the colour is written as #RRGGBB. */
-  changeSwatchColour: (setId: string, swatchId: string, hex: string) => void;
+  changeSwatchColour: (setId: string, swatchId: string, colour: PolishColour) => void;
   changeOutline: (setId: string, outline: Partial<Outline>) => void;
 };
 
@@ -81,8 +82,8 @@ export function createLibrary({ storage, now, createId }: LibraryDependencies): 
       completeStep: (id, stepId) =>
         sets.update((current) => setStepCompleted(current, id, stepId, true, timestamp())),
       resetProgress: (id) => sets.update((current) => resetProgress(current, id, timestamp())),
-      changeSwatchColour: (id, swatchId, hex) =>
-        sets.update((current) => changeSwatchColour(current, id, swatchId, hex, timestamp())),
+      changeSwatchColour: (id, swatchId, colour) =>
+        sets.update((current) => changeSwatchColour(current, id, swatchId, colour, timestamp())),
       changeOutline: (id, outline) =>
         sets.update((current) => changeOutline(current, id, outline, timestamp())),
     },

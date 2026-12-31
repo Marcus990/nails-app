@@ -1,7 +1,7 @@
 import { FINGERS, NAIL_LENGTHS, type Finger } from '@/domain/types';
 
 import { nailAspect } from './coordinates';
-import { nailSetLayout } from './nailSetLayout';
+import { fitNailSet, nailSetLayout } from './nailSetLayout';
 
 const WIDTH = 320;
 
@@ -58,5 +58,49 @@ describe('nailSetLayout', () => {
       positions: [],
       gap: 0,
     });
+  });
+});
+
+describe('fitNailSet', () => {
+  const area = { width: 900, height: 1000 };
+  const handfuls = FINGERS.map((_, index) => FINGERS.slice(0, index + 1));
+
+  it.each(
+    NAIL_LENGTHS.flatMap((length) => handfuls.map((fingers) => [fingers.length, length] as const)),
+  )('keeps %i %s nails inside the area without overlaps', (count, length) => {
+    const { positions } = fitNailSet(FINGERS.slice(0, count), length, area);
+    expect(positions).toHaveLength(count);
+    positions.forEach((nail, index) => {
+      expect(nail.x).toBeGreaterThanOrEqual(-0.001);
+      expect(nail.y).toBeGreaterThanOrEqual(-0.001);
+      expect(nail.x + nail.width).toBeLessThanOrEqual(area.width + 0.001);
+      expect(nail.y + nail.height).toBeLessThanOrEqual(area.height + 0.001);
+      expect(nail.height / nail.width).toBeCloseTo(nailAspect(length));
+      positions.slice(index + 1).forEach((other) => {
+        const besides = other.x >= nail.x + nail.width || nail.x >= other.x + other.width;
+        const below = other.y >= nail.y + nail.height;
+        expect(besides || below).toBe(true);
+      });
+    });
+  });
+
+  it('uses a second row in a tall area and one row in a wide area', () => {
+    const rowsIn = (space: typeof area) => {
+      const { positions } = fitNailSet(FINGERS, 'medium', space);
+      const [thumb, , , , pinky] = positions;
+      return (pinky?.y ?? 0) >= (thumb?.y ?? 0) + (thumb?.height ?? 0) ? 2 : 1;
+    };
+    expect(rowsIn(area)).toBe(2);
+    expect(rowsIn({ width: 900, height: 300 })).toBe(1);
+  });
+
+  it('draws larger nails than a single row would', () => {
+    const [fitted] = fitNailSet(FINGERS, 'medium', area).positions;
+    const [single] = nailSetLayout(FINGERS, 'medium', area.width).positions;
+    expect(fitted?.width).toBeGreaterThan((single?.width ?? 0) * 1.2);
+  });
+
+  it('is empty without nails', () => {
+    expect(fitNailSet([], 'medium', area)).toEqual({ ...area, positions: [], gap: 0 });
   });
 });

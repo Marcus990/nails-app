@@ -5,7 +5,7 @@ export {
   type UseLibrary,
   type UseSettings,
 } from './LibraryProvider';
-export { findUnfinishedSet, isSetFinished, type DeletedSet, type Outline } from './sets';
+export { findUnfinishedSet, type DeletedSet, type Outline, type PolishColour } from './sets';
 export { DEFAULT_SETTINGS } from './settings';
 export type { DocumentStatus } from './storage/documentStore';
 export type { KeyValueStore } from './storage/keyValueStore';
