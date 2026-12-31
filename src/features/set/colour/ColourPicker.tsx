@@ -9,8 +9,8 @@ import { hsbToHex, type Hsb } from './hsb';
 import { closestFamily, POLISH_FAMILIES, type Polish } from './polishes';
 
 const POLISH_DOT_SIZE = 40;
-/** Enough parts for the colours on a track to look continuous. */
-const TRACK_PARTS = 48;
+/** Hues blend evenly between red, yellow, green, cyan, blue, magenta and red again: one stop each. */
+const TRACK_STOPS = 7;
 const MAX_HUE = 360;
 const MAX_PERCENT = 100;
 
@@ -23,8 +23,8 @@ type ColourPickerProps = {
 };
 
 function trackColours(colourAt: (share: number) => Hsb): string[] {
-  return Array.from({ length: TRACK_PARTS }, (_, part) =>
-    hsbToHex(colourAt(part / (TRACK_PARTS - 1))),
+  return Array.from({ length: TRACK_STOPS }, (_, stop) =>
+    hsbToHex(colourAt(stop / (TRACK_STOPS - 1))),
   );
 }
 

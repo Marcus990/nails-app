@@ -38,7 +38,7 @@ function TimerControls({ preset, timer }: SettingTimerCardProps) {
           <View style={styles.row}>
             <View style={styles.cell}>
               <Button
-                label={`${change} less`}
+                label={`−${change}`}
                 variant="quiet"
                 disabled={!timer.canShorten}
                 onPress={timer.shorten}
@@ -46,7 +46,7 @@ function TimerControls({ preset, timer }: SettingTimerCardProps) {
             </View>
             <View style={styles.cell}>
               <Button
-                label={`${change} more`}
+                label={`+${change}`}
                 variant="quiet"
                 disabled={!timer.canLengthen}
                 onPress={timer.lengthen}

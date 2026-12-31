@@ -272,11 +272,11 @@ describe('the setting timer', () => {
 
   it('can be made longer and shorter, within limits', async () => {
     await openWithClock();
-    await tap('10 seconds more');
+    await tap('+10 seconds');
     expect(screen.getByText('1:10')).toBeOnTheScreen();
-    for (let presses = 0; presses < 6; presses++) await tap('10 seconds less');
+    for (let presses = 0; presses < 6; presses++) await tap('−10 seconds');
     expect(screen.getByText('0:10')).toBeOnTheScreen();
-    expect(button('10 seconds less')).toBeDisabled();
+    expect(button('−10 seconds')).toBeDisabled();
   });
 
   it('pauses and carries on', async () => {
