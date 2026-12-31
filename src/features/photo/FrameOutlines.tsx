@@ -21,34 +21,34 @@ const lineWidths = { selected: 2.5, other: 1.25 };
 const EDGE_WIDTH = 2;
 
 /** The outline of every frame, drawn over the photo. */
-export function FrameOutlines({ frames, selectedFrameId, shape, stage }: FrameOutlinesProps) {
+export function FrameOutlines(props: FrameOutlinesProps) {
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      {frames.map((frame) => {
-        const { center, width, height, rotation } = frameOnStage(frame, stage);
-        const path = nailOutlinePath(shape, { width, height });
-        const lineWidth = lineWidths[frame.id === selectedFrameId ? 'selected' : 'other'];
-        return (
-          <Group
-            key={frame.id}
-            transform={[
-              { translateX: center.x },
-              { translateY: center.y },
-              { rotate: rotation },
-              { translateX: -width / 2 },
-              { translateY: -height / 2 },
-            ]}
-          >
-            <Path
-              path={path}
-              style="stroke"
-              strokeWidth={lineWidth + EDGE_WIDTH}
-              color={LINE_EDGE}
-            />
-            <Path path={path} style="stroke" strokeWidth={lineWidth} color={LINE} />
-          </Group>
-        );
-      })}
+      <FrameOutlinesScene {...props} />
     </Canvas>
   );
+}
+
+/** The same outlines as Skia elements, to draw inside a `Canvas`. */
+export function FrameOutlinesScene({ frames, selectedFrameId, shape, stage }: FrameOutlinesProps) {
+  return frames.map((frame) => {
+    const { center, width, height, rotation } = frameOnStage(frame, stage);
+    const path = nailOutlinePath(shape, { width, height });
+    const lineWidth = lineWidths[frame.id === selectedFrameId ? 'selected' : 'other'];
+    return (
+      <Group
+        key={frame.id}
+        transform={[
+          { translateX: center.x },
+          { translateY: center.y },
+          { rotate: rotation },
+          { translateX: -width / 2 },
+          { translateY: -height / 2 },
+        ]}
+      >
+        <Path path={path} style="stroke" strokeWidth={lineWidth + EDGE_WIDTH} color={LINE_EDGE} />
+        <Path path={path} style="stroke" strokeWidth={lineWidth} color={LINE} />
+      </Group>
+    );
+  });
 }
