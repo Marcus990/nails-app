@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText, Button } from '@/components';
 import type { Finger, Guide, Step } from '@/domain/types';
 import { nailAspect, NailSet, NailView } from '@/nail-art';
-import { spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { fingersInStep, nextFinger } from './stepDetails';
 
@@ -21,15 +21,20 @@ type StepPictureProps = {
 
 /** The set as it looks once a step is done, or one of its nails enlarged. */
 export function StepPicture({ guide, step, finger, onChangeFinger }: StepPictureProps) {
+  const colors = useTheme();
   const window = useWindowDimensions();
   const painted = fingersInStep(guide, step.id);
-  const progress = { throughStepId: step.id, highlightStepId: step.id };
+  const drawing = {
+    throughStepId: step.id,
+    highlightStepId: step.id,
+    outlineColor: colors.text,
+  };
 
   if (finger === undefined) {
     return (
       <View style={styles.container}>
         <NailSet
-          {...progress}
+          {...drawing}
           guide={guide}
           width={window.width - 2 * spacing.md}
           accessibilityLabel={`Your set after this step: ${step.title}`}
@@ -55,7 +60,7 @@ export function StepPicture({ guide, step, finger, onChangeFinger }: StepPicture
     <View style={styles.container}>
       <AppText variant="heading">{`${capitalize(finger)} nail`}</AppText>
       <NailView
-        {...progress}
+        {...drawing}
         shape={guide.shape}
         length={guide.length}
         swatches={guide.swatches}
