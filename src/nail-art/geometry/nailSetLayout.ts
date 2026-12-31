@@ -18,7 +18,11 @@ const ARC_DEPTH = 0.22;
 const MIN_ROW_WIDTH = 2.5;
 
 export type NailPosition = Size & { finger: Finger; x: number; y: number };
-export type NailSetLayout = Size & { positions: NailPosition[] };
+export type NailSetLayout = Size & {
+  positions: NailPosition[];
+  /** Space between neighbouring nails. */
+  gap: number;
+};
 
 /** Places nails side by side in finger order within `width`, lined up along the cuticle. */
 export function nailSetLayout(
@@ -27,7 +31,7 @@ export function nailSetLayout(
   width: number,
 ): NailSetLayout {
   const ordered = FINGERS.filter((finger) => fingers.includes(finger));
-  if (ordered.length === 0) return { width, height: 0, positions: [] };
+  if (ordered.length === 0) return { width, height: 0, positions: [], gap: 0 };
 
   const rowWidth =
     ordered.reduce((sum, finger) => sum + RELATIVE_WIDTHS[finger], 0) + GAP * (ordered.length - 1);
@@ -48,5 +52,6 @@ export function nailSetLayout(
 
   const top = Math.min(...placed.map(({ y }) => y));
   const positions = placed.map((position) => ({ ...position, y: position.y - top }));
-  return { width, height: Math.max(...positions.map(({ y, height }) => y + height)), positions };
+  const height = Math.max(...positions.map((position) => position.y + position.height));
+  return { width, height, positions, gap: GAP * unit };
 }
