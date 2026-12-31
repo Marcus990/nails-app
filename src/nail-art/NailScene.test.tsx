@@ -1,4 +1,5 @@
 import type { Layer, Mark } from '@/domain/types';
+import { contrastRatio, darkColors, lightColors } from '@/theme';
 
 import { nailSize } from './geometry';
 import { NailScene, type NailSceneProps } from './NailScene';
@@ -33,6 +34,10 @@ async function draw(props: Partial<NailSceneProps>) {
     size,
   );
   return (x: number, y: number) => drawing.pixelAt(x * size.width, y * size.height);
+}
+
+function toHex({ red, green, blue }: Pixel): string {
+  return `#${[red, green, blue].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
 const BLUE: Pixel = { red: 0, green: 0, blue: 255, alpha: 255 };
@@ -88,6 +93,17 @@ describe('NailScene', () => {
     expect(at(0.65, 0.42)).toEqual(RED);
   });
 
+  it('leaves no gap where a fan of leaves meets', async () => {
+    const center = { x: 0.5, y: 0.5 };
+    const leaves = [-75, -37.5, 0, 37.5, 75].map((angle): Layer => ({
+      ...dot,
+      mark: { kind: 'leaf', base: center, length: 0.4, angle },
+    }));
+    const at = await draw({ layers: [base, ...leaves] });
+    // From just past the point where they meet to the middle of the leaf that points to the tip.
+    [0.01, 0, -0.02, -0.05, -0.1].forEach((y) => expect(at(center.x, center.y + y)).toEqual(RED));
+  });
+
   it('flips left and right when mirrored', async () => {
     const at = await draw({ mode: 'outline', mirrored: true, outlineColor: '#FF0000' });
     expect(at(1 - right.x - 0.1, right.y).alpha).toBeGreaterThan(0);
@@ -103,12 +119,53 @@ describe('NailScene', () => {
 
   it('traces the marks of the highlighted step', async () => {
     const edge = { x: right.x + 0.1, y: right.y };
-    const plain = await draw({ outlineColor: '#00FF00' });
-    const highlighted = await draw({ outlineColor: '#00FF00', highlightStepId: 'dot' });
+    const plain = await draw({ highlightColor: '#00FF00' });
+    const highlighted = await draw({ highlightColor: '#00FF00', highlightStepId: 'dot' });
     expect(plain(edge.x, edge.y).green).toBe(0);
     expect(highlighted(edge.x, edge.y).green).toBe(255);
     expect(highlighted(right.x, right.y)).toEqual(RED);
   });
+
+  describe.each([
+    ['pale', '#FFF8E7'],
+    ['dark', '#1F1330'],
+  ])('on %s polish', (_tone, polish) => {
+    const sameColour = [
+      { id: 'blue', name: 'Base', hex: polish },
+      { id: 'red', name: 'Mark', hex: polish },
+    ];
+    /** The strongest contrast with the polish on a line across the edge of the mark. */
+    async function edgeContrast(props: Partial<NailSceneProps>) {
+      const at = await draw({ swatches: sameColour, ...props });
+      const across = Array.from({ length: 11 }, (_, index) => right.x + 0.05 + index * 0.01);
+      return Math.max(...across.map((x) => contrastRatio(toHex(at(x, right.y)), polish)));
+    }
+
+    it.each([
+      ['by default', {}],
+      ['with a pale theme outline', { outlineColor: '#F6F2FC' }],
+      ['in a pale colour', { highlightColor: '#F6F2FC' }],
+      ['in a dark colour', { highlightColor: '#1F1330' }],
+    ])('keeps the highlight visible %s', async (_case, props) => {
+      expect(await edgeContrast(props)).toBeLessThan(1.2);
+      expect(await edgeContrast({ ...props, highlightStepId: 'dot' })).toBeGreaterThan(4.5);
+    });
+  });
+
+  it.each([
+    ['dark', '#140D1F', darkColors, 3],
+    ['light', '#FFFFFF', lightColors, 1.25],
+  ])(
+    'separates %s polish from a surface of the same tone',
+    async (_tone, polish, colors, contrast) => {
+      const at = await draw({
+        swatches: [{ id: 'blue', name: 'Base', hex: polish }],
+        outlineColor: colors.text,
+      });
+      expect(contrastRatio(polish, colors.surface)).toBeLessThan(1.2);
+      expect(contrastRatio(toHex(at(0.005, 0.5)), colors.surface)).toBeGreaterThan(contrast);
+    },
+  );
 
   it('skips a layer whose colour is missing', async () => {
     const at = await draw({ layers: [base, { ...dot, swatchId: 'missing' }] });

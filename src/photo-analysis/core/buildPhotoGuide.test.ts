@@ -1,3 +1,4 @@
+import { stepText } from '@/domain/stepText';
 import { validateGuide } from '@/domain/validateGuide';
 import { NAIL_SHAPES } from '@/domain/types';
 import { analyzeNails, buildPhotoGuide, DETAILS, removeColor } from './index';
@@ -59,15 +60,16 @@ describe('buildPhotoGuide', () => {
     build(busy).nails.forEach(({ layers }) => expect(layers[0]?.mark).toEqual({ kind: 'fill' }));
   });
 
-  it('gives every step a colour name, tool and instruction', () => {
-    expect(build(plain).steps).toEqual([
-      expect.objectContaining({
-        title: 'Paint the cherry red base',
-        tool: 'polish-brush',
-        instruction: expect.stringContaining('two thin coats of cherry red'),
-        needsSetting: true,
-      }),
-    ]);
+  it('gives every step a tool, and text that names its current colour', () => {
+    const { steps, swatches } = build(plain);
+    const [step] = steps;
+    expect(steps).toHaveLength(1);
+    expect(step).toMatchObject({ tool: 'polish-brush', needsSetting: true });
+    expect(stepText(step!.title, swatches)).toBe('Paint the cherry red base');
+    expect(stepText(step!.instruction, swatches)).toContain('two thin coats of cherry red');
+
+    const recoloured = swatches.map((swatch) => ({ ...swatch, name: 'Navy' }));
+    expect(stepText(step!.title, recoloured)).toBe('Paint the navy base');
   });
 
   it('uses each colour name once', () => {

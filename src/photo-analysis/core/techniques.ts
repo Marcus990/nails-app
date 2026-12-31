@@ -4,7 +4,7 @@ import { TECHNIQUES, type Technique } from './types';
 
 type TechniqueGuide = {
   tool: Tool;
-  /** `color` is a lower-case colour name. */
+  /** `color` is a swatch reference that `stepText` turns into a name. */
   title: (color: string) => string;
   instruction: (color: string) => string;
   tip: string;

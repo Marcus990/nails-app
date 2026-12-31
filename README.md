@@ -19,6 +19,8 @@ npm run check
 
 This runs formatting, lint, types and tests. CI runs the same checks and an iOS bundle on every pull request.
 
+The app icon and launch images in `assets` are drawn by `scripts/app-icon`. Run `npm run icons` after changing it.
+
 ## How we work
 
 - Branch from `main` using `feat/`, `fix/`, `chore/` or `docs/`.

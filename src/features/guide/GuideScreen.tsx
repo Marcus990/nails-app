@@ -8,7 +8,7 @@ import { difficultyNames, formatDuration, spokenDuration } from '@/domain/labels
 import { stepText } from '@/domain/stepText';
 import type { Guide } from '@/domain/types';
 import { NailSet } from '@/nail-art';
-import { spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { PaintingActions } from './PaintingActions';
 import { StepList } from './StepList';
@@ -45,6 +45,7 @@ function previewLabel({ title, steps, swatches }: Guide, stepId: string | undefi
 
 function GuideDetails({ guide }: { guide: Guide }) {
   const { title, difficulty, minutes, swatches, steps } = guide;
+  const colors = useTheme();
   const width = useContentWidth();
   const [previewStepId, setPreviewStepId] = useState<string>();
 
@@ -59,6 +60,7 @@ function GuideDetails({ guide }: { guide: Guide }) {
           guide={guide}
           width={width}
           throughStepId={previewStepId}
+          outlineColor={colors.text}
           accessibilityLabel={previewLabel(guide, previewStepId)}
         />
       }

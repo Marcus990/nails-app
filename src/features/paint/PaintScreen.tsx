@@ -1,9 +1,7 @@
 import { router } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
 
-import { EmptyState, Screen } from '@/components';
+import { EmptyState, LoadingState, Screen } from '@/components';
 import { useLibrary, useSettings } from '@/library';
-import { useTheme } from '@/theme';
 
 import { PaintSteps } from './PaintSteps';
 
@@ -12,7 +10,6 @@ export type PaintScreenProps = { setId: string };
 export function PaintScreen({ setId }: PaintScreenProps) {
   const { status, getSet, retryLoad } = useLibrary();
   const { status: settingsStatus, settings } = useSettings();
-  const colors = useTheme();
 
   if (status === 'error') {
     return (
@@ -30,7 +27,7 @@ export function PaintScreen({ setId }: PaintScreenProps) {
   if (status === 'loading' || settingsStatus === 'loading') {
     return (
       <Screen title="Paint" scroll>
-        <ActivityIndicator accessibilityLabel="Loading your set" color={colors.text} />
+        <LoadingState label="Loading your set" />
       </Screen>
     );
   }

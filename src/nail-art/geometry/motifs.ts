@@ -140,7 +140,11 @@ export const BOW: readonly Contour[] = [
   BOW_KNOT,
 ];
 
-/** A leaf of length 1 growing from the origin towards the tip, with a slit for the midrib. */
+/**
+ * A leaf of length 1 growing from the origin towards the tip, painted in one press of the brush. Its
+ * end is rounded and reaches just past the origin, so leaves that fan out from one point leave no
+ * gap where they meet.
+ */
 export const LEAF: Contour = mirrorToContour({
   start: { x: 0, y: -1 },
   segments: [
@@ -153,12 +157,11 @@ export const LEAF: Contour = mirrorToContour({
     },
     {
       via: [
-        { x: 0.27, y: -0.2 },
-        { x: 0.13, y: -0.07 },
+        { x: 0.27, y: -0.14 },
+        { x: 0.16, y: 0.06 },
       ],
-      to: { x: 0.025, y: 0 },
+      to: { x: 0, y: 0.06 },
     },
-    { to: { x: 0, y: -0.62 } },
   ],
 });
 
