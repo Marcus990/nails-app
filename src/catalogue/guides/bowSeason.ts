@@ -38,13 +38,13 @@ export const bowSeason: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the thumb, index and pinky nails blush, the middle nail cream and the ring nail rose. Use two thin coats and let each one set.',
+      'Paint the thumb, index and pinky nails {blush}, the middle nail {cream} and the ring nail {ribbon}. Use two thin coats and let each one set.',
     ),
     {
       id: 'ribbons',
       title: 'Add the ribbon and tip',
       instruction:
-        'Pull one straight rose line down the centre of the middle nail and a second across it, like a wrapped gift. On the index nail, paint a curved cream tip.',
+        'Pull one straight {ribbon} line down the centre of the middle nail and a second across it, like a wrapped gift. On the index nail, paint a curved {cream} tip.',
       tip: 'Keep your eye on where the line should end, not on the brush, and pull in one slow stroke.',
       tool: 'liner-brush',
       needsSetting: true,
@@ -53,7 +53,7 @@ export const bowSeason: Guide = {
       id: 'bows',
       title: 'Paint the bows',
       instruction:
-        'For each bow, dot the centre first, then paint a rounded loop on each side and two short tails below. Outline the loops lightly, then fill them in.',
+        'Paint the bows on the ring nail {cream} and the others {ribbon}. For each one, dot the centre first, then paint a rounded loop on each side and two short tails below. Outline the loops lightly, then fill them in.',
       tip: 'If one loop comes out larger, build up the smaller one to match instead of wiping both away.',
       tool: 'detail-brush',
       needsSetting: true,
@@ -62,7 +62,7 @@ export const bowSeason: Guide = {
       id: 'knots',
       title: 'Add the knots',
       instruction:
-        'Press a small deep rose dot in the centre of every bow. Hold the tool upright and lift straight off for a round knot.',
+        'Press a small {knot} dot in the centre of every bow. Hold the tool upright and lift straight off for a round knot.',
       tool: 'dotting-tool',
       needsSetting: true,
     },
@@ -70,7 +70,7 @@ export const bowSeason: Guide = {
       id: 'pearls',
       title: 'Dot on the pearls',
       instruction:
-        'Place small cream dots along the cuticle curve on the thumb, and an even polka-dot pattern on the pinky. Leave a hair of space at the skin.',
+        'Place small {cream} dots along the cuticle curve on the thumb, and an even polka-dot pattern on the pinky. Leave a hair of space at the skin.',
       tool: 'dotting-tool',
       needsSetting: true,
     },

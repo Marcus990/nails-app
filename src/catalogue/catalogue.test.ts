@@ -3,6 +3,10 @@ import { validateGuide } from '@/domain/validateGuide';
 import { filterGuides, getGuide, guides, themes } from './index';
 import { anchorPoints, isOnNail } from './testing/markBounds';
 
+/** Step text that names a colour itself would be wrong once someone changes that colour. */
+const COLOUR_WORDS =
+  /\b(red|pink|rose|peach|orange|yellow|gold|cream|green|blue|navy|teal|purple|lilac|plum|brown|amber|honey|espresso|nude|champagne|white|silver|grey|black)\b/i;
+
 const FINISHING_STEP = 'top-coat';
 
 describe.each(guides.map((guide) => [guide.title, guide] as const))('%s', (_, guide) => {
@@ -28,6 +32,16 @@ describe.each(guides.map((guide) => [guide.title, guide] as const))('%s', (_, gu
     const painted = new Set(layers.map(({ stepId }) => stepId));
     const expected = guide.steps.map(({ id }) => id).filter((id) => id !== FINISHING_STEP);
     expect(expected.filter((id) => !painted.has(id))).toEqual([]);
+  });
+
+  it('names colours only by their swatch', () => {
+    const texts = guide.steps.flatMap(({ title, instruction, tip = '' }) => [
+      title,
+      instruction,
+      tip,
+    ]);
+    const withoutReferences = texts.map((text) => text.replace(/\{[^}]+\}/g, ''));
+    expect(withoutReferences.filter((text) => COLOUR_WORDS.test(text))).toEqual([]);
   });
 
   it('uses every colour in a palette of three to six', () => {

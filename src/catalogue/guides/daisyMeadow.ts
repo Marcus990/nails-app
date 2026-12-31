@@ -51,13 +51,13 @@ export const daisyMeadow: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint four nails soft sage and the middle nail egg-yolk yellow. Use two thin coats and let each one set before the next.',
+      'Paint four nails {sage} and the middle nail {pollen}. Use two thin coats and let each one set before the next.',
     ),
     {
       id: 'leaves',
       title: 'Tuck in the leaves',
       instruction:
-        'On the thumb, ring and pinky nails, paint short green leaves where the daisies will sit. Press the brush down, then lift as you pull to a point.',
+        'On the thumb, ring and pinky nails, paint short leaves in {leaf} where the daisies will sit. Press the brush down, then lift as you pull to a point.',
       tip: 'The petals will cover the leaf bases, so only the points need to be neat.',
       tool: 'detail-brush',
       needsSetting: true,
@@ -66,7 +66,7 @@ export const daisyMeadow: Guide = {
       id: 'petals',
       title: 'Paint the petals',
       instruction:
-        'Mark the middle of each daisy, then pull eight short petals in towards it. Paint them like a compass first, top, bottom and sides, then fill the four gaps.',
+        'Mark the middle of each daisy, then pull eight short petals in towards it with {petal}. Paint them like a compass first, top, bottom and sides, then fill the four gaps.',
       tip: 'Load the brush well and rinse it after every flower so the petals stay plump.',
       tool: 'detail-brush',
       needsSetting: true,
@@ -75,7 +75,7 @@ export const daisyMeadow: Guide = {
       id: 'centers',
       title: 'Dot the centres',
       instruction:
-        'Press one yellow dot into the middle of each white daisy, or a green one on the yellow nail. Add three tiny white dots above the daisies on the thumb.',
+        'Press one {pollen} dot into the middle of each daisy, or a {leaf} one on the {pollen} nail. Add three tiny {petal} dots above the daisies on the thumb.',
       tool: 'dotting-tool',
       needsSetting: true,
     },

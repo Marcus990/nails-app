@@ -3,6 +3,7 @@ import { userEvent } from '@testing-library/react-native';
 import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 
 import { getGuide } from '@/catalogue';
+import { stepText } from '@/domain/stepText';
 import type { SavedSet } from '@/domain/types';
 
 const SETS_KEY = 'coat-by-coat/sets';
@@ -39,7 +40,9 @@ describe('GuideScreen', () => {
     guide.swatches.forEach(({ name }) => expect(screen.getByText(name)).toBeOnTheScreen());
     // Once under tools, and once for each step that uses it.
     expect(screen.getAllByText('Dotting tool')).toHaveLength(3);
-    guide.steps.forEach(({ title }) => expect(screen.getByText(title)).toBeOnTheScreen());
+    guide.steps.forEach(({ title }) =>
+      expect(screen.getByText(stepText(title, guide.swatches))).toBeOnTheScreen(),
+    );
   });
 
   it('previews the set up to a step and returns to the finished set', async () => {
@@ -49,7 +52,7 @@ describe('GuideScreen', () => {
     await userEvent.press(button(/^Step 2/));
     expect(button(/^Step 2/)).toBeSelected();
     expect(
-      screen.getByRole('image', { name: 'Cherry Milk after step 2 of 6, Add the red tips' }),
+      screen.getByRole('image', { name: 'Cherry Milk after step 2 of 6, Add the cherry red tips' }),
     ).toBeOnTheScreen();
 
     await userEvent.press(button(/^Step 2/));
@@ -74,7 +77,7 @@ describe('GuideScreen', () => {
     await userEvent.press(await screen.findByRole('button', { name: 'Continue painting' }));
     expect(screen).toHavePathname('/paint/started');
     // The paint screen opens at the first step that is not done.
-    expect(screen.getByRole('header', { name: guide.steps[1]!.title })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Add the cherry red tips' })).toBeOnTheScreen();
     expect(await storedSets()).toHaveLength(2);
   });
 

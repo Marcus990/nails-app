@@ -30,14 +30,14 @@ export const cherryMilk: Guide = {
   ],
   steps: [
     baseCoats(
-      'Paint the index nail cherry red and the other four warm milk. Use two thin coats and let each one set before the next.',
-      'Milky shades streak easily. Two thin coats look smoother than one thick coat.',
+      'Paint the index nail {cherry} and the other four {milk}. Use two thin coats and let each one set before the next.',
+      'Milky and pale shades streak easily. Two thin coats look smoother than one thick coat.',
     ),
     {
       id: 'tips',
-      title: 'Add the red tips',
+      title: 'Add the {cherry} tips',
       instruction:
-        'On the thumb and pinky, paint a curved red tip. Start at each side and sweep in to meet in the middle, then tidy the curve while it is wet with a clean, barely damp brush.',
+        'On the thumb and pinky, paint a curved {cherry} tip. Start at each side and sweep in to meet in the middle, then tidy the curve while it is wet with a clean, barely damp brush.',
       tool: 'liner-brush',
       needsSetting: true,
     },
@@ -45,7 +45,7 @@ export const cherryMilk: Guide = {
       id: 'cherries',
       title: 'Dot on the cherries',
       instruction:
-        'On the thumb, middle and ring nails, press two red dots side by side for each cherry pair, with one slightly lower. Reload the tool for every dot so they stay round.',
+        'On the thumb, middle and ring nails, press two {cherry} dots side by side for each cherry pair, with one slightly lower. Reload the tool for every dot so they stay round.',
       tip: 'Use your largest dotting tool on the ring nail. If a dot is too small, circle the tool outwards while it is wet.',
       tool: 'dotting-tool',
       needsSetting: true,
@@ -54,7 +54,7 @@ export const cherryMilk: Guide = {
       id: 'stems',
       title: 'Draw stems and leaves',
       instruction:
-        'Pull a thin curved line up from each cherry so both lines meet at one point. Add the leaf there by pressing the brush down, then lifting as you pull away.',
+        'Pull a thin curved {stem} line up from each cherry so both lines meet at one point. Add the leaf there by pressing the brush down, then lifting as you pull away.',
       tool: 'liner-brush',
       needsSetting: true,
     },
@@ -62,12 +62,12 @@ export const cherryMilk: Guide = {
       id: 'shine',
       title: 'Add the shine',
       instruction:
-        'Place a tiny white dot at the upper left of every cherry, then three white dots in a line near the cuticle of the index nail. Keep the cherry highlights on the same side each time.',
+        'Place a tiny {shine} dot at the upper left of every cherry, then three {shine} dots in a line near the cuticle of the index nail. Keep the cherry highlights on the same side each time.',
       tool: 'dotting-tool',
       needsSetting: true,
     },
     topCoat(
-      'Float a thin glossy top coat over every nail and seal the free edge. Use light strokes so the red does not drag into the milk.',
+      'Float a thin glossy top coat over every nail and seal the free edge. Use light strokes so the {cherry} does not drag into the {milk}.',
     ),
   ],
   nails: [
