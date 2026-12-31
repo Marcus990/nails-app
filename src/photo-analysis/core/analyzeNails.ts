@@ -9,7 +9,7 @@ import { fillUnknown, maskLabels, UNKNOWN } from './grid';
 import { createNailMask } from './nailMask';
 import { findPalette, labelCells } from './palette';
 import { assembleAnalysis } from './planSteps';
-import { sampleNail } from './sampleNail';
+import { sampleNail, type SampledNail } from './sampleNail';
 import { typicalColor } from './typicalColor';
 import type { Detail, IsInside, NailFrame, PhotoAnalysis, PixelImage } from './types';
 
@@ -58,21 +58,26 @@ function rankLabels(labels: Uint8Array[]): number[] {
   return [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([label]) => label);
 }
 
-/** Turns the framed nails of a photo into a shared palette and ordered painting steps. */
-export function analyzeNails(input: AnalyzeNailsInput): PhotoAnalysis {
+/** The work of `analyzeNails`, pausing between parts that each take a fraction of a second. */
+function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis, void> {
   const { image, frames, shape, detail, createMask = createNailMask } = input;
   checkInput(image, frames);
   const settings = DETAIL_SETTINGS[detail];
-  const nails = frames.map((frame) =>
-    distrustGlare(sampleNail(image, frame, createMask(shape, frame.aspect))),
-  );
+  const nails: SampledNail[] = [];
+  for (const frame of frames) {
+    nails.push(distrustGlare(sampleNail(image, frame, createMask(shape, frame.aspect))));
+    yield;
+  }
   const areas = nails.map(({ mask }) => mask.reduce((sum, inside) => sum + inside, 0));
 
   const found = findPalette(nails, settings);
-  const cleaned = nails.map((nail, index) => {
+  yield;
+  const cleaned: Uint8Array[] = [];
+  for (const [index, nail] of nails.entries()) {
     const labels = maskLabels(fillUnknown(labelCells(nail, found), nail.width), nail.mask);
-    return cleanLabels(labels, nail.width, areas[index] ?? 0, found, settings);
-  });
+    cleaned.push(cleanLabels(labels, nail.width, areas[index] ?? 0, found, settings));
+    yield;
+  }
   const labels = dropRareColors(
     cleaned.map((nailLabels, index) => ({
       labels: nailLabels,
@@ -106,4 +111,31 @@ export function analyzeNails(input: AnalyzeNailsInput): PhotoAnalysis {
       ),
     })),
   );
+}
+
+/** Turns the framed nails of a photo into a shared palette and ordered painting steps. */
+export function analyzeNails(input: AnalyzeNailsInput): PhotoAnalysis {
+  const parts = analysisParts(input);
+  let part = parts.next();
+  while (!part.done) part = parts.next();
+  return part.value;
+}
+
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/**
+ * The same as `analyzeNails`, letting the app draw and handle touches along the way. Resolves to
+ * undefined, without finishing the work, once `isCancelled` returns true.
+ */
+export async function analyzeNailsInParts(
+  input: AnalyzeNailsInput,
+  isCancelled: () => boolean,
+): Promise<PhotoAnalysis | undefined> {
+  const parts = analysisParts(input);
+  while (!isCancelled()) {
+    const part = parts.next();
+    if (part.done) return part.value;
+    await nextTask();
+  }
+  return undefined;
 }
