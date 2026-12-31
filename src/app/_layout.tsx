@@ -1,6 +1,9 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { LibraryProvider } from '@/library';
 import { navigationColors, useTheme, useThemeName } from '@/theme';
 
 const navigationThemes = { light: DefaultTheme, dark: DarkTheme };
@@ -13,18 +16,24 @@ export default function RootLayout() {
   const theme = { ...navigationThemes[useThemeName()], colors: navigationColors(colors) };
 
   return (
-    <ThemeProvider value={theme}>
-      <StatusBar style="auto" />
-      {/* Screens draw their own title, so the header only holds the back button. */}
-      <Stack
-        screenOptions={{
-          title: '',
-          headerShadowVisible: false,
-          headerBackButtonDisplayMode: 'minimal',
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <LibraryProvider>
+        <ThemeProvider value={theme}>
+          <StatusBar style="auto" />
+          {/* Screens draw their own title, so the header only holds the back button. */}
+          <Stack
+            screenOptions={{
+              title: '',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          </Stack>
+        </ThemeProvider>
+      </LibraryProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });
