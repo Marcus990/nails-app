@@ -1,2 +1,2 @@
 export * from './core';
-export { loadPixels } from './loadPixels';
+export { loadPixels, preparePhoto, type PreparedPhoto } from './loadPixels';

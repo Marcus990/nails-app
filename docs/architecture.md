@@ -11,7 +11,7 @@ Everything runs on the phone; there is no server yet.
 | `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                |
 | `src/components`     | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
 | `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                                                |
-| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `analyzeNails`, `buildPhotoGuide`, `loadPixels`                                                                   |
+| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `buildPhotoGuide`                                            |
 | `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                    |
 | `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                |
 | `src/measure`        | Millimetres to screen points                                           | `pointsPerMm`, `useDeviceScreen`, `calibrationStatus`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints` |
