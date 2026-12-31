@@ -12,6 +12,7 @@ import { findPalette, labelCells } from './palette';
 import { assembleAnalysis } from './planSteps';
 import { sampleNail, type SampledNail } from './sampleNail';
 import { removeShine } from './shine';
+import { removeSkin } from './skin';
 import { typicalColor } from './typicalColor';
 import type { Detail, IsInside, NailFrame, PhotoAnalysis, PixelImage } from './types';
 
@@ -67,9 +68,8 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
   const settings = DETAIL_SETTINGS[detail];
   const nails: SampledNail[] = [];
   for (const frame of frames) {
-    nails.push(
-      distrustBlur(distrustGlare(sampleNail(image, frame, createMask(shape, frame.aspect)))),
-    );
+    const sampled = sampleNail(image, frame, createMask(shape, frame.aspect));
+    nails.push(distrustBlur(distrustGlare(sampled)));
     yield;
   }
   const areas = nails.map(({ mask }) => mask.reduce((sum, inside) => sum + inside, 0));
@@ -97,9 +97,11 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
 
   yield;
 
+  const polish = removeSkin(image, { nails, labels: masked });
+  yield;
   const unlit = removeShine(
-    { nails, labels: masked },
-    found.map((_, label) => typicalColor(nails, masked, label)),
+    polish,
+    found.map((_, label) => typicalColor(polish.nails, polish.labels, label)),
   );
   yield;
   const ranked = rankLabels(unlit.labels);

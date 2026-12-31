@@ -124,3 +124,26 @@ export function removeLabel(
     fillGaps(labels, width, removed, { differenceOf, background }),
   );
 }
+
+/** Marks cells that are about to be filled. No design has this many colours. */
+const PATCH = UNKNOWN - 1;
+
+/** Lets the shapes around some cells take them over, whatever colour the cells had. */
+export function fillPatches(
+  labels: Uint8Array,
+  width: number,
+  patches: readonly Component[],
+): Uint8Array {
+  const marked = labels.slice();
+  patches.forEach(({ cells }) => cells.forEach((cell) => (marked[cell] = PATCH)));
+  const { list } = findComponents(labels, width);
+  const largest = list
+    .filter(({ cells }) => marked[cells[0] ?? 0] !== PATCH)
+    .reduce<Component | undefined>(
+      (best, shape) => (best && best.cells.length >= shape.cells.length ? best : shape),
+      undefined,
+    );
+  if (!largest) return labels;
+  const isAsLikely = () => MIN_DIFFERENCE;
+  return fillGaps(marked, width, PATCH, { differenceOf: isAsLikely, background: largest.label });
+}

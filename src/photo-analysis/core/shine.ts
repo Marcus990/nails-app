@@ -1,7 +1,8 @@
 import { labDistance, shineDistance } from './color';
 import { removeLabel } from './fillGaps';
 import { forEachNeighbor, UNKNOWN } from './grid';
-import { labAt, type SampledNail } from './sampleNail';
+import { relabel, type Labeled } from './labeled';
+import { labAt } from './sampleNail';
 import type { Lab } from './types';
 
 /** Cells to either side over which a colour must hold to be steady. About a thin brush line. */
@@ -23,9 +24,6 @@ const MAX_SHINE_DISTANCE = 8;
 const MIN_CONTACT = 0.15;
 /** A reflection is at least this much lighter than the polish, in Lab lightness. */
 const MIN_CONTRAST = 2;
-
-/** Nails with a colour label per cell. */
-export type Labeled = { nails: readonly SampledNail[]; labels: readonly Uint8Array[] };
 
 type Steadiness = { area: number; room: number; steady: number };
 
@@ -99,14 +97,6 @@ function findShine(labeled: Labeled, colors: readonly Lab[]): number[] {
     });
 }
 
-/** Stops trusting the cells that changed, as they show the reflection and not their polish. */
-function distrustChanged(nail: SampledNail, before: Uint8Array, after: Uint8Array): SampledNail {
-  return {
-    ...nail,
-    trusted: nail.trusted.map((value, cell) => (before[cell] === after[cell] ? value : 0)),
-  };
-}
-
 /**
  * Gives reflections back to the polish they lie on. Works from the brightest colour down, because a
  * reflection fades outwards through several colours, each lying on the next.
@@ -126,10 +116,5 @@ export function removeShine(labeled: Labeled, colors: readonly Lab[]): Labeled {
       }));
       return removeLabel(grids, colors, label, [...inUse]) ?? current;
     }, labels);
-  return {
-    labels: filled,
-    nails: nails.map((nail, index) =>
-      distrustChanged(nail, labels[index] ?? nail.mask, filled[index] ?? nail.mask),
-    ),
-  };
+  return relabel(labeled, filled);
 }
