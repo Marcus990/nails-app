@@ -11,6 +11,7 @@ const symbols = {
   delete: { ios: 'trash', android: 'delete', web: 'delete' },
   next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   previous: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  remove: { ios: 'minus', android: 'remove', web: 'remove' },
   settings: { ios: 'gearshape', android: 'settings', web: 'settings' },
   share: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
 } satisfies Record<string, SymbolViewProps['name']>;
