@@ -26,8 +26,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Coat by Coat uses the nail photo you pick to work out its colours and painting steps.",
-          "cameraPermission": false,
+          "photosPermission": "Coat by Coat uses the nail photo you pick to work out its colours and painting steps. The photo stays on your phone.",
+          "cameraPermission": "Coat by Coat uses the camera to take a photo of nails, to work out their colours and painting steps. The photo stays on your phone.",
           "microphonePermission": false
         }
       ]
