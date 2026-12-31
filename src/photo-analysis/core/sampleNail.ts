@@ -89,21 +89,48 @@ function medianSmooth(values: Float32Array, mask: Uint8Array, width: number): Fl
   return result;
 }
 
-/** Straightens one nail out of the photo into a grid with the tip at the top. */
-export function sampleNail(image: PixelImage, frame: NailFrame, isInside: IsInside): SampledNail {
-  const width = GRID_WIDTH;
-  const height = Math.max(1, Math.round(GRID_WIDTH * frame.aspect));
-  const cellSize = (frame.width * image.width) / width;
+/** Reads the photo at a cell of the straightened nail. Nothing outside the photo has a colour. */
+export type ReadCell = (column: number, row: number) => Lab | undefined;
+
+const heightOf = (frame: NailFrame) => Math.max(1, Math.round(GRID_WIDTH * frame.aspect));
+
+/** Straightens the photo around one nail, tip at the top. Cells may also lie beside the nail. */
+export function createCellReader(image: PixelImage, frame: NailFrame): ReadCell {
+  const cellSize = (frame.width * image.width) / GRID_WIDTH;
   const subsamples = Math.min(MAX_SUBSAMPLES, Math.max(1, Math.round(cellSize)));
   const cos = Math.cos(frame.rotation) * cellSize;
   const sin = Math.sin(frame.rotation) * cellSize;
   const centerX = frame.center.x * image.width;
   const centerY = frame.center.y * image.height;
+  const height = heightOf(frame);
+  const sum = new Float64Array(3);
+
+  return (column, row) => {
+    sum.fill(0);
+    let hits = 0;
+    for (let down = 0; down < subsamples; down++) {
+      const localY = row + (down + 0.5) / subsamples - height / 2;
+      for (let across = 0; across < subsamples; across++) {
+        const localX = column + (across + 0.5) / subsamples - GRID_WIDTH / 2;
+        const x = centerX + localX * cos - localY * sin;
+        const y = centerY + localX * sin + localY * cos;
+        if (readBilinear(image, x, y, sum)) hits++;
+      }
+    }
+    if (hits === 0) return undefined;
+    return rgbToLab((sum[0] ?? 0) / hits, (sum[1] ?? 0) / hits, (sum[2] ?? 0) / hits);
+  };
+}
+
+/** Straightens one nail out of the photo into a grid with the tip at the top. */
+export function sampleNail(image: PixelImage, frame: NailFrame, isInside: IsInside): SampledNail {
+  const width = GRID_WIDTH;
+  const height = heightOf(frame);
+  const readCell = createCellReader(image, frame);
 
   const lab = new Float32Array(width * height * 3);
   const mask = new Uint8Array(width * height);
   const trusted = new Uint8Array(width * height);
-  const sum = new Float64Array(3);
   let insideCount = 0;
   let missingCount = 0;
 
@@ -123,22 +150,12 @@ export function sampleNail(image: PixelImage, frame: NailFrame, isInside: IsInsi
       mask[cell] = 1;
       insideCount++;
 
-      sum.fill(0);
-      let hits = 0;
-      for (let down = 0; down < subsamples; down++) {
-        const localY = row + (down + 0.5) / subsamples - height / 2;
-        for (let across = 0; across < subsamples; across++) {
-          const localX = column + (across + 0.5) / subsamples - width / 2;
-          const x = centerX + localX * cos - localY * sin;
-          const y = centerY + localX * sin + localY * cos;
-          if (readBilinear(image, x, y, sum)) hits++;
-        }
-      }
-      if (hits === 0) {
+      const color = readCell(column, row);
+      if (!color) {
         missingCount++;
         continue;
       }
-      lab.set(rgbToLab((sum[0] ?? 0) / hits, (sum[1] ?? 0) / hits, (sum[2] ?? 0) / hits), cell * 3);
+      lab.set(color, cell * 3);
       if (!isInRim(nailX, nailY)) trusted[cell] = 1;
     }
   }
