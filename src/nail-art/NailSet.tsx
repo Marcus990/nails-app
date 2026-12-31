@@ -1,17 +1,11 @@
-import { Canvas, Group } from '@shopify/react-native-skia';
+import { Canvas } from '@shopify/react-native-skia';
 import { memo, useMemo } from 'react';
-
-import type { Guide } from '@/domain/types';
 
 import { nailSetLayout } from './geometry';
 import { imageAccessibility } from './imageAccessibility';
-import { NailScene, type NailSceneProps } from './NailScene';
+import { NailSetScene, type NailSetSceneProps } from './NailSetScene';
 
-export type NailSetProps = Pick<
-  NailSceneProps,
-  'throughStepId' | 'highlightStepId' | 'mode' | 'outlineColor' | 'mirrored'
-> & {
-  guide: Pick<Guide, 'shape' | 'length' | 'swatches' | 'steps' | 'nails'>;
+export type NailSetProps = Omit<NailSetSceneProps, 'layout'> & {
   /** Width of the whole row in points. Its height follows from the nails. */
   width: number;
   /** Describes the set to screen readers. Leave it out only when nearby text already does. */
@@ -25,7 +19,7 @@ export const NailSet = memo(function NailSet({
   accessibilityLabel,
   ...scene
 }: NailSetProps) {
-  const { shape, length, swatches, steps, nails } = guide;
+  const { length, nails } = guide;
   const layout = useMemo(
     () =>
       nailSetLayout(
@@ -35,23 +29,10 @@ export const NailSet = memo(function NailSet({
       ),
     [nails, length, width],
   );
-  const stepIds = useMemo(() => steps.map(({ id }) => id), [steps]);
 
   return (
     <Canvas style={{ width, height: layout.height }} {...imageAccessibility(accessibilityLabel)}>
-      {layout.positions.map(({ finger, x, y, width: nailWidth }) => (
-        <Group key={finger} transform={[{ translateX: x }, { translateY: y }]}>
-          <NailScene
-            {...scene}
-            shape={shape}
-            length={length}
-            swatches={swatches}
-            stepIds={stepIds}
-            layers={nails.find((nail) => nail.finger === finger)?.layers ?? []}
-            width={nailWidth}
-          />
-        </Group>
-      ))}
+      <NailSetScene {...scene} guide={guide} layout={layout} />
     </Canvas>
   );
 });
