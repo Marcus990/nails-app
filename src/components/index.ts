@@ -2,6 +2,7 @@ export { AppText, type AppTextProps, type TextTone, type TextVariant } from './A
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card, type CardProps } from './Card';
 export { Chip, type ChipProps } from './Chip';
+export { ChipGroup, type ChipGroupProps } from './ChipGroup';
 export { contentLayout, fullBleed, useContentWidth } from './contentLayout';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Icon, type IconName, type IconProps } from './Icon';
