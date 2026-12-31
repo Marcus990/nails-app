@@ -20,19 +20,26 @@ const EDGE_DISTANCE = 3;
 const MIN_SOFTNESS = 0.3;
 /** Share of the contrast that still counts as part of the reflection. */
 const FADED_OUT = 0.12;
+/** Cells added around a reflection, where a last trace of it still tints the polish. */
+const FADE_MARGIN = 3;
 
 type Ring = number[];
 
-/** Cells around a spot, grouped by their distance from it. */
-function ringsAround(nail: SampledNail, spot: number[]): Ring[] {
+/** Trusted cells around a spot, grouped by their distance from it, up to `reach` cells away. */
+function ringsAround(
+  nail: SampledNail,
+  spot: number[],
+  reach: number,
+  accepts: (cell: number) => boolean = () => true,
+): Ring[] {
   const seen = new Set(spot);
   const rings: Ring[] = [];
   let edge: Ring = spot;
-  for (let distance = 1; distance <= FADE_REACH; distance++) {
+  for (let distance = 1; distance <= reach; distance++) {
     const ring: Ring = [];
     edge.forEach((cell) =>
       forEachNeighbor(cell, nail.width, nail.mask.length, (neighbor) => {
-        if (seen.has(neighbor) || nail.trusted[neighbor] !== 1) return;
+        if (seen.has(neighbor) || nail.trusted[neighbor] !== 1 || !accepts(neighbor)) return;
         seen.add(neighbor);
         ring.push(neighbor);
       }),
@@ -51,7 +58,7 @@ function medianLightness(nail: SampledNail, cells: number[]): number {
 /** The cells of a reflection with its fading edge, or nothing if the spot looks painted. */
 function measureReflection(nail: SampledNail, spot: number[]): number[] {
   const lightnessOf = (cell: number) => nail.lab[cell * 3] ?? 0;
-  const surroundings = ringsAround(nail, spot).at(-1) ?? [];
+  const surroundings = ringsAround(nail, spot, FADE_REACH).at(-1) ?? [];
   if (surroundings.length === 0) return [];
   const polish = medianLightness(nail, surroundings);
   const contrast = Math.max(...spot.map(lightnessOf)) - polish;
@@ -59,14 +66,15 @@ function measureReflection(nail: SampledNail, spot: number[]): number[] {
 
   // Measured from the bright core, because the spot's own edge depends on how pale the polish is.
   const core = spot.filter((cell) => lightnessOf(cell) >= polish + contrast * CORE_LEVEL);
-  const rings = ringsAround(nail, core);
-  const nearby = rings[EDGE_DISTANCE - 1] ?? [];
+  const nearby = ringsAround(nail, core, EDGE_DISTANCE).at(-1) ?? [];
   if (nearby.length === 0) return [];
   const softness = (medianLightness(nail, nearby) - polish) / contrast;
   if (softness < MIN_SOFTNESS) return [];
 
   const limit = polish + contrast * FADED_OUT;
-  return [...core, ...rings.flat().filter((cell) => lightnessOf(cell) > limit)];
+  const isLit = (cell: number) => lightnessOf(cell) > limit;
+  const reflection = [...core, ...ringsAround(nail, core, FADE_REACH, isLit).flat()];
+  return [...reflection, ...ringsAround(nail, reflection, FADE_MARGIN).flat()];
 }
 
 /**

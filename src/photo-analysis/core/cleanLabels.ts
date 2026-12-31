@@ -14,6 +14,7 @@ const MIN_BLEND_CONTACT = 0.2;
 /** Replaces each cell with the most common label around it. Ties keep the cell as it is. */
 function majorityFilter(labels: Uint8Array, width: number): Uint8Array {
   const result = labels.slice();
+  const window = [-width - 1, -width, -width + 1, -1, 0, 1, width - 1, width, width + 1];
   const counts = new Uint8Array(UNKNOWN + 1);
   const height = labels.length / width;
   for (let y = 1; y < height - 1; y++) {
@@ -21,17 +22,13 @@ function majorityFilter(labels: Uint8Array, width: number): Uint8Array {
       const cell = y * width + x;
       const own = labels[cell] ?? UNKNOWN;
       if (own === UNKNOWN) continue;
-      counts.fill(0);
+      for (const offset of window) counts[labels[cell + offset] ?? UNKNOWN]!++;
       let best = own;
-      for (let row = -width; row <= width; row += width) {
-        for (let column = -1; column <= 1; column++) {
-          const label = labels[cell + row + column] ?? UNKNOWN;
-          if (label !== UNKNOWN) counts[label] = (counts[label] ?? 0) + 1;
-        }
+      for (const offset of window) {
+        const label = labels[cell + offset] ?? UNKNOWN;
+        if (label !== UNKNOWN && (counts[label] ?? 0) > (counts[best] ?? 0)) best = label;
       }
-      counts.forEach((count, label) => {
-        if (count > (counts[best] ?? 0)) best = label;
-      });
+      for (const offset of window) counts[labels[cell + offset] ?? UNKNOWN] = 0;
       result[cell] = best;
     }
   }

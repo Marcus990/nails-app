@@ -34,8 +34,8 @@ function averageOf(colors: WeightedColor[]): WeightedColor {
   return { lab: [sum[0] / weight, sum[1] / weight, sum[2] / weight], weight };
 }
 
-/** High on flat colour and low on edges, where the camera mixes two polishes. */
-function flatness(nail: SampledNail, cell: number): number {
+/** Largest colour change to a neighbour. High on edges, where the camera mixes two polishes. */
+export function edgeContrast(nail: SampledNail, cell: number): number {
   let contrast = 0;
   for (const neighbor of [cell - 1, cell + 1, cell - nail.width, cell + nail.width]) {
     if (nail.trusted[neighbor] !== 1) continue;
@@ -45,7 +45,12 @@ function flatness(nail: SampledNail, cell: number): number {
       Math.abs((nail.lab[cell * 3 + 2] ?? 0) - (nail.lab[neighbor * 3 + 2] ?? 0));
     contrast = Math.max(contrast, difference);
   }
-  return 1 / (1 + (contrast / EDGE_CONTRAST) ** 2);
+  return contrast;
+}
+
+/** 1 on flat colour, falling towards 0 on edges. */
+function flatness(nail: SampledNail, cell: number): number {
+  return 1 / (1 + (edgeContrast(nail, cell) / EDGE_CONTRAST) ** 2);
 }
 
 /** Falls back to every cell on the nail when none can be trusted, as on very narrow shapes. */
@@ -148,7 +153,7 @@ function measureContacts(nails: SampledNail[], clusters: WeightedColor[]): Map<n
   const contacts = new Map<number, Contact>();
   const centers = clusters.map(({ lab }) => lab);
   nails.forEach((nail) => {
-    const { trusted, width, lab } = nail;
+    const { width, lab } = nail;
     const labels = labelCells(nail, centers);
     for (let cell = 0; cell < labels.length; cell++) {
       for (const stride of [1, width]) {
@@ -156,7 +161,8 @@ function measureContacts(nails: SampledNail[], clusters: WeightedColor[]): Map<n
         const from = labels[cell] ?? UNKNOWN;
         const to = labels[next] ?? UNKNOWN;
         if (from === to || from === UNKNOWN || to === UNKNOWN) continue;
-        if (trusted[cell - stride] !== 1 || trusted[next + stride] !== 1) continue;
+        // Leaves out the narrow blends along painted edges, which are not where two colours meet.
+        if (labels[cell - stride] !== from || labels[next + stride] !== to) continue;
         const before = labAt(lab, cell - stride);
         const after = labAt(lab, next + stride);
         const step: Contact['step'] = [

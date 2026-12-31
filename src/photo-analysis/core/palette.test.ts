@@ -7,11 +7,12 @@ import {
   ASPECT,
   dots,
   frenchTip,
+  horizontalStripe,
   paintNails,
   type FakeNail,
   type PhotoOptions,
 } from './testing/paintNails';
-import type { Detail, Lab } from './types';
+import { DETAILS, type Detail, type Lab } from './types';
 
 function paletteOf(
   nails: FakeNail[],
@@ -47,6 +48,16 @@ describe('findPalette', () => {
   it.each(['#B3122D', '#F3C6CF', '#2F6B4F'])('does not split %s along a shadow', (base) => {
     const light = ({ x }: { x: number }) => 1 - 0.45 * x;
     expect(paletteOf([{ base, light }], { noise: 4 })).toHaveLength(1);
+  });
+
+  it.each(DETAILS)('does not split shaded white between dark lines at %s detail', (detail) => {
+    const nail = {
+      base: '#FAFAFA',
+      paints: [0.3, 0.5, 0.7].map((y) => horizontalStripe('#1B2A4A', y, 0.06)),
+      light: ({ x }: { x: number }) => 1 - 0.5 * Math.abs(x - 0.5),
+    };
+    const light = paletteOf([nail], { detail, noise: 6 }).filter(([lightness]) => lightness > 80);
+    expect(light).toHaveLength(1);
   });
 
   it('shares one polish between nails that are lit differently', () => {

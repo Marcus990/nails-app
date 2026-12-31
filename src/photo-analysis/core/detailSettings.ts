@@ -12,11 +12,13 @@ export type DetailSettings = {
 };
 
 /**
+ * A single dot 1 mm across covers about 0.004 of a 12 mm nail, so `balanced` keeps it.
+ *
  * White on milky pink measures about 11 and the same polish under two lamps up to about 5, which
  * bounds the useful range of `mergeDistance`.
  */
 export const DETAIL_SETTINGS: Record<Detail, DetailSettings> = {
-  simple: { mergeDistance: 10, fadeDistance: 26, minColorShare: 0.015, minPieceShare: 0.005 },
-  balanced: { mergeDistance: 7, fadeDistance: 20, minColorShare: 0.005, minPieceShare: 0.0015 },
-  detailed: { mergeDistance: 5, fadeDistance: 12, minColorShare: 0.002, minPieceShare: 0.0007 },
+  simple: { mergeDistance: 10, fadeDistance: 26, minColorShare: 0.01, minPieceShare: 0.005 },
+  balanced: { mergeDistance: 7, fadeDistance: 20, minColorShare: 0.003, minPieceShare: 0.0015 },
+  detailed: { mergeDistance: 5, fadeDistance: 12, minColorShare: 0.001, minPieceShare: 0.0007 },
 };

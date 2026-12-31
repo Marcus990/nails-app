@@ -2,7 +2,7 @@ import type { Point } from '@/domain/types';
 import { fillUnknown, UNKNOWN } from './grid';
 
 /** Taubin smoothing: a shrinking pass, then a slightly stronger growing pass that undoes it. */
-const SMOOTHING_ROUNDS = 8;
+const SMOOTHING_ROUNDS = 20;
 const SHRINK = 0.5;
 const GROW = -0.53;
 /** How far, in cells, simplification may move the line. A tenth of a millimetre is about 0.8. */

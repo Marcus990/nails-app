@@ -52,19 +52,24 @@ function readBilinear(image: PixelImage, x: number, y: number, target: Float64Ar
   return true;
 }
 
-const MEDIAN_WINDOW = 9;
-
-/** 3 x 3 median per channel: removes sensor noise without blurring edges. */
-function medianSmooth(values: Float32Array, width: number, height: number): Float32Array {
-  const result = new Float32Array(values.length);
-  const window = new Float32Array(MEDIAN_WINDOW);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
+/**
+ * 3 x 3 median per channel: removes sensor noise without blurring edges. The outermost cells stay
+ * as they are; they lie in the rim, which is not trusted anyway.
+ */
+function medianSmooth(values: Float32Array, mask: Uint8Array, width: number): Float32Array {
+  const result = values.slice();
+  const height = mask.length / width;
+  const offsets = [-width - 1, -width, -width + 1, -1, 0, 1, width - 1, width, width + 1];
+  const middle = (offsets.length - 1) / 2;
+  const window = new Float32Array(offsets.length);
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const cell = y * width + x;
+      if (mask[cell] !== 1) continue;
       for (let channel = 0; channel < 3; channel++) {
-        for (let index = 0; index < MEDIAN_WINDOW; index++) {
-          const column = Math.min(width - 1, Math.max(0, x + (index % 3) - 1));
-          const row = Math.min(height - 1, Math.max(0, y + Math.floor(index / 3) - 1));
-          const value = values[(row * width + column) * 3 + channel] ?? 0;
+        for (let index = 0; index < offsets.length; index++) {
+          const value = values[(cell + (offsets[index] ?? 0)) * 3 + channel] ?? 0;
+          // Insertion sort: the quickest way to order nine values.
           let slot = index;
           while (slot > 0 && (window[slot - 1] ?? 0) > value) {
             window[slot] = window[slot - 1] ?? 0;
@@ -72,7 +77,7 @@ function medianSmooth(values: Float32Array, width: number, height: number): Floa
           }
           window[slot] = value;
         }
-        result[(y * width + x) * 3 + channel] = window[(MEDIAN_WINDOW - 1) / 2] ?? 0;
+        result[cell * 3 + channel] = window[middle] ?? 0;
       }
     }
   }
@@ -134,5 +139,5 @@ export function sampleNail(image: PixelImage, frame: NailFrame, isInside: IsInsi
   if (insideCount === 0) throw new PhotoAnalysisError('invalid-frame');
   if (missingCount > insideCount * MAX_SHARE_OUTSIDE)
     throw new PhotoAnalysisError('frame-outside-image');
-  return { frame, width, height, lab: medianSmooth(lab, width, height), mask, trusted };
+  return { frame, width, height, lab: medianSmooth(lab, mask, width), mask, trusted };
 }
