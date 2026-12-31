@@ -16,7 +16,7 @@ export type NailButtons = {
 
 export type NailSetProps = Pick<
   NailSceneProps,
-  'throughStepId' | 'highlightStepId' | 'mode' | 'outlineColor' | 'mirrored'
+  'throughStepId' | 'highlightStepId' | 'highlightColor' | 'mode' | 'outlineColor' | 'mirrored'
 > & {
   guide: Pick<Guide, 'shape' | 'length' | 'swatches' | 'steps' | 'nails'>;
   /** Width of the whole row in points. Its height follows from the nails. */
