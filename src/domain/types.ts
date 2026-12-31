@@ -10,6 +10,9 @@ export type NailShape = (typeof NAIL_SHAPES)[number];
 export const NAIL_LENGTHS = ['short', 'medium', 'long'] as const;
 export type NailLength = (typeof NAIL_LENGTHS)[number];
 
+/** Height of a nail in nail widths. */
+export const NAIL_ASPECT: Record<NailLength, number> = { short: 1.35, medium: 1.75, long: 2.25 };
+
 export const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'] as const;
 export type Finger = (typeof FINGERS)[number];
 
@@ -43,7 +46,7 @@ export type Mark =
   | { kind: 'checks'; columns: number }
   | { kind: 'bands'; direction: 'horizontal' | 'vertical'; count: number; width: number }
   | { kind: 'blob'; points: Point[] }
-  /** Closed loops traced from a photo, filled with the even-odd rule. */
+  /** Closed loops filled with the even-odd rule, such as an area traced from a photo. */
   | { kind: 'contour'; loops: Point[][] };
 
 /**

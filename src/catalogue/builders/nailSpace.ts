@@ -1,7 +1,7 @@
-import type { Point } from '@/domain/types';
+import { NAIL_ASPECT, type Point } from '@/domain/types';
 
 /** Height of a medium nail in nail widths. Every catalogue guide is drawn for a medium nail. */
-export const MEDIUM_NAIL_ASPECT = 1.75;
+export const MEDIUM_NAIL_ASPECT = NAIL_ASPECT.medium;
 
 /** Moves a point by distances measured in nail widths, so motifs keep their proportions. */
 export function offset(origin: Point, right: number, down: number): Point {
