@@ -22,6 +22,16 @@ describe.each([true, false])('Screen with scroll %s', (scroll) => {
     expect(screen.queryByRole('header')).not.toBeOnTheScreen();
   });
 
+  it('shows pinned content together with the rest', async () => {
+    await render(
+      <Screen scroll={scroll} pinned={<AppText>Preview</AppText>}>
+        <AppText>Cherry bows</AppText>
+      </Screen>,
+    );
+    expect(screen.getByText('Preview')).toBeOnTheScreen();
+    expect(screen.getByText('Cherry bows')).toBeOnTheScreen();
+  });
+
   it('shows the title action and the footer', async () => {
     await render(
       <Screen
