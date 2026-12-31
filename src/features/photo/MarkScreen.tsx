@@ -1,0 +1,136 @@
+import { Stack, useRouter } from 'expo-router';
+import { useMemo, useState, type Dispatch } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+
+import { AppText, Button, ChipGroup, Screen, useContentWidth } from '@/components';
+import { fingerNames } from '@/domain/fingers';
+import { lengthNames, shapeNames } from '@/domain/labels';
+import { FINGERS, NAIL_LENGTHS, NAIL_SHAPES } from '@/domain/types';
+import type { NailFrame } from '@/photo-analysis';
+import { spacing } from '@/theme';
+
+import { FrameControls } from './FrameControls';
+import { createStage } from './frameGeometry';
+import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
+import { usePhotoDraft } from './PhotoDraftProvider';
+import { PhotoNeeded } from './PhotoNeeded';
+import { PhotoStage } from './PhotoStage';
+
+const TITLE = 'Mark the nails';
+/** Of the window, which leaves room for the controls below the photo. */
+const STAGE_HEIGHT = 0.42;
+
+const fingers = FINGERS.map((value) => ({ value, label: fingerNames[value] }));
+const shapes = NAIL_SHAPES.map((value) => ({ value, label: shapeNames[value] }));
+const lengths = NAIL_LENGTHS.map((value) => ({ value, label: lengthNames[value] }));
+
+export function MarkScreen() {
+  const { draft, dispatch } = usePhotoDraft();
+  return draft ? <MarkTool draft={draft} dispatch={dispatch} /> : <PhotoNeeded title={TITLE} />;
+}
+
+type MarkToolProps = { draft: PhotoDraft; dispatch: Dispatch<PhotoDraftAction> };
+
+function MarkTool({ draft, dispatch }: MarkToolProps) {
+  const { photo, frames, selectedFrameId, shape, length } = draft;
+  const router = useRouter();
+  const width = useContentWidth();
+  const height = Math.round(useWindowDimensions().height * STAGE_HEIGHT);
+  const [zoomed, setZoomed] = useState(false);
+
+  const selected = frames.find(({ id }) => id === selectedFrameId);
+  const focus = zoomed ? selected?.center : undefined;
+  const stage = useMemo(
+    () => createStage(photo, { width, height }, focus),
+    [photo, width, height, focus],
+  );
+  const changeFrame = (frame: NailFrame) => dispatch({ type: 'frameChanged', frame });
+
+  return (
+    <Screen
+      scroll
+      pinned={
+        <>
+          <PhotoStage
+            photoUri={photo.uri}
+            stage={stage}
+            frames={frames}
+            selectedFrameId={selectedFrameId}
+            shape={shape}
+            onSelect={(frameId) => dispatch({ type: 'frameSelected', frameId })}
+            onChange={changeFrame}
+          />
+          <Button
+            label={zoomed ? 'Show the whole photo' : 'Zoom in on this nail'}
+            variant="secondary"
+            onPress={() => setZoomed(!zoomed)}
+          />
+        </>
+      }
+      footer={<Button label="Find the colours" onPress={() => router.navigate('/photo/check')} />}
+    >
+      {/* Swiping back from the left edge would get in the way of dragging a nail there. */}
+      <Stack.Screen options={{ gestureEnabled: false }} />
+      <View style={styles.intro}>
+        <AppText variant="display">{TITLE}</AppText>
+        <AppText tone="muted">
+          Drag an outline onto each nail, tip to tip, then turn and resize it with the round
+          handles. Keep it just inside the edge, so that no skin is read as polish.
+        </AppText>
+      </View>
+      {selected && (
+        <View style={styles.section}>
+          <AppText variant="title">{`${fingerNames[selected.finger]} nail`}</AppText>
+          <ChipGroup
+            label="Which finger is this?"
+            options={fingers}
+            value={selected.finger}
+            onChange={(finger) => dispatch({ type: 'fingerChosen', frameId: selected.id, finger })}
+          />
+          <AppText variant="caption" tone="muted">
+            A finger that is already marked swaps places with this one.
+          </AppText>
+          <FrameControls frame={selected} stage={stage} onChange={changeFrame} />
+          <Button
+            label="Remove this nail"
+            variant="quiet"
+            disabled={frames.length === 1}
+            onPress={() => dispatch({ type: 'frameRemoved', frameId: selected.id })}
+          />
+        </View>
+      )}
+      <View style={styles.section}>
+        <AppText variant="title">All nails</AppText>
+        <Button
+          label="Add a nail"
+          variant="secondary"
+          disabled={frames.length === FINGERS.length}
+          onPress={() => dispatch({ type: 'frameAdded' })}
+        />
+        <Button
+          label="Reverse the finger order"
+          variant="secondary"
+          disabled={frames.length === 1}
+          onPress={() => dispatch({ type: 'fingersReversed' })}
+        />
+        <ChipGroup
+          label="Shape"
+          options={shapes}
+          value={shape}
+          onChange={(value) => dispatch({ type: 'shapeChosen', shape: value })}
+        />
+        <ChipGroup
+          label="Length"
+          options={lengths}
+          value={length}
+          onChange={(value) => dispatch({ type: 'lengthChosen', length: value })}
+        />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  intro: { gap: spacing.sm },
+  section: { gap: spacing.md, paddingTop: spacing.sm },
+});
