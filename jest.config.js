@@ -17,6 +17,8 @@ module.exports = {
   testEnvironmentOptions: { customExportConditions: ['require', 'react-native'] },
   setupFilesAfterEnv: ['@shopify/react-native-skia/jestSetup.js'],
   transformIgnorePatterns,
+  // Reanimated needs its own resolver to load in tests; without it, gestures cannot be rendered.
+  resolver: 'react-native-reanimated/jest/resolver.js',
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/app/**', '!**/*.test.{ts,tsx}'],
 };
