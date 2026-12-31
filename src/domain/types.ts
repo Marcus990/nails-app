@@ -10,6 +10,9 @@ export type NailShape = (typeof NAIL_SHAPES)[number];
 export const NAIL_LENGTHS = ['short', 'medium', 'long'] as const;
 export type NailLength = (typeof NAIL_LENGTHS)[number];
 
+/** Height of a nail in nail widths. */
+export const NAIL_ASPECT: Record<NailLength, number> = { short: 1.35, medium: 1.75, long: 2.25 };
+
 export const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'] as const;
 export type Finger = (typeof FINGERS)[number];
 
@@ -19,23 +22,37 @@ export type Theme = 'sweet' | 'dark' | 'retro' | 'nature' | 'winter' | 'party';
 
 export type Swatch = { id: string; name: string; hex: string };
 
+/**
+ * How the lower edge of a french tip runs, and where its depth is measured from the tip:
+ * `smile` in the middle, with the side walls reaching a little further down; `v` at its point in
+ * the middle, towards the cuticle; `side-left` and `side-right` on that side wall, the deepest part
+ * of a diagonal sweep.
+ */
+export const FRENCH_STYLES = ['smile', 'v', 'side-left', 'side-right'] as const;
+export type FrenchStyle = (typeof FRENCH_STYLES)[number];
+
 export type Mark =
   | { kind: 'fill' }
-  | { kind: 'french'; depth: number; style: 'smile' | 'v' | 'side' }
+  /** `depth` is in nail widths, like every size. */
+  | { kind: 'french'; depth: number; style: FrenchStyle }
   | { kind: 'dots'; centers: Point[]; radius: number }
   | { kind: 'stroke'; points: Point[]; width: number }
   | { kind: 'flower'; center: Point; radius: number; petals: number }
   | { kind: 'heart'; center: Point; radius: number }
   | { kind: 'star'; center: Point; radius: number; points: 4 | 5 }
   | { kind: 'bow'; center: Point; radius: number }
+  /** `angle` is in degrees, clockwise, with 0 pointing to the tip. */
   | { kind: 'leaf'; base: Point; length: number; angle: number }
   | { kind: 'checks'; columns: number }
   | { kind: 'bands'; direction: 'horizontal' | 'vertical'; count: number; width: number }
   | { kind: 'blob'; points: Point[] }
-  /** Closed loops traced from a photo, filled with the even-odd rule. */
+  /** Closed loops filled with the even-odd rule, such as an area traced from a photo. */
   | { kind: 'contour'; loops: Point[][] };
 
-/** Fades a layer out: from the tip, from the cuticle, or outwards from the centre. */
+/**
+ * Fades a layer out: from the tip, from the cuticle, or outwards from the centre. The colour is gone
+ * after `extent` nail widths.
+ */
 export type Fade = { from: 'tip' | 'cuticle' | 'center'; extent: number };
 
 export type Layer = {
@@ -79,6 +96,7 @@ export type Guide = {
   nails: NailArt[];
 };
 
+/** Nail widths in millimetres, measured flat across the widest part, not over the curve. */
 export type NailSizes = Record<Finger, number>;
 
 export type SavedSet = {
@@ -89,10 +107,15 @@ export type SavedSet = {
   updatedAt: string;
 };
 
+/**
+ * Screen scale measured by the user. It holds only for a screen that is this many points wide: Display
+ * Zoom and the other screen of a folding phone both change the width and the scale.
+ */
+export type ScreenCalibration = { pointsPerMm: number; screenWidthPoints: number };
+
 export type Settings = {
   polishSystem: PolishSystem;
-  /** Width of each tip in millimetres. */
   nailSizes: NailSizes;
-  /** Screen points per millimetre measured by the user; undefined until calibrated. */
-  pointsPerMm?: number;
+  /** Undefined until the user calibrates. */
+  calibration?: ScreenCalibration;
 };

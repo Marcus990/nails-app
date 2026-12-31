@@ -1,0 +1,72 @@
+import { buildGuide } from '@/domain/testing/buildGuide';
+
+import {
+  addSet,
+  changeOutline,
+  changeSwatchColour,
+  createSet,
+  findDeletable,
+  removeSet,
+  renameSet,
+  resetProgress,
+  restoreSet,
+  setStepCompleted,
+  toggleStep,
+  type Sets,
+} from './sets';
+
+const CREATED = '2026-01-01T00:00:00.000Z';
+const LATER = '2026-01-02T00:00:00.000Z';
+
+const sets: Sets = ['a', 'b', 'c'].map((id) => createSet(buildGuide(), id, CREATED));
+
+describe('changes to sets', () => {
+  it.each<[string, (sets: Sets) => Sets]>([
+    ['renaming', (list) => renameSet(list, 'b', 'New name', LATER)],
+    ['toggling a step', (list) => toggleStep(list, 'b', 'dots', LATER)],
+    ['changing a colour', (list) => changeSwatchColour(list, 'b', 'red', '#000000', LATER)],
+    ['changing the outline', (list) => changeOutline(list, 'b', { length: 'long' }, LATER)],
+  ])('stamps only the changed set when %s', (_name, change) => {
+    const original = JSON.stringify(sets);
+    const changed = change(sets);
+    expect(changed.map((set) => set.updatedAt)).toEqual([CREATED, LATER, CREATED]);
+    expect(changed[0]).toBe(sets[0]);
+    expect(JSON.stringify(sets)).toBe(original);
+  });
+
+  it.each<[string, (sets: Sets) => Sets]>([
+    ['renaming to the same title', (list) => renameSet(list, 'b', 'Test guide', LATER)],
+    ['renaming an unknown set', (list) => renameSet(list, 'x', 'New name', LATER)],
+    ['removing an unknown set', (list) => removeSet(list, 'x')],
+    ['completing an unknown step', (list) => setStepCompleted(list, 'b', 'x', true, LATER)],
+    [
+      'undoing a step that is not done',
+      (list) => setStepCompleted(list, 'b', 'dots', false, LATER),
+    ],
+    ['resetting without progress', (list) => resetProgress(list, 'b', LATER)],
+    ['choosing the same colour', (list) => changeSwatchColour(list, 'b', 'red', '#b3122d', LATER)],
+    ['colouring an unknown swatch', (list) => changeSwatchColour(list, 'b', 'x', '#000000', LATER)],
+    ['choosing the same outline', (list) => changeOutline(list, 'b', { shape: 'almond' }, LATER)],
+  ])('returns the same list when %s', (_name, change) => {
+    expect(change(sets)).toBe(sets);
+  });
+});
+
+describe('restoreSet', () => {
+  it.each(['a', 'b', 'c'])('returns set %s to its place', (id) => {
+    const deleted = findDeletable(sets, id)!;
+    expect(restoreSet(removeSet(sets, id), deleted)).toEqual(sets);
+  });
+
+  it('still restores when the list has become shorter', () => {
+    const deleted = findDeletable(sets, 'c')!;
+    expect(restoreSet([], deleted)).toEqual([deleted.set]);
+  });
+
+  it('works after another set was added', () => {
+    const deleted = findDeletable(sets, 'a')!;
+    const added = createSet(buildGuide(), 'd', LATER);
+    const restored = restoreSet(addSet(removeSet(sets, 'a'), added), deleted);
+    expect(restored.map((set) => set.id).sort()).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
