@@ -1,6 +1,7 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText, Button } from '@/components';
+import { stepText } from '@/domain/stepText';
 import type { Finger, Guide, Step } from '@/domain/types';
 import { nailAspect, NailSet, NailView } from '@/nail-art';
 import { spacing } from '@/theme';
@@ -32,7 +33,7 @@ export function StepPicture({ guide, step, finger, onChangeFinger }: StepPicture
           {...progress}
           guide={guide}
           width={window.width - 2 * spacing.md}
-          accessibilityLabel={`Your set after this step: ${step.title}`}
+          accessibilityLabel={`Your set after this step: ${stepText(step.title, guide.swatches)}`}
           nailButtons={{
             label: (nail) =>
               `Enlarge the ${nail} nail${painted.includes(nail) ? ', painted in this step' : ''}`,
@@ -62,7 +63,7 @@ export function StepPicture({ guide, step, finger, onChangeFinger }: StepPicture
         layers={guide.nails.find((nail) => nail.finger === finger)?.layers ?? []}
         stepIds={guide.steps.map(({ id }) => id)}
         width={width}
-        accessibilityLabel={`The ${finger} nail after this step: ${step.title}`}
+        accessibilityLabel={`The ${finger} nail after this step: ${stepText(step.title, guide.swatches)}`}
       />
       {!painted.includes(finger) && (
         <AppText tone="muted">Nothing to paint on this nail in this step.</AppText>

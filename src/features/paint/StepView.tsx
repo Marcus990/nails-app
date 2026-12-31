@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, ProgressBar, Screen, SwatchDot } from '@/components';
 import { toolNames } from '@/domain/labels';
+import { stepText } from '@/domain/stepText';
 import type { Finger, SavedSet, Step } from '@/domain/types';
 import { spacing } from '@/theme';
 
@@ -53,7 +54,7 @@ export function StepView({ set, step, onBack, onNext, children }: StepViewProps)
           progress={completedStepIds.length / total}
           valueText={`${completedStepIds.length} of ${total} steps done`}
         />
-        <AppText variant="title">{step.title}</AppText>
+        <AppText variant="title">{stepText(step.title, guide.swatches)}</AppText>
       </View>
 
       <StepPicture guide={guide} step={step} finger={finger} onChangeFinger={setFinger} />
@@ -72,8 +73,8 @@ export function StepView({ set, step, onBack, onNext, children }: StepViewProps)
           </View>
         )}
         <AppText variant="label" tone="muted">{`Tool: ${toolNames[step.tool]}`}</AppText>
-        <AppText>{step.instruction}</AppText>
-        {step.tip && <AppText tone="muted">{`Tip: ${step.tip}`}</AppText>}
+        <AppText>{stepText(step.instruction, guide.swatches)}</AppText>
+        {step.tip && <AppText tone="muted">{`Tip: ${stepText(step.tip, guide.swatches)}`}</AppText>}
       </View>
 
       {children}

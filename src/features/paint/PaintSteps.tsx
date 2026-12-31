@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { AppText, Button } from '@/components';
+import { stepText } from '@/domain/stepText';
 import type { PolishSystem, SavedSet } from '@/domain/types';
 import { useLibrary } from '@/library';
 import { spacing } from '@/theme';
@@ -38,7 +39,9 @@ export function PaintSteps({ set, polishSystem }: PaintStepsProps) {
     setPosition(next);
     const nextStep = steps[next];
     AccessibilityInfo.announceForAccessibility(
-      nextStep ? `Step ${next + 1} of ${steps.length}: ${nextStep.title}` : 'Your set is finished',
+      nextStep
+        ? `Step ${next + 1} of ${steps.length}: ${stepText(nextStep.title, set.guide.swatches)}`
+        : 'Your set is finished',
     );
   };
 
