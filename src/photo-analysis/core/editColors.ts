@@ -1,3 +1,5 @@
+import { polishDistance } from './color';
+import { mergeDrawnColor, removeDrawnColor } from './editDrawing';
 import { PhotoAnalysisError } from './errors';
 import { removeLabel } from './fillGaps';
 import { assembleAnalysis } from './planSteps';
@@ -9,6 +11,19 @@ function labelOf(analysis: PhotoAnalysis, swatchId: string): number {
   return analysis.colors.findIndex(({ id }) => id === swatchId);
 }
 
+/** The one of some colours that looks most like another. Undefined when there are none. */
+function mostSimilar(
+  colors: PhotoAnalysis['colors'],
+  label: number,
+  others: readonly number[],
+): number | undefined {
+  const distanceTo = (other: number) => {
+    const [first, second] = [colors[label], colors[other]];
+    return first && second ? polishDistance(first.lab, second.lab) : Infinity;
+  };
+  return [...others].sort((a, b) => distanceTo(a) - distanceTo(b))[0];
+}
+
 /** Paints one colour over with another, on every nail. */
 export function mergeColors(
   analysis: PhotoAnalysis,
@@ -18,6 +33,7 @@ export function mergeColors(
   const from = labelOf(analysis, fromId);
   const into = labelOf(analysis, intoId);
   if (from === into) return analysis;
+  if (analysis.source === 'drawn') return mergeDrawnColor(analysis, from, into);
   return assembleAnalysis(
     analysis.colors,
     analysis.nails.map((nail) => ({
@@ -36,6 +52,11 @@ export function removeColor(analysis: PhotoAnalysis, swatchId: string): PhotoAna
   const others = analysis.palette
     .filter(({ id }) => id !== swatchId)
     .map(({ id }) => labelOf(analysis, id));
+  if (analysis.source === 'drawn') {
+    const background = mostSimilar(analysis.colors, removed, others);
+    if (background === undefined) throw new PhotoAnalysisError('last-color');
+    return removeDrawnColor(analysis, removed, background);
+  }
   const filled = removeLabel(
     analysis.nails.map(({ labels, gridWidth }) => ({ labels, width: gridWidth })),
     analysis.colors.map(({ lab }) => lab),

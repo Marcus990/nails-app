@@ -1,5 +1,6 @@
 import type { NailShape } from '@/domain/types';
 import { distrustBlur } from './blur';
+import { checkFrames } from './checkFrames';
 import { cleanLabels, dropRareColors } from './cleanLabels';
 import { labToHex } from './color';
 import { nameColors } from './colorNames';
@@ -13,12 +14,9 @@ import { sampleNail, type SampledNail } from './sampleNail';
 import { removeShine } from './shine';
 import { removeSkin } from './skin';
 import { typicalColor } from './typicalColor';
-import type { Detail, IsInside, NailFrame, PhotoAnalysis, PixelImage } from './types';
+import type { Detail, IsInside, NailFrame, TracedAnalysis, PixelImage } from './types';
 
-const MAX_FRAMES = 5;
 const BYTES_PER_PIXEL = 4;
-/** A nail is never more than this many times longer than wide, or wider than long. */
-const MAX_ASPECT = 6;
 
 export type AnalyzeNailsInput = {
   image: PixelImage;
@@ -29,24 +27,11 @@ export type AnalyzeNailsInput = {
   createMask?: (shape: NailShape, aspect: number) => IsInside;
 };
 
-function isUsableFrame({ center, width, aspect, rotation }: NailFrame): boolean {
-  return (
-    [center.x, center.y, width, aspect, rotation].every(Number.isFinite) &&
-    width > 0 &&
-    aspect >= 1 / MAX_ASPECT &&
-    aspect <= MAX_ASPECT
-  );
-}
-
 function checkInput(image: PixelImage, frames: readonly NailFrame[]): void {
   const pixelCount = image.width * image.height;
   if (!(pixelCount > 0) || image.data.length !== pixelCount * BYTES_PER_PIXEL)
     throw new PhotoAnalysisError('invalid-image');
-  if (frames.length === 0) throw new PhotoAnalysisError('no-frames');
-  if (frames.length > MAX_FRAMES) throw new PhotoAnalysisError('too-many-frames');
-  if (new Set(frames.map(({ finger }) => finger)).size < frames.length)
-    throw new PhotoAnalysisError('repeated-finger');
-  if (!frames.every(isUsableFrame)) throw new PhotoAnalysisError('invalid-frame');
+  checkFrames(frames);
 }
 
 /** Renumbers the labels in use from the most to the least common. */
@@ -61,7 +46,7 @@ function rankLabels(labels: readonly Uint8Array[]): number[] {
 }
 
 /** The work of `analyzeNails`, pausing between parts that each take a fraction of a second. */
-function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis, void> {
+function* analysisParts(input: AnalyzeNailsInput): Generator<void, TracedAnalysis, void> {
   const { image, frames, shape, detail, createMask = createNailMask } = input;
   checkInput(image, frames);
   const settings = DETAIL_SETTINGS[detail];
@@ -126,7 +111,7 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
 }
 
 /** Turns the framed nails of a photo into a shared palette and ordered painting steps. */
-export function analyzeNails(input: AnalyzeNailsInput): PhotoAnalysis {
+export function analyzeNails(input: AnalyzeNailsInput): TracedAnalysis {
   const parts = analysisParts(input);
   let part = parts.next();
   while (!part.done) part = parts.next();
@@ -142,7 +127,7 @@ const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 export async function analyzeNailsInParts(
   input: AnalyzeNailsInput,
   isCancelled: () => boolean,
-): Promise<PhotoAnalysis | undefined> {
+): Promise<TracedAnalysis | undefined> {
   const parts = analysisParts(input);
   while (!isCancelled()) {
     const part = parts.next();

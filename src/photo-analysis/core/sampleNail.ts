@@ -92,7 +92,8 @@ function medianSmooth(values: Float32Array, mask: Uint8Array, width: number): Fl
 /** Reads the photo at a cell of the straightened nail. Nothing outside the photo has a colour. */
 export type ReadCell = (column: number, row: number) => Lab | undefined;
 
-const heightOf = (frame: NailFrame) => Math.max(1, Math.round(GRID_WIDTH * frame.aspect));
+/** Rows of the grid for a nail. */
+export const heightOf = (frame: NailFrame) => Math.max(1, Math.round(GRID_WIDTH * frame.aspect));
 
 /** Straightens the photo around one nail, tip at the top. Cells may also lie beside the nail. */
 export function createCellReader(image: PixelImage, frame: NailFrame): ReadCell {

@@ -42,7 +42,8 @@ function estimateMinutes(steps: PaintingStep[], nailCount: number): number {
   const minutes = steps.reduce(
     (sum, step) => {
       const { minutesPerNail, minutesPerPiece } = TECHNIQUE_GUIDES[step.technique];
-      const painting = step.regions.length * minutesPerNail + countPieces(step) * minutesPerPiece;
+      const nails = new Set(step.regions.map(({ frameId }) => frameId)).size;
+      const painting = nails * minutesPerNail + countPieces(step) * minutesPerPiece;
       return sum + painting + SETTING_MINUTES;
     },
     nailCount * TOP_COAT_MINUTES_PER_NAIL + SETTING_MINUTES,

@@ -110,7 +110,7 @@ export function smoothLoop(points: Point[]): Point[] {
   return result;
 }
 
-function distanceToSegment(point: Point, start: Point, end: Point): number {
+export function distanceToSegment(point: Point, start: Point, end: Point): number {
   const dx = end.x - start.x;
   const dy = end.y - start.y;
   const lengthSquared = dx * dx + dy * dy;
