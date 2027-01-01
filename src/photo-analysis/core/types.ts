@@ -1,5 +1,7 @@
 import type { Finger, Mark, Point } from '@/domain/types';
 
+import type { DrawnShape } from './nailDrawing';
+
 /** Row-major RGBA pixels, four bytes each, in sRGB. */
 export type PixelImage = { width: number; height: number; data: Uint8Array };
 
@@ -48,11 +50,24 @@ export type AnalyzedNail = {
   labels: Uint8Array;
 };
 
+/** A nail of a drawing. Never mutated. */
+export type PaintedNail = {
+  frameId: string;
+  finger: Finger;
+  gridWidth: number;
+  /** 1 for each cell that lies on the nail. */
+  mask: Uint8Array;
+  /** Index into `PhotoAnalysis.colors`, like every label. */
+  base: number;
+  /** Later ones are painted on top. */
+  shapes: { label: number; mark: DrawnShape['mark'] }[];
+};
+
 /** One colour painted with one technique on one nail. */
 export type PaintedRegion = {
   frameId: string;
   finger: Finger;
-  mark: Extract<Mark, { kind: 'fill' | 'contour' }>;
+  mark: Mark;
   /** Separate shapes to paint. */
   pieceCount: number;
 };
@@ -64,12 +79,17 @@ export type PaintingStep = {
   regions: PaintedRegion[];
 };
 
-export type PhotoAnalysis = {
+type AnalysisResult = {
   /** Every colour found, including ones removed since. Labels are indexes into this list. */
   colors: Omit<PaletteColor, 'share'>[];
   /** Colours in use, largest share first. */
   palette: PaletteColor[];
-  nails: AnalyzedNail[];
   /** In painting order. */
   steps: PaintingStep[];
 };
+
+/** Worked out from the colours in the photo. */
+export type TracedAnalysis = AnalysisResult & { source: 'traced'; nails: AnalyzedNail[] };
+/** Worked out from a `NailDrawing`. */
+export type DrawnAnalysis = AnalysisResult & { source: 'drawn'; nails: PaintedNail[] };
+export type PhotoAnalysis = TracedAnalysis | DrawnAnalysis;

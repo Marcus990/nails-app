@@ -1,7 +1,7 @@
 import { stepText } from '@/domain/stepText';
 import { validateGuide } from '@/domain/validateGuide';
 import { NAIL_SHAPES } from '@/domain/types';
-import { analyzeNails, buildPhotoGuide, DETAILS, removeColor } from './index';
+import { analyzeNails, buildPhotoGuide, DETAILS, removeColor, type PhotoAnalysis } from './index';
 import { dots, frenchTip, horizontalStripe, paintNails, type FakeNail } from './testing/paintNails';
 
 const spots = [
@@ -11,7 +11,7 @@ const spots = [
 
 const analyze = (nails: FakeNail[]) =>
   analyzeNails({ ...paintNails(nails, { noise: 5 }), shape: 'square', detail: 'balanced' });
-const build = (analysis: ReturnType<typeof analyze>) =>
+const build = (analysis: PhotoAnalysis) =>
   buildPhotoGuide({ analysis, id: 'photo-1', title: 'My nails', shape: 'almond', length: 'long' });
 
 const plain = analyze([{ base: '#B3122D' }]);

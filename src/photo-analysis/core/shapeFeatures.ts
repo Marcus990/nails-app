@@ -6,11 +6,11 @@ const TIP_BAND = 0.1;
 /** A circle measures 1 and a square 0.79. */
 const MIN_DOT_COMPACTNESS = 0.8;
 /** Larger circles, in nail widths, are painted with a brush. */
-const MAX_DOT_RADIUS = 0.16;
+export const MAX_DOT_RADIUS = 0.16;
 /** A strip four times as long as it is wide measures about 0.5. */
 const MAX_LINE_COMPACTNESS = 0.5;
 /** Wider strips, in nail widths, are painted with the polish brush. */
-const MAX_LINE_THICKNESS = 0.13;
+export const MAX_LINE_THICKNESS = 0.13;
 
 /** A line is about equally thick all along. Petals and stars are much thicker in the middle. */
 const MAX_LINE_BULGE = 2;

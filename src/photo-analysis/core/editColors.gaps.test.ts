@@ -31,7 +31,9 @@ function analysisOf(colors: Record<string, string>, drawings: Drawing[]): PhotoA
 }
 
 /** Share of a nail showing each colour. */
-function sharesOn({ colors, nails }: PhotoAnalysis, nail: number): Record<string, number> {
+function sharesOn(analysis: PhotoAnalysis, nail: number): Record<string, number> {
+  if (analysis.source !== 'traced') throw new Error('Expected a traced analysis');
+  const { colors, nails } = analysis;
   const labels = nails[nail]?.labels ?? new Uint8Array();
   const shares: Record<string, number> = {};
   labels.forEach((label) => {

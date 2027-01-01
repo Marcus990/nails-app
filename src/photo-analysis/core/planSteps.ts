@@ -2,27 +2,18 @@ import { traceContour } from './contours';
 import { findComponents, forEachNeighbor, UNKNOWN } from './grid';
 import { measureShape } from './shapeFeatures';
 import { chooseTechnique, techniqueRank } from './techniques';
-import type { AnalyzedNail, PaintedRegion, PaintingStep, PhotoAnalysis, Technique } from './types';
+import { addTo, byTotal, countLabels, paletteOf } from './totals';
+import type {
+  AnalyzedNail,
+  PaintedRegion,
+  PaintingStep,
+  PhotoAnalysis,
+  Technique,
+  TracedAnalysis,
+} from './types';
 
 /** A later shape is painted on top of the region that makes up this share of its surroundings. */
 const MIN_SURROUND = 0.6;
-
-function countLabels(labels: Uint8Array): Map<number, number> {
-  const counts = new Map<number, number>();
-  labels.forEach((label) => {
-    if (label !== UNKNOWN) counts.set(label, (counts.get(label) ?? 0) + 1);
-  });
-  return counts;
-}
-
-/** Labels by descending total; equal totals keep the lower label first. */
-function byTotal(totals: Map<number, number>): number[] {
-  return [...totals].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([label]) => label);
-}
-
-function addTo(totals: Map<number, number>, label: number, amount: number): void {
-  totals.set(label, (totals.get(label) ?? 0) + amount);
-}
 
 /** The cells to paint for one colour: where it shows, plus where later colours sit on top of it. */
 function paintedCells(
@@ -150,15 +141,10 @@ export function planSteps(
 export function assembleAnalysis(
   colors: PhotoAnalysis['colors'],
   nails: AnalyzedNail[],
-): PhotoAnalysis {
-  const totals = new Map<number, number>();
-  nails.forEach(({ labels }) =>
-    countLabels(labels).forEach((count, label) => addTo(totals, label, count)),
+): TracedAnalysis {
+  const palette = paletteOf(
+    colors,
+    nails.map(({ labels }) => labels),
   );
-  const area = [...totals.values()].reduce((sum, count) => sum + count, 0);
-  const palette = byTotal(totals).flatMap((label) => {
-    const color = colors[label];
-    return color ? [{ ...color, share: (totals.get(label) ?? 0) / area }] : [];
-  });
-  return { colors, palette, nails, steps: planSteps(colors, nails) };
+  return { source: 'traced', colors, palette, nails, steps: planSteps(colors, nails) };
 }

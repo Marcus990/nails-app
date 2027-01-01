@@ -4,7 +4,7 @@ import type { PhotoAnalysis } from '@/photo-analysis';
 import { photoDraftReducer, type PhotoDraft, type PhotoDraftAction } from './photoDraft';
 
 const photo = { uri: 'file:///hand.jpg', width: 1200, height: 1600 };
-const analysis: PhotoAnalysis = { colors: [], palette: [], nails: [], steps: [] };
+const analysis: PhotoAnalysis = { source: 'traced', colors: [], palette: [], nails: [], steps: [] };
 const recoloured: PhotoAnalysis = { ...analysis };
 
 function reduce(...actions: PhotoDraftAction[]): PhotoDraft {
