@@ -39,7 +39,7 @@ export const cherryMilk: Guide = {
       title: 'Add the {cherry} tips',
       instruction:
         'On the thumb and pinky, paint a curved {cherry} tip. Start at each side and sweep in to meet in the middle, then tidy the curve while it is wet with a clean, barely damp brush.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -48,7 +48,7 @@ export const cherryMilk: Guide = {
       instruction:
         'On the thumb, middle and ring nails, press two {cherry} dots side by side for each cherry pair, with one slightly lower. Reload the tool for every dot so they stay round.',
       tip: 'Use your largest dotting tool on the ring nail. If a dot is too small, circle the tool outwards while it is wet.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     {
@@ -56,7 +56,7 @@ export const cherryMilk: Guide = {
       title: 'Draw stems and leaves',
       instruction:
         'Pull a thin curved {stem} line up from each cherry so both lines meet at one point. Add the leaf there by pressing the brush down, then lifting as you pull away.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -64,7 +64,7 @@ export const cherryMilk: Guide = {
       title: 'Add the shine',
       instruction:
         'Place a tiny {shine} dot at the upper left of every cherry, then three {shine} dots in a line near the cuticle of the index nail. Keep the cherry highlights on the same side each time.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

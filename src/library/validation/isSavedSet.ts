@@ -120,7 +120,7 @@ const isStep = shapeOf<Step>({
   title: isString,
   instruction: isString,
   tip: optional(isString),
-  tool: oneOf(tools),
+  tools: arrayOf(oneOf(tools)),
   needsSetting: isBoolean,
 });
 

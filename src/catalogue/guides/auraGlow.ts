@@ -52,7 +52,7 @@ export const auraGlow: Guide = {
       instruction:
         'Dab {peach} onto a small sponge for the ring nail, and {pink} for the other four, and blot it on paper. Tap over the centre of the nail, using less pressure as you move outwards.',
       tip: 'Hard edge? Tap around it with a clean corner of the sponge while it is still wet.',
-      tool: 'sponge',
+      tools: ['sponge'],
       needsSetting: true,
     },
     {
@@ -60,7 +60,7 @@ export const auraGlow: Guide = {
       title: 'Brighten the centre',
       instruction:
         'With a clean piece of sponge, tap {peach} onto the very middle of the middle and pinky nails, and {butter} onto the other three. Build it up in two or three sheer layers, and keep a ring of the outer glow showing.',
-      tool: 'sponge',
+      tools: ['sponge'],
       needsSetting: true,
     },
     {
@@ -68,7 +68,7 @@ export const auraGlow: Guide = {
       title: 'Add the sparkles',
       instruction:
         'On the thumb and ring nails, paint a {white} four-pointed star over the glow. Pull each point out from the middle and lift the brush as you go so it ends thin.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     topCoat(

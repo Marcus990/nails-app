@@ -42,6 +42,12 @@ describe('validateGuide', () => {
     );
   });
 
+  it('reports a step without a tool', () => {
+    const [step] = buildGuide().steps;
+    const guide = buildGuide({ steps: [{ ...step!, tools: [] }, buildGuide().steps[1]!] });
+    expect(validateGuide(guide)).toEqual(['step "base" has no tool']);
+  });
+
   it('names the nail, mark and step of a layer that cannot be drawn', () => {
     const guide = buildGuide();
     guide.nails[0]!.layers[1] = {

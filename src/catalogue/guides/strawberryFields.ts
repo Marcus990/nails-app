@@ -50,7 +50,7 @@ export const strawberryFields: Guide = {
       title: 'Paint small strawberries',
       instruction:
         'On the middle nail, paint three small {red} strawberries. Place two dots side by side, then draw them together into a soft point towards the tip.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -59,7 +59,7 @@ export const strawberryFields: Guide = {
       instruction:
         'Fan five leaves in {leaf} up from the cuticle on the index and pinky, and at the cuticle end of each small strawberry. Add two leaves around each blossom on the thumb and ring nails.',
       tip: 'Press the brush down for the wide part of the leaf, then lift as you pull to a point.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -67,7 +67,7 @@ export const strawberryFields: Guide = {
       title: 'Paint the blossoms',
       instruction:
         'On the thumb and ring nails, press five {cream} dots in a circle for each flower. While they are wet, drag each one gently towards the middle.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     {
@@ -76,7 +76,7 @@ export const strawberryFields: Guide = {
       instruction:
         'Dot {cream} seeds in staggered rows on every strawberry, using the smallest tool. Finish each blossom with one {yellow} dot in the middle.',
       tip: 'Wipe the tool every few dots. Built-up polish makes the seeds grow.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

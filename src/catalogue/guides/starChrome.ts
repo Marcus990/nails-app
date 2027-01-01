@@ -43,7 +43,7 @@ export const starChrome: Guide = {
       title: 'Shade the {chrome}',
       instruction:
         'On the {chrome} nails, sponge a little {steel} at the tip and {light} at the cuticle. Tap lightly so both melt into the middle.',
-      tool: 'sponge',
+      tools: ['sponge'],
       needsSetting: true,
     },
     {
@@ -52,7 +52,7 @@ export const starChrome: Guide = {
       instruction:
         'For each star, draw a fine cross, then curve the sides in to join the four points. Paint {night} stars on the thumb and {chrome} stars on the index and ring nails.',
       tip: 'Start each point at the middle and lift the brush as you pull out. That keeps the ends sharp.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -60,7 +60,7 @@ export const starChrome: Guide = {
       title: 'Add the glints',
       instruction:
         'Place a few tiny {light} dots between the stars on the index and ring nails, and three in a line near the cuticle of the pinky. On the middle nail, use a liner brush to pull one slim {light} curve down the left side.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

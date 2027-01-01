@@ -32,8 +32,14 @@ export const lengthNames: Record<NailLength, string> = {
 };
 
 /** Every tool the steps use, once each, in the order they are first needed. */
-export function toolsForSteps(steps: readonly Pick<Step, 'tool'>[]): Tool[] {
-  return [...new Set(steps.map(({ tool }) => tool))];
+export function toolsForSteps(steps: readonly Pick<Step, 'tools'>[]): Tool[] {
+  return [...new Set(steps.flatMap(({ tools }) => tools))];
+}
+
+/** The tools of one step on one line, such as "Thin liner brush, dotting tool". */
+export function listTools(tools: readonly Tool[]): string {
+  const [first, ...others] = tools.map((tool) => toolNames[tool]);
+  return [first, ...others.map((name) => name.toLowerCase())].join(', ');
 }
 
 const MINUTES_PER_HOUR = 60;

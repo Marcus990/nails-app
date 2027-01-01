@@ -60,7 +60,7 @@ function describeStep({ id, technique, swatchId }: PaintingStep): Step {
     title: guide.title(color),
     instruction: guide.instruction(color),
     tip: guide.tip,
-    tool: guide.tool,
+    tools: [guide.tool],
     needsSetting: true,
   };
 }

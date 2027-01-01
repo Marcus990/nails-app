@@ -64,7 +64,7 @@ describe('buildPhotoGuide', () => {
     const { steps, swatches } = build(plain);
     const [step] = steps;
     expect(steps).toHaveLength(2);
-    expect(step).toMatchObject({ tool: 'polish-brush', needsSetting: true });
+    expect(step).toMatchObject({ tools: ['polish-brush'], needsSetting: true });
     expect(stepText(step!.title, swatches)).toBe('Paint the cherry red base');
     expect(stepText(step!.instruction, swatches)).toContain('two thin coats of cherry red');
 

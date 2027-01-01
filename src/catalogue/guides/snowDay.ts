@@ -83,7 +83,7 @@ export const snowDay: Guide = {
       instruction:
         'On the thumb and middle nails, dab {dusk} onto a sponge and tap it on at the tip. Use less pressure as you move down so it fades into the {ice}.',
       tip: 'Blot the sponge on paper first. A sponge that is too wet leaves bubbles.',
-      tool: 'sponge',
+      tools: ['sponge'],
       needsSetting: true,
     },
     {
@@ -91,7 +91,7 @@ export const snowDay: Guide = {
       title: 'Paint the fir trees',
       instruction:
         'On the thumb, draw a thin upright {pine} line for each trunk. Flick short branches down and out from it, making each pair wider than the one above.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -99,7 +99,7 @@ export const snowDay: Guide = {
       title: 'Lay the snowdrifts',
       instruction:
         'With {snow}, paint a curved drift across the cuticle end of the thumb and pinky nails, covering the feet of the trees. Leave a tiny gap at the skin.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -108,7 +108,7 @@ export const snowDay: Guide = {
       instruction:
         'On the index and ring nails, cross three thin lines in {snow} at one point to make six even arms. Add a small V halfway along each arm, opening outwards.',
       tip: 'Paint the upright line first, then the two slanted ones. Wipe the brush between flakes to keep the lines fine.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -116,7 +116,7 @@ export const snowDay: Guide = {
       title: 'Add falling snow',
       instruction:
         'Dot loose flakes in {snow} on the thumb, ring and pinky nails. Use two sizes on the thumb and leave uneven gaps so it looks like it is falling.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

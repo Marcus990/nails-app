@@ -21,7 +21,7 @@ const guide = buildGuide({
     id,
     title: id,
     instruction: id,
-    tool: 'polish-brush',
+    tools: ['polish-brush'],
     needsSetting: true,
   })),
   nails: [

@@ -40,6 +40,10 @@ export function validateGuide(guide: Guide): string[] {
     ),
   );
 
+  guide.steps
+    .filter(({ tools }) => tools.length === 0)
+    .forEach(({ id }) => problems.push(`step "${id}" has no tool`));
+
   layers.forEach((layer) => {
     if (!stepIds.includes(layer.stepId)) problems.push(`uses unknown step "${layer.stepId}"`);
     if (!swatchIds.includes(layer.swatchId))
