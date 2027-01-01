@@ -4,24 +4,28 @@ import { FINGERS, type Finger } from '@/domain/types';
 /** Where the app asks for a drawing. The route file is `src/app/api/drawing+api.ts`. */
 export const DRAWING_PATH = '/api/drawing';
 
-/** A picture of straightened nails side by side, each with rulers, and whose nails they are. */
-export type DrawingRequest = {
+/** One nail cut out of the photo, tip up, filling the picture. */
+export type NailPicture = {
+  finger: Finger;
   /** JPEG, in base64 without a `data:` prefix. */
   image: string;
-  /** In the order of the picture, from left to right. */
-  fingers: Finger[];
 };
 
-/** Base64 characters. Five nails need about a tenth of this; it keeps whole photos out. */
-export const MAX_IMAGE_LENGTH = 2_000_000;
+/** Each nail has its own picture, because models shrink a picture to a fixed size. */
+export type DrawingRequest = { nails: NailPicture[] };
+
+/** Base64 characters. A nail needs about a tenth of this; it keeps whole photos out. */
+export const MAX_IMAGE_LENGTH = 500_000;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 const isImage: Guard<string> = (value): value is string =>
   isString(value) && value.length <= MAX_IMAGE_LENGTH && BASE64.test(value);
-const isEachFingerOnce: Guard<Finger[]> = (value): value is Finger[] =>
-  arrayOf(oneOf(FINGERS))(value) && value.length > 0 && new Set(value).size === value.length;
+const isNailPicture = shapeOf<NailPicture>({ finger: oneOf(FINGERS), image: isImage });
 
-export const isDrawingRequest = shapeOf<DrawingRequest>({
-  image: isImage,
-  fingers: isEachFingerOnce,
-});
+/** One to five nails, each of a different finger. */
+const isHand: Guard<NailPicture[]> = (value): value is NailPicture[] =>
+  arrayOf(isNailPicture)(value) &&
+  value.length > 0 &&
+  new Set(value.map(({ finger }) => finger)).size === value.length;
+
+export const isDrawingRequest = shapeOf<DrawingRequest>({ nails: isHand });
