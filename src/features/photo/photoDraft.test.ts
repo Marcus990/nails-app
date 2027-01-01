@@ -1,6 +1,7 @@
 import { FINGERS, NAIL_ASPECT } from '@/domain/types';
 import type { PhotoAnalysis } from '@/photo-analysis';
 
+import { FRAME_LIMITS } from './frameGeometry';
 import { photoDraftReducer, type PhotoDraft, type PhotoDraftAction } from './photoDraft';
 
 const photo = { uri: 'file:///hand.jpg', width: 1200, height: 1600 };
@@ -43,6 +44,41 @@ describe('a new photo', () => {
 
   it('is needed before anything else', () => {
     expect(photoDraftReducer(undefined, { type: 'frameAdded' })).toBeUndefined();
+  });
+});
+
+describe('finding the nails', () => {
+  const frame = { ...reduce().frames[0]!, id: 'thumb', finger: 'thumb' as const };
+  const found = (...aspects: number[]): PhotoDraftAction => ({
+    type: 'nailsFound',
+    found: { shape: 'coffin', frames: aspects.map((aspect) => ({ ...frame, aspect })) },
+  });
+
+  it('replaces the starting frames, and picks the closest length', () => {
+    const draft = reduce(found(2.3, 1.2, 2.4));
+    expect(draft).toMatchObject({ search: 'found', shape: 'coffin', length: 'long' });
+    expect(draft.selectedFrameId).toBe('thumb');
+    expect(draft.frames.map(({ aspect }) => aspect)).toEqual([2.3, 1.2, 2.4]);
+  });
+
+  it('keeps frames within the sizes that the controls allow', () => {
+    expect(reduce(found(20)).frames[0]?.aspect).toBe(FRAME_LIMITS.aspect.max);
+  });
+
+  it('never replaces what the user placed meanwhile', () => {
+    const own = reduce({ type: 'searchChanged', search: 'closed' });
+    expect(photoDraftReducer(own, found(2))).toBe(own);
+  });
+
+  it('can be tried again after a failure, until the user changes an outline', () => {
+    const failed = reduce({ type: 'searchChanged', search: 'failed' });
+    expect(photoDraftReducer(failed, { type: 'searchChanged', search: 'open' })?.search).toBe(
+      'open',
+    );
+    expect(photoDraftReducer(failed, { type: 'frameSelected', frameId: 'ring' })?.search).toBe(
+      'failed',
+    );
+    expect(photoDraftReducer(failed, { type: 'frameAdded' })?.search).toBe('closed');
   });
 });
 

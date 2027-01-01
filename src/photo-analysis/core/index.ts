@@ -3,6 +3,7 @@ export { analyzeDrawing, type AnalyzeDrawingInput } from './analyzeDrawing';
 export { buildPhotoGuide, type PhotoGuideInput } from './buildPhotoGuide';
 export { mergeColors, removeColor } from './editColors';
 export { parseNailDrawing, type DrawnNail, type DrawnShape, type NailDrawing } from './nailDrawing';
+export { parseFoundNails, type FoundNails } from './foundNails';
 export { PhotoAnalysisError, type PhotoAnalysisErrorCode } from './errors';
 export {
   DETAILS,

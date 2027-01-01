@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 async function renderAnalysis(redraw?: PhotoArtist['redraw']) {
-  const artist = redraw && { redraw, photoUse: '' };
+  const artist = redraw && { redraw, findNails: jest.fn(), photoUse: '' };
   const dispatch = jest.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <PhotoArtistProvider value={artist}>{children}</PhotoArtistProvider>

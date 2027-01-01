@@ -1,7 +1,7 @@
 # Architecture
 
 Coat by Coat turns a nail design into painting steps, colours and life-size outlines.
-Everything runs on the phone, except that an AI model can redraw the nails of a photo. That goes through one
+Everything runs on the phone, except that an AI model can find and redraw the nails of a photo. That goes through one
 small server route, because the model's key must not be in the app.
 
 ## Modules
@@ -12,7 +12,7 @@ small server route, because the model's key must not be in the app.
 | `src/theme`           | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                                                 |
 | `src/components`      | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                                                         |
 | `src/nail-art`        | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailCanvas`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                                     |
-| `src/photo-analysis`  | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `parseNailDrawing`, `analyzeDrawing`, `buildPhotoGuide`                                       |
+| `src/photo-analysis`  | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `parseFoundNails`, `parseNailDrawing`, `analyzeDrawing`, `buildPhotoGuide`                    |
 | `src/drawing-service` | What the app and the route say to each other; `server/` asks the model | `DRAWING_PATH`, `FINDING_PATH`, `artistNamed`, request guards; for routes only: `handleDrawingRequest`, `handleFindingRequest`, `configuredArtist` |
 | `src/catalogue`       | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                                                     |
 | `src/library`         | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                                                 |
@@ -28,11 +28,13 @@ small server route, because the model's key must not be in the app.
   which lint enforces, so they can be tested quickly and moved to a server later.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
 - A `NailDrawing` is a design redrawn from a photo by an AI model, whichever one. Its answer goes through
-  `parseNailDrawing`, and the app must keep working without one. Screens get it from a `PhotoArtist`, which also
-  says in plain words what happens to the photo. Change those words with the provider behind it.
-- `EXPO_PUBLIC_AI_DRAWING` names the company that redraws nails, `gemini` or `claude`. The app and the server read
-  the same setting, so the words on the photo screen always match where the pictures go. Without it photos never
-  leave the phone.
+  `parseNailDrawing`, and the outlines it places on a new photo through `parseFoundNails`. The app must keep working
+  without either: the user can always place the outlines, and the phone can read the colours. Screens get both from
+  a `PhotoArtist`, which also says in plain words what happens to the photo. Change those words with the provider
+  behind it.
+- `EXPO_PUBLIC_AI_DRAWING` names the company that finds and redraws nails, `gemini` or `claude`. The app and the
+  server read the same setting, so the words on the photo screen always match where the pictures go. Without it
+  photos never leave the phone.
 - `src/drawing-service/server` and `src/app/api` run on the server and may read secrets from `.env.local`. Lint
   keeps the rest of the app from importing them. During development `npm start` serves the route, to every device
   on the same network. Before it goes on the internet it needs a limit per user.

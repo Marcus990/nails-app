@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, IconButton, Stepper, type IconName } from '@/components';
+import { AppText, Button, IconButton, Stepper, type IconName } from '@/components';
 import type { Point } from '@/domain/types';
 import type { NailFrame } from '@/photo-analysis';
 import { spacing, touchTarget } from '@/theme';
@@ -18,6 +18,7 @@ const MOVE_POINTS = 2;
 const SIZE_FACTOR = 1.04;
 const DEGREE = Math.PI / 180;
 const TURN_DEGREES = 2;
+const HALF_TURN_DEGREES = 180;
 
 const moves: { icon: IconName; label: string; by: Point }[] = [
   { icon: 'previous', label: 'Move left', by: { x: -MOVE_POINTS, y: 0 } },
@@ -75,6 +76,7 @@ export function FrameControls({ frame, stage, onChange }: FrameControlsProps) {
         onDecrease={turn(-TURN_DEGREES)}
         onIncrease={turn(TURN_DEGREES)}
       />
+      <Button label="Swap tip and cuticle" variant="secondary" onPress={turn(HALF_TURN_DEGREES)} />
     </View>
   );
 }
