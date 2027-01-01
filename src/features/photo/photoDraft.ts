@@ -5,6 +5,7 @@ import {
   type NailLength,
   type NailShape,
 } from '@/domain/types';
+import type { DrawingLevel } from '@/drawing-service';
 import type { Detail, FoundNails, NailFrame, PhotoAnalysis, PreparedPhoto } from '@/photo-analysis';
 
 import { limitFrame, scaleFrame } from './frameGeometry';
@@ -32,8 +33,13 @@ export type PhotoDraft = {
   shape: NailShape;
   length: NailLength;
   detail: Detail;
-  /** The analysis, then one entry for each colour change. Empty until the photo is analysed. */
-  versions: readonly PhotoAnalysis[];
+  /** Which drawing the user looks at. */
+  level: DrawingLevel;
+  /**
+   * For each level the analysis, then one entry for each colour change. Empty until the photo is
+   * analysed at that level, so that switching back does not ask again.
+   */
+  versions: Record<DrawingLevel, readonly PhotoAnalysis[]>;
   title: string;
   /** The set made from this draft as it is now. */
   savedSetId?: string;
@@ -52,12 +58,27 @@ export type PhotoDraftAction =
   | { type: 'shapeChosen'; shape: NailShape }
   | { type: 'lengthChosen'; length: NailLength }
   | { type: 'detailChosen'; detail: Detail }
+  | { type: 'levelChosen'; level: DrawingLevel }
   | { type: 'analysisRestarted' }
   | { type: 'analysed'; analysis: PhotoAnalysis }
   | { type: 'coloursChanged'; analysis: PhotoAnalysis }
   | { type: 'colourChangeUndone' }
   | { type: 'titleChanged'; title: string }
   | { type: 'saved'; setId: string };
+
+const NOT_ANALYSED: Pick<PhotoDraft, 'level' | 'versions'> = {
+  level: 'faithful',
+  versions: { faithful: [], easier: [] },
+};
+
+/** What the user looks at now, with the newest last. */
+export const currentVersions = ({ level, versions }: PhotoDraft) => versions[level];
+
+const withVersions = (draft: PhotoDraft, current: readonly PhotoAnalysis[]): PhotoDraft => ({
+  ...draft,
+  versions: { ...draft.versions, [draft.level]: current },
+  savedSetId: undefined,
+});
 
 function startDraft(id: string, photo: PreparedPhoto): PhotoDraft {
   const length: NailLength = 'medium';
@@ -72,7 +93,7 @@ function startDraft(id: string, photo: PreparedPhoto): PhotoDraft {
     shape: 'almond',
     length,
     detail: 'balanced',
-    versions: [],
+    ...NOT_ANALYSED,
     title: DEFAULT_TITLE,
   };
 }
@@ -83,7 +104,7 @@ function startDraft(id: string, photo: PreparedPhoto): PhotoDraft {
  */
 function changeMarking(draft: PhotoDraft, changes: Partial<PhotoDraft>): PhotoDraft {
   const search = draft.search === 'failed' ? 'closed' : draft.search;
-  return { ...draft, search, ...changes, versions: [], savedSetId: undefined };
+  return { ...draft, search, ...changes, ...NOT_ANALYSED, savedSetId: undefined };
 }
 
 /** The length that most of the frames are closest to. */
@@ -195,15 +216,19 @@ function changeDraft(
       return action.detail === draft.detail
         ? draft
         : changeMarking(draft, { detail: action.detail });
+    case 'levelChosen':
+      return action.level === draft.level
+        ? draft
+        : { ...draft, level: action.level, savedSetId: undefined };
     case 'analysisRestarted':
       return changeMarking(draft, {});
     case 'analysed':
-      return { ...draft, versions: [action.analysis] };
+      return withVersions(draft, [action.analysis]);
     case 'coloursChanged':
-      return { ...draft, versions: [...draft.versions, action.analysis], savedSetId: undefined };
+      return withVersions(draft, [...currentVersions(draft), action.analysis]);
     case 'colourChangeUndone':
-      return draft.versions.length > 1
-        ? { ...draft, versions: draft.versions.slice(0, -1), savedSetId: undefined }
+      return currentVersions(draft).length > 1
+        ? withVersions(draft, currentVersions(draft).slice(0, -1))
         : draft;
     case 'titleChanged':
       return { ...draft, title: action.title, savedSetId: undefined };

@@ -13,10 +13,21 @@ import {
 import { usePhotoArtist, type PhotoArtist } from './photoArtist';
 import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
 
-/** `unknown` stands for a failure that is not about the photo or the outlines. */
-export type AnalysisProblem = PhotoAnalysisErrorCode | 'unknown';
+/**
+ * `no-easier-version` is an artist who did not answer, and `unknown` a failure that is not about the
+ * photo or the outlines.
+ */
+export type AnalysisProblem = PhotoAnalysisErrorCode | 'no-easier-version' | 'unknown';
 
-type AnalysisInput = Pick<PhotoDraft, 'photo' | 'frames' | 'shape' | 'detail'>;
+/** Only an artist can simplify a design, so the phone cannot take over. */
+class NoEasierVersion extends Error {}
+
+function problemOf(error: unknown): AnalysisProblem {
+  if (error instanceof NoEasierVersion) return 'no-easier-version';
+  return error instanceof PhotoAnalysisError ? error.code : 'unknown';
+}
+
+type AnalysisInput = Pick<PhotoDraft, 'photo' | 'frames' | 'shape' | 'detail' | 'level'>;
 
 /** Lets the phone show the progress state before the work takes over. */
 const nextDrawing = () =>
@@ -25,12 +36,10 @@ const nextDrawing = () =>
 /** Undefined when the artist gives no usable answer, so that the phone can do the work instead. */
 async function askArtist(
   artist: PhotoArtist,
-  { photo, frames, shape }: AnalysisInput,
+  { photo, frames, shape, level }: AnalysisInput,
   signal: AbortSignal,
 ): Promise<PhotoAnalysis | undefined> {
-  const answer = await artist
-    .redraw({ photo, frames, level: 'faithful' }, signal)
-    .catch(() => undefined);
+  const answer = await artist.redraw({ photo, frames, level }, signal).catch(() => undefined);
   const drawing = parseNailDrawing(answer);
   return drawing && analyzeDrawing({ drawing, frames, shape });
 }
@@ -44,6 +53,7 @@ async function analysePhoto(
   if (signal.aborted) return undefined;
   const drawn = artist && (await askArtist(artist, input, signal));
   if (drawn || signal.aborted) return drawn;
+  if (input.level === 'easier') throw new NoEasierVersion();
   const { photo, ...marking } = input;
   const image = await loadPixels(photo);
   return analyzeNailsInParts({ image, ...marking }, () => signal.aborted);
@@ -51,7 +61,7 @@ async function analysePhoto(
 
 /** Analyses the marked photo straight away. Leaving the screen, or new input, cancels it. */
 export function useAnalysis(
-  { photo, frames, shape, detail }: AnalysisInput,
+  { photo, frames, shape, detail, level }: AnalysisInput,
   dispatch: Dispatch<PhotoDraftAction>,
 ) {
   const artist = usePhotoArtist();
@@ -61,16 +71,15 @@ export function useAnalysis(
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    analysePhoto({ photo, frames, shape, detail }, artist, signal)
+    analysePhoto({ photo, frames, shape, detail, level }, artist, signal)
       .then((analysis) => {
         if (analysis && !signal.aborted) dispatch({ type: 'analysed', analysis });
       })
       .catch((error: unknown) => {
-        if (!signal.aborted)
-          setProblem(error instanceof PhotoAnalysisError ? error.code : 'unknown');
+        if (!signal.aborted) setProblem(problemOf(error));
       });
     return () => controller.abort();
-  }, [photo, frames, shape, detail, artist, dispatch, attempt]);
+  }, [photo, frames, shape, detail, level, artist, dispatch, attempt]);
 
   const retry = () => {
     setProblem(undefined);

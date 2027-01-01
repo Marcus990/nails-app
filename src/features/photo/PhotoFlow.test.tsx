@@ -334,7 +334,7 @@ describe('finding the colours', () => {
 });
 
 describe('a photo redrawn by an artist', () => {
-  const drawn: PhotoArtist['redraw'] = async ({ frames }) => ({
+  const drawn = async ({ frames }: Parameters<PhotoArtist['redraw']>[0]) => ({
     colors: [
       { name: 'cream', hex: '#E6E0D2' },
       { name: 'twig brown', hex: '#7A5C3A' },
@@ -354,6 +354,11 @@ describe('a photo redrawn by an artist', () => {
         },
       ],
     })),
+  });
+
+  const withoutShapes = (answer: Awaited<ReturnType<typeof drawn>>) => ({
+    ...answer,
+    nails: answer.nails.map((nail) => ({ ...nail, shapes: [] })),
   });
 
   const findsNothing: PhotoArtist['findNails'] = async () => undefined;
@@ -450,6 +455,55 @@ describe('a photo redrawn by an artist', () => {
     await press('Ask the AI again');
     expect(await screen.findByRole('button', { name: /^Twig brown, / })).toBeOnTheScreen();
     expect(screen.queryByText(/could not redraw/)).not.toBeOnTheScreen();
+  });
+
+  /** The easier version is the same nails without the twig. */
+  const drawnAtBothLevels: PhotoArtist['redraw'] = async (request) => {
+    const answer = await drawn(request);
+    return request.level === 'easier' ? withoutShapes(answer) : answer;
+  };
+
+  it('draws an easier version when asked, and switches back without asking again', async () => {
+    const redraw = jest.fn(drawnAtBothLevels);
+    await openWith(redraw);
+    await analyse();
+    expect(button('Like the photo')).toBeSelected();
+    await press('Easier to paint');
+    expect(await screen.findByText(/simpler shapes than the photo/)).toBeOnTheScreen();
+    expect(button('Easier to paint')).toBeSelected();
+    expect(screen.queryByRole('button', { name: /^Twig brown, / })).not.toBeOnTheScreen();
+
+    await press('Like the photo');
+    expect(button(/^Twig brown, /)).toBeOnTheScreen();
+    await press('Easier to paint');
+    expect(redraw.mock.calls.map(([{ level }]) => level)).toEqual(['faithful', 'easier']);
+
+    await press('Save and start painting');
+    const [set] = await storedSets();
+    expect(set!.guide.nails[0]?.layers).toHaveLength(1);
+  });
+
+  it('keeps the first drawing when there is no easier version', async () => {
+    const redraw = jest.fn(drawn);
+    await openWith(redraw);
+    await analyse();
+    redraw.mockRejectedValueOnce(new Error('offline'));
+    await press('Easier to paint');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not draw an easier version/);
+    await press('Back to the first drawing');
+    expect(button(/^Twig brown, /)).toBeOnTheScreen();
+    expect(redraw).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes back to the first drawing when the user stops waiting', async () => {
+    const redraw = jest.fn(drawn);
+    await openWith(redraw);
+    await analyse();
+    redraw.mockReturnValueOnce(new Promise(() => {}));
+    await press('Easier to paint');
+    await press('Cancel');
+    expect(button(/^Twig brown, /)).toBeOnTheScreen();
+    expect(button('Like the photo')).toBeSelected();
   });
 });
 

@@ -3,13 +3,19 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, ChipGroup, Notice, Screen, TextField } from '@/components';
 import { difficultyNames, formatDuration, spokenDuration } from '@/domain/labels';
+import type { DrawingLevel } from '@/drawing-service';
 import { buildPhotoGuide, DETAILS, type Detail, type PhotoAnalysis } from '@/photo-analysis';
 import { spacing } from '@/theme';
 
 import { ColourList } from './ColourList';
 import { Comparison } from './Comparison';
 import { usePhotoArtist } from './photoArtist';
-import { DEFAULT_TITLE, type PhotoDraft, type PhotoDraftAction } from './photoDraft';
+import {
+  currentVersions,
+  DEFAULT_TITLE,
+  type PhotoDraft,
+  type PhotoDraftAction,
+} from './photoDraft';
 import { useSaveDraft } from './useSaveDraft';
 
 /** Longer names would be cut off in most places that show them. */
@@ -22,6 +28,19 @@ const detailNames: Record<Detail, string> = {
 };
 const details = DETAILS.map((value) => ({ value, label: detailNames[value] }));
 
+const levels: readonly { value: DrawingLevel; label: string }[] = [
+  { value: 'faithful', label: 'Like the photo' },
+  { value: 'easier', label: 'Easier to paint' },
+];
+
+/** What the user has to look for when they compare the drawing with the photo. */
+const checkingAdvice: Record<DrawingLevel, string> = {
+  faithful:
+    'This is a draft to check, not a perfect copy. Compare each nail with the photo and correct the colours that are wrong.',
+  easier:
+    'This is a draft to check, with fewer and simpler shapes than the photo. Correct the colours that are wrong.',
+};
+
 type ResultViewProps = {
   title: string;
   draft: PhotoDraft;
@@ -31,7 +50,7 @@ type ResultViewProps = {
 
 /** The drawn set against the photo, with ways to correct its colours before it is saved. */
 export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps) {
-  const { id, shape, length, versions } = draft;
+  const { id, shape, length, level } = draft;
   const guide = useMemo(
     () => buildPhotoGuide({ analysis, id, title: DEFAULT_TITLE, shape, length }),
     [analysis, id, shape, length],
@@ -64,14 +83,19 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
     >
       <View style={styles.section}>
         <AppText variant="display">{title}</AppText>
-        <AppText>
-          This is a draft to check, not a perfect copy. Compare each nail with the photo and correct
-          the colours that are wrong.
-        </AppText>
+        <AppText>{checkingAdvice[level]}</AppText>
         <AppText tone="muted" accessibilityLabel={summary(spokenDuration(guide.minutes))}>
           {summary(formatDuration(guide.minutes))}
         </AppText>
       </View>
+      {artist && analysis.source === 'drawn' && (
+        <ChipGroup
+          label="Version"
+          options={levels}
+          value={level}
+          onChange={(chosen) => dispatch({ type: 'levelChosen', level: chosen })}
+        />
+      )}
       {artist && analysis.source === 'traced' && (
         <Notice
           message="The AI could not redraw these nails, so your phone read the photo by itself. That is less exact."
@@ -86,7 +110,11 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
         <ColourList
           analysis={analysis}
           onChange={(changed) => dispatch({ type: 'coloursChanged', analysis: changed })}
-          onUndo={versions.length > 1 ? () => dispatch({ type: 'colourChangeUndone' }) : undefined}
+          onUndo={
+            currentVersions(draft).length > 1
+              ? () => dispatch({ type: 'colourChangeUndone' })
+              : undefined
+          }
         />
       </View>
       {/* A drawing has no levels: it already is what someone would paint. */}
