@@ -72,6 +72,46 @@ describe('buildPhotoGuide', () => {
     expect(stepText(step!.title, recoloured)).toBe('Paint the navy base');
   });
 
+  it('names every base colour and every tool of a step', () => {
+    const nails = analyze([
+      { base: '#F3C6CF', paints: [frenchTip('#1B2A4A', 0.3)] },
+      { base: '#FAFAFA', paints: [dots('#1B2A4A', spots, 0.07)] },
+      { base: '#B3122D' },
+    ]);
+    const { steps, swatches } = build(nails);
+    const text = steps.map(({ title, instruction }) => [
+      stepText(title, swatches),
+      stepText(instruction, swatches),
+    ]);
+    expect(steps.map(({ tools }) => tools)).toEqual([
+      ['polish-brush'],
+      ['liner-brush', 'dotting-tool'],
+      ['polish-brush'],
+    ]);
+    expect(text[0]).toEqual([
+      'Paint the base colours',
+      expect.stringContaining('as in the picture: milky pink, white and cherry red.'),
+    ]);
+    expect(text[1]).toEqual([
+      'Paint the navy shapes',
+      'Do all of this in navy before you let it set: paint the tips with a thin liner brush, then add the dots with a dotting tool.',
+    ]);
+  });
+
+  it('takes less time in one step than in two', () => {
+    const tip = frenchTip('#1B2A4A', 0.3);
+    const [one, two] = [dots('#1B2A4A', spots, 0.07), dots('#B3122D', spots, 0.07)].map((paint) =>
+      build(
+        analyze([
+          { base: '#F3C6CF', paints: [tip] },
+          { base: '#F3C6CF', paints: [paint] },
+        ]),
+      ),
+    );
+    expect(one!.steps.length).toBe(two!.steps.length - 1);
+    expect(one!.minutes).toBeLessThanOrEqual(two!.minutes);
+  });
+
   it('opens with the safety advice and ends with a top coat', () => {
     const { steps } = build(busy);
     expect(steps.filter(({ tip }) => tip?.includes('lamp time'))).toEqual([steps[0]]);

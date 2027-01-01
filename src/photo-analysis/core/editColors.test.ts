@@ -16,6 +16,8 @@ const analysis = analyzeNails({
 
 const names = ({ palette }: PhotoAnalysis) => palette.map(({ name }) => name).sort();
 const idOf = (name: string) => analysis.palette.find((color) => color.name === name)!.id;
+const colorsIn = ({ steps }: PhotoAnalysis) =>
+  steps.flatMap(({ regions }) => [...new Set(regions.map(({ swatchId }) => swatchId))]);
 const [pink, white, navy, red] = ['Milky pink', 'White', 'Navy', 'Cherry red'].map(idOf) as [
   string,
   string,
@@ -27,14 +29,16 @@ describe('removeColor', () => {
   it('grows the surrounding colour into the gap and drops the step', () => {
     const edited = removeColor(analysis, navy);
     expect(names(edited)).toEqual(['Cherry red', 'Milky pink', 'White']);
-    expect(edited.steps.some(({ swatchId }) => swatchId === navy)).toBe(false);
+    expect(colorsIn(edited)).not.toContain(navy);
     expect(edited.palette.reduce((sum, { share }) => sum + share, 0)).toBeCloseTo(1);
   });
 
   it('repaints a nail that had no other colour in the most similar one', () => {
     const edited = removeColor(analysis, red);
-    const bases = edited.steps.filter(({ technique }) => technique === 'base');
-    expect(bases.flatMap(({ regions }) => regions)).toHaveLength(2);
+    const bases = edited.steps.flatMap(({ regions }) =>
+      regions.filter(({ technique }) => technique === 'base'),
+    );
+    expect(bases).toHaveLength(2);
     expect(names(edited)).not.toContain('Cherry red');
   });
 
@@ -50,7 +54,7 @@ describe('mergeColors', () => {
   it('turns one colour into the other', () => {
     const edited = mergeColors(analysis, navy, white);
     expect(names(edited)).toEqual(['Cherry red', 'Milky pink', 'White']);
-    expect(edited.steps.filter(({ swatchId }) => swatchId === white)).toHaveLength(1);
+    expect(colorsIn(edited).filter((color) => color === white)).toHaveLength(1);
   });
 
   it('changes nothing when both colours are the same', () => {

@@ -56,9 +56,14 @@ function analyze(...nails: Nail[]): PhotoAnalysis {
 
 const nameOf = ({ palette }: PhotoAnalysis, id: string) =>
   palette.find((color) => color.id === id)?.name.toLowerCase();
-/** Each step as "colour technique". */
+/** Each step as the colours and techniques in it, such as "black lines, black dots". */
 const outline = (analysis: PhotoAnalysis) =>
-  analysis.steps.map(({ swatchId, technique }) => `${nameOf(analysis, swatchId)} ${technique}`);
+  analysis.steps.map(({ regions }) => {
+    const work = regions.map(
+      ({ swatchId, technique }) => `${nameOf(analysis, swatchId)} ${technique}`,
+    );
+    return [...new Set(work)].join(', ');
+  });
 const idOf = ({ palette }: PhotoAnalysis, name: string) =>
   palette.find((color) => color.name.toLowerCase() === name)!.id;
 const build = (analysis: PhotoAnalysis) =>
@@ -95,6 +100,32 @@ describe('analyzeDrawing', () => {
     const analysis = analyze({ base: 'cream', shapes }, { base: 'cream', shapes });
     expect(outline(analysis)).toEqual(['cream base', 'black dots']);
     expect(analysis.steps[1]?.regions).toHaveLength(4);
+  });
+
+  it('paints a colour in one step, whatever tools it needs', () => {
+    const stripe = line('black', [
+      [1, 2],
+      [9, 2],
+    ]);
+    const analysis = analyze(
+      { base: 'cream', shapes: [stripe, dot('red', [[5, 5]]), dot('black', [[5, 8]])] },
+      { base: 'cream', shapes: [block('black', -1, 6, 11, 11)] },
+    );
+    expect(outline(analysis)).toEqual([
+      'cream base',
+      'black lines, black dots, black large-area',
+      'red dots',
+    ]);
+  });
+
+  it('paints all base coats in one step, as they are on different nails', () => {
+    const analysis = analyze({ base: 'cream' }, { base: 'pink' }, { base: 'cream' });
+    expect(outline(analysis)).toEqual(['cream base, pink base']);
+    expect(analysis.steps[0]?.regions.map(({ finger }) => finger)).toEqual([
+      'thumb',
+      'index',
+      'middle',
+    ]);
   });
 
   it('paints what lies underneath first, however small it is', () => {
@@ -154,7 +185,7 @@ describe('analyzeDrawing', () => {
     const guide = build(analyze({ base: 'cream', shapes }, { base: 'pink' }));
     expect(validateGuide(guide)).toEqual([]);
     expect(guide.nails[0]?.layers.map(({ mark }) => mark.kind)).toEqual(['fill', 'stroke']);
-    expect(stepText(guide.steps[2]!.title, guide.swatches)).toBe('Draw the black lines');
+    expect(stepText(guide.steps[1]!.title, guide.swatches)).toBe('Draw the black lines');
   });
 
   it('counts the time for a nail once, however many shapes it has', () => {
@@ -195,7 +226,7 @@ describe('changing the colours of a drawing', () => {
 
   it('merges a colour into another everywhere', () => {
     const merged = mergeColors(analysis, idOf(analysis, 'red'), idOf(analysis, 'black'));
-    expect(outline(merged)).toEqual(['cream base', 'black base', 'black dots']);
+    expect(outline(merged)).toEqual(['cream base, black base', 'black dots']);
     expect(validateGuide(build(merged))).toEqual([]);
   });
 

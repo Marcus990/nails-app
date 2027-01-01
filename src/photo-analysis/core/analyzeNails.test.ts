@@ -6,6 +6,7 @@ import {
   analyzeNailsInParts,
   DETAILS,
   PhotoAnalysisError,
+  type PaintedRegion,
   type PhotoAnalysis,
 } from './index';
 import {
@@ -27,9 +28,13 @@ function analyze(nails: FakeNail[], options?: PhotoOptions): PhotoAnalysis {
   return analyzeNails({ ...paintNails(nails, options), shape: 'square', detail: 'balanced' });
 }
 
-/** Each step as [colour, technique], naming colours by the closest of the given ones. */
+/** What is painted as [colour, technique], in order, naming colours by the closest of the given ones. */
 function outline({ steps, palette }: PhotoAnalysis, hexes: string[]): string[][] {
-  return steps.map(({ swatchId, technique }) => {
+  const work = steps.flatMap(({ regions }) => regions);
+  const isFirst = ({ swatchId, technique }: PaintedRegion, index: number) =>
+    index ===
+    work.findIndex((other) => other.swatchId === swatchId && other.technique === technique);
+  return work.filter(isFirst).map(({ swatchId, technique }) => {
     const { lab } = palette.find(({ id }) => id === swatchId)!;
     const hex = hexes.find((candidate) => labDistance(hexToLab(candidate), lab) < 5);
     return [hex ?? 'unexpected colour', technique];
@@ -120,7 +125,10 @@ describe('analyzeNails', () => {
         [PINK, 'dots'],
       ]),
     );
-    const tip = analysis.steps.findIndex(({ technique }) => technique === 'french-tip');
+    expect(analysis.steps).toHaveLength(3);
+    const tip = analysis.steps.findIndex(({ regions }) =>
+      regions.some(({ technique }) => technique === 'french-tip'),
+    );
     expect(
       Math.max(
         ...loopsOf(analysis, tip)
@@ -147,7 +155,7 @@ describe('analyzeNails', () => {
 
   it.each([RED, NAVY, PINK])('ignores shading on %s', (base) => {
     const analysis = analyze([{ base, light: ({ x }) => 1 - 0.35 * x }], { noise: 5 });
-    expect(analysis.steps.map(({ technique }) => technique)).toEqual(['base']);
+    expect(analysis.steps.map(({ id }) => id)).toEqual(['base']);
   });
 
   it('accepts a blurry photo', () => {

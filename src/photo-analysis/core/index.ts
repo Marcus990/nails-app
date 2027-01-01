@@ -11,6 +11,7 @@ export {
   type DrawnAnalysis,
   type IsInside,
   type NailFrame,
+  type PaintedRegion,
   type PaintingStep,
   type PaletteColor,
   type PhotoAnalysis,

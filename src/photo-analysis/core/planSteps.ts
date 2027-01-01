@@ -1,14 +1,14 @@
 import { traceContour } from './contours';
 import { findComponents, forEachNeighbor, UNKNOWN } from './grid';
+import { planBases, type Base } from './planBases';
 import { measureShape } from './shapeFeatures';
-import { chooseTechnique, techniqueRank } from './techniques';
-import { addTo, byTotal, countLabels, paletteOf } from './totals';
+import { chooseTechnique } from './techniques';
+import { addTo, byTotal, countLabels, paletteOf, type Totals } from './totals';
 import type {
   AnalyzedNail,
   PaintedRegion,
   PaintingStep,
   PhotoAnalysis,
-  Technique,
   TracedAnalysis,
 } from './types';
 
@@ -43,54 +43,25 @@ function paintedCells(
 /** A nail with its base coat, which is never "on top" even where other nails use it as decoration. */
 type CoatedNail = { nail: AnalyzedNail; base: number };
 
-type Decoration = { technique: Technique; region: PaintedRegion };
-
 function planDecoration(
   nail: AnalyzedNail,
   label: number,
+  swatchId: string,
   isLater: (label: number) => boolean,
-): Decoration | undefined {
+): PaintedRegion | undefined {
   const mask = nail.labels.map((value) => (value === UNKNOWN ? 0 : 1));
   const filled = paintedCells(nail, label, isLater);
   const loops = traceContour(filled, mask, nail.gridWidth);
   if (loops.length === 0) return undefined;
   const features = measureShape(filled, mask, nail.gridWidth);
   return {
+    frameId: nail.frameId,
+    finger: nail.finger,
+    swatchId,
     technique: chooseTechnique(features),
-    region: {
-      frameId: nail.frameId,
-      finger: nail.finger,
-      mark: { kind: 'contour', loops },
-      pieceCount: features.pieceCount,
-    },
+    mark: { kind: 'contour', loops },
+    pieceCount: features.pieceCount,
   };
-}
-
-/** One step for each technique a colour needs, as each uses a different tool. */
-function planColor(
-  nails: CoatedNail[],
-  swatchId: string,
-  label: number,
-  isLater: (label: number) => boolean,
-): PaintingStep[] {
-  const steps = new Map<Technique, PaintingStep>();
-  nails.forEach(({ nail, base }) => {
-    const decoration = planDecoration(nail, label, (other) => other !== base && isLater(other));
-    if (!decoration) return;
-    const { technique, region } = decoration;
-    const step = steps.get(technique);
-    if (step) step.regions.push(region);
-    else
-      steps.set(technique, {
-        id: `${swatchId}-${technique}`,
-        swatchId,
-        technique,
-        regions: [region],
-      });
-  });
-  return [...steps.values()].sort(
-    (a, b) => techniqueRank(a.technique) - techniqueRank(b.technique),
-  );
 }
 
 /** Base coats first, then each other colour from the largest to the smallest painted area. */
@@ -98,43 +69,31 @@ export function planSteps(
   colors: PhotoAnalysis['colors'],
   nails: readonly AnalyzedNail[],
 ): PaintingStep[] {
-  const baseTotals = new Map<number, number>();
-  const otherTotals = new Map<number, number>();
-  const nailsByBase = new Map<number, CoatedNail[]>();
+  const idOf = (label: number) => colors[label]?.id ?? '';
+  const bases: Base[] = [];
+  const totals: Totals = new Map();
   const nailsByColor = new Map<number, CoatedNail[]>();
   nails.forEach((nail) => {
     const counts = countLabels(nail.labels);
-    const ranked = byTotal(counts);
-    const base = ranked[0] ?? UNKNOWN;
-    ranked.forEach((label) => {
-      const isBase = label === base;
-      addTo(isBase ? baseTotals : otherTotals, label, counts.get(label) ?? 0);
-      const group = isBase ? nailsByBase : nailsByColor;
-      group.set(label, [...(group.get(label) ?? []), { nail, base }]);
+    const [base = UNKNOWN, ...others] = byTotal(counts);
+    bases.push({ frameId: nail.frameId, finger: nail.finger, swatchId: idOf(base) });
+    others.forEach((label) => {
+      addTo(totals, label, counts.get(label) ?? 0);
+      nailsByColor.set(label, [...(nailsByColor.get(label) ?? []), { nail, base }]);
     });
   });
 
-  const idOf = (label: number) => colors[label]?.id ?? '';
-  const bases = byTotal(baseTotals).map((label): PaintingStep => ({
-    id: `${idOf(label)}-base`,
-    swatchId: idOf(label),
-    technique: 'base',
-    regions: (nailsByBase.get(label) ?? []).map(({ nail }) => ({
-      frameId: nail.frameId,
-      finger: nail.finger,
-      mark: { kind: 'fill' },
-      pieceCount: 1,
-    })),
-  }));
-
-  const order = byTotal(otherTotals);
-  const others = order.flatMap((label, position) => {
+  const order = byTotal(totals);
+  const details = order.flatMap((label, position): PaintingStep[] => {
     const later = new Set(order.slice(position + 1));
-    return planColor(nailsByColor.get(label) ?? [], idOf(label), label, (other) =>
-      later.has(other),
-    );
+    const swatchId = idOf(label);
+    const regions = (nailsByColor.get(label) ?? []).flatMap(({ nail, base }) => {
+      const isLater = (other: number) => other !== base && later.has(other);
+      return planDecoration(nail, label, swatchId, isLater) ?? [];
+    });
+    return regions.length > 0 ? [{ id: `${swatchId}-1`, regions }] : [];
   });
-  return [...bases, ...others];
+  return [planBases(bases), ...details];
 }
 
 /** Derives everything that depends on the labels, so edits only have to change labels. */
