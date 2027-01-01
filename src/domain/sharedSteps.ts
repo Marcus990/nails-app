@@ -14,7 +14,7 @@ export function topCoat(instruction: string): Step {
     id: 'top-coat',
     title: 'Top coat',
     instruction,
-    tool: 'polish-brush',
+    tools: ['polish-brush'],
     needsSetting: true,
   };
 }

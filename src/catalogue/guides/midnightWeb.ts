@@ -51,7 +51,7 @@ export const midnightWeb: Guide = {
       title: 'Add the pointed tips',
       instruction:
         'On the index and pinky nails, draw a {midnight} V from each side to the centre, then fill it up to the tip. Check that both sides start at the same height.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -60,7 +60,7 @@ export const midnightWeb: Guide = {
       instruction:
         'With {silver}, pull thin straight lines out from one point: the left cuticle corner on the thumb, and just above the centre on the middle nail. Lift the brush at the end of each line.',
       tip: 'On the full web, paint the upright line first, then divide the space evenly on each side.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -69,7 +69,7 @@ export const midnightWeb: Guide = {
       instruction:
         'Link neighbouring spokes with short lines that curve in towards the starting point. Work from the middle outwards and leave wider gaps as you go.',
       tip: 'If a line turns thick, wipe the brush and reload with less product.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -77,7 +77,7 @@ export const midnightWeb: Guide = {
       title: 'Hang the spider',
       instruction:
         'On the ring nail, draw a {midnight} thread from the cuticle to the centre. Dot a large body and a small head on it, then flick four curved legs from each side.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -85,7 +85,7 @@ export const midnightWeb: Guide = {
       title: 'Add {silver} dew',
       instruction:
         'Place one small {silver} dot just below the point of each V and one on the back of the spider. Keep the webs clear so their fine lines stay easy to read.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

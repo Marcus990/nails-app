@@ -8,7 +8,7 @@ export function baseCoats(instruction: string, tip?: string): Step {
     title: 'Paint the base colours',
     instruction,
     tip: withSafetyAdvice(tip),
-    tool: 'polish-brush',
+    tools: ['polish-brush'],
     needsSetting: true,
   };
 }

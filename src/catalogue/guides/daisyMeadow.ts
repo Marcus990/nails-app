@@ -60,7 +60,7 @@ export const daisyMeadow: Guide = {
       instruction:
         'On the thumb, ring and pinky nails, paint short leaves in {leaf} where the daisies will sit. Press the brush down, then lift as you pull to a point.',
       tip: 'The petals will cover the leaf bases, so only the points need to be neat.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -69,7 +69,7 @@ export const daisyMeadow: Guide = {
       instruction:
         'Mark the middle of each daisy, then pull eight short petals in towards it with {petal}. Paint them like a compass first, top, bottom and sides, then fill the four gaps.',
       tip: 'Load the brush well and rinse it after every flower so the petals stay plump.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -77,7 +77,7 @@ export const daisyMeadow: Guide = {
       title: 'Dot the centres',
       instruction:
         'Press one {pollen} dot into the middle of each daisy, or a {leaf} one on the {pollen} nail. Add three tiny {petal} dots above the daisies on the thumb.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

@@ -79,7 +79,8 @@ export type Step = {
   title: string;
   instruction: string;
   tip?: string;
-  tool: Tool;
+  /** At least one, in the order they are used. */
+  tools: Tool[];
   /** Whether the coat must be cured (gel) or dried (regular polish) before the next step. */
   needsSetting: boolean;
 };

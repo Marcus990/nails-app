@@ -190,6 +190,15 @@ describe('useLibrary', () => {
     expect(app.library().recovery?.reason).toBe('partial');
   });
 
+  it('opens a set from before a step could use several tools', async () => {
+    const { guide, ...set } = savedSet('old');
+    const steps = guide.steps.map(({ tools, ...step }) => ({ ...step, tool: tools[0] }));
+    const raw = stored([{ ...set, guide: { ...guide, steps } }, 'damaged']);
+    const app = await setUp(new MemoryStore({ [SETS_KEY]: raw }));
+    expect(app.library().sets).toEqual([savedSet('old')]);
+    expect(app.library().recovery?.reason).toBe('partial');
+  });
+
   it('reads back every kind of mark', async () => {
     const center = { x: 0.5, y: 0.5 };
     const triangle = [center, { x: 0.7, y: 0.5 }, { x: 0.6, y: 0.7 }];

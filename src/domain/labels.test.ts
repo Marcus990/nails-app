@@ -1,4 +1,5 @@
-import { formatDuration, spokenDuration, toolNames, toolsForSteps } from './labels';
+import { formatDuration, listTools, spokenDuration, toolNames, toolsForSteps } from './labels';
+import type { Step } from './types';
 
 describe('toolNames', () => {
   it('gives every tool its own name', () => {
@@ -10,17 +11,24 @@ describe('toolNames', () => {
 describe('toolsForSteps', () => {
   it('lists each tool once, in the order it is first needed', () => {
     const steps = [
-      { tool: 'polish-brush' },
-      { tool: 'sponge' },
-      { tool: 'dotting-tool' },
-      { tool: 'sponge' },
-      { tool: 'polish-brush' },
-    ] as const;
+      { tools: ['polish-brush'] },
+      { tools: ['sponge'] },
+      { tools: ['dotting-tool', 'polish-brush'] },
+      { tools: ['sponge'] },
+      { tools: ['polish-brush'] },
+    ] satisfies Pick<Step, 'tools'>[];
     expect(toolsForSteps(steps)).toEqual(['polish-brush', 'sponge', 'dotting-tool']);
   });
 
   it('is empty without steps', () => {
     expect(toolsForSteps([])).toEqual([]);
+  });
+});
+
+describe('listTools', () => {
+  it('names one tool, or several on one line', () => {
+    expect(listTools(['sponge'])).toBe('Makeup sponge');
+    expect(listTools(['liner-brush', 'dotting-tool'])).toBe('Thin liner brush, dotting tool');
   });
 });
 

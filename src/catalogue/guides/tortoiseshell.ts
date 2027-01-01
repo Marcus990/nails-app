@@ -100,7 +100,7 @@ export const tortoiseshell: Guide = {
       title: 'Block in the {honey} half',
       instruction:
         'On the ring nail, paint {honey} from the middle of the nail up to the tip. Aim for a straight lower edge, but do not worry if it wobbles because {gold} will cover it.',
-      tool: 'polish-brush',
+      tools: ['polish-brush'],
       needsSetting: true,
     },
     {
@@ -109,7 +109,7 @@ export const tortoiseshell: Guide = {
       instruction:
         'Thin the {amber} with matching clear polish or clear gel. Dab on uneven patches over the {honey}, leaving gaps between them, and let some reach the side edges.',
       tip: 'Turn the brush as you dab. Patches of different sizes look more natural than round spots.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -117,7 +117,7 @@ export const tortoiseshell: Guide = {
       title: 'Drop in the {espresso} spots',
       instruction:
         'Dab a smaller {espresso} patch over the edge of each {amber} one, not in its centre. Soften the edges with a clean brush and a little clear, then stop while plenty of {honey} still shows.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -126,7 +126,7 @@ export const tortoiseshell: Guide = {
       instruction:
         'Lay striping tape on either side of each line: across the index and ring nails, and down the centre of the pinky. Paint a thin layer of {gold} between the strips and lift the tape while it is wet, one nail at a time. With gel, cure only after the tape is off.',
       tip: 'Press the tape edges down firmly over a fully set nail, or the {gold} will creep underneath.',
-      tool: 'striping-tape',
+      tools: ['striping-tape'],
       needsSetting: true,
     },
     topCoat(

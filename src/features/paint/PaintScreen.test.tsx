@@ -33,7 +33,7 @@ const guide = buildGuide({
       id: 'top-coat',
       title: 'Top coat',
       instruction: 'Seal the free edge.',
-      tool: 'polish-brush',
+      tools: ['polish-brush'],
       needsSetting: true,
     },
   ],

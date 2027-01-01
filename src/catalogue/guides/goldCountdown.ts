@@ -58,7 +58,7 @@ export const goldCountdown: Guide = {
       instruction:
         'On the index nail, sponge {gold} onto the tip and tap downwards with less and less pressure. Stop around the middle so the cuticle end stays {black}.',
       tip: 'Build the {gold} in two light layers. One heavy layer leaves a hard edge.',
-      tool: 'sponge',
+      tools: ['sponge'],
       needsSetting: true,
     },
     {
@@ -67,7 +67,7 @@ export const goldCountdown: Guide = {
       instruction:
         'On the middle nail, paint a large {gold} circle just below the centre. Let it set, then paint a slightly smaller {champagne} circle inside it to leave an even {gold} rim.',
       tip: 'Start with a dot in the middle and spiral outwards. It is easier than drawing the outline first.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     {
@@ -75,7 +75,7 @@ export const goldCountdown: Guide = {
       title: 'Add the clock details',
       instruction:
         'With {black}, mark 12, 3, 6 and 9 first, then two short ticks between each. Draw the short hand almost at 12 and the long hand at 11, so the clock reads five to midnight.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -83,7 +83,7 @@ export const goldCountdown: Guide = {
       title: 'Burst the fireworks',
       instruction:
         'On the ring nail, flick thin {gold} lines out from two points, leaving a small gap in the middle of each. Alternate long and short lines and lift the brush at the end of every flick.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -91,7 +91,7 @@ export const goldCountdown: Guide = {
       title: 'Add sparks and bubbles',
       instruction:
         'Dot {champagne} sparks beyond the long firework lines. On the thumb, dot {gold} bubbles that start small and close together at the cuticle, then grow larger and further apart.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     topCoat(

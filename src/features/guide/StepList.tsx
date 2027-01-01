@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components';
-import { toolNames } from '@/domain/labels';
+import { listTools } from '@/domain/labels';
 import { stepText } from '@/domain/stepText';
 import type { Step, Swatch } from '@/domain/types';
 import { radius, spacing, touchTarget, useTheme } from '@/theme';
@@ -18,14 +18,14 @@ export function StepList({ steps, swatches, selectedStepId, onSelect }: StepList
   return (
     <View style={styles.list}>
       {steps.map((step, index) => {
-        const { id, tool } = step;
+        const { id, tools } = step;
         const title = stepText(step.title, swatches);
         const selected = id === selectedStepId;
         return (
           <Pressable
             key={id}
             accessibilityRole="button"
-            accessibilityLabel={`Step ${index + 1}, ${title}, ${toolNames[tool]}`}
+            accessibilityLabel={`Step ${index + 1}, ${title}, ${listTools(tools)}`}
             accessibilityHint={
               selected ? 'Shows the finished set' : 'Shows the set painted up to this step'
             }
@@ -42,7 +42,7 @@ export function StepList({ steps, swatches, selectedStepId, onSelect }: StepList
             <View style={styles.text}>
               <AppText variant="label">{title}</AppText>
               <AppText variant="caption" tone="muted">
-                {toolNames[tool]}
+                {listTools(tools)}
               </AppText>
             </View>
           </Pressable>

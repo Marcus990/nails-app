@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, ButtonRow, ProgressBar, Screen, SwatchDot } from '@/components';
-import { toolNames } from '@/domain/labels';
+import { listTools } from '@/domain/labels';
 import { stepText } from '@/domain/stepText';
 import type { Finger, SavedSet, Step } from '@/domain/types';
 import { spacing } from '@/theme';
@@ -68,7 +68,9 @@ export function StepView({ set, step, onBack, onNext, children }: StepViewProps)
             ))}
           </View>
         )}
-        <AppText variant="label" tone="muted">{`Tool: ${toolNames[step.tool]}`}</AppText>
+        <AppText variant="label" tone="muted">
+          {`${step.tools.length > 1 ? 'Tools' : 'Tool'}: ${listTools(step.tools)}`}
+        </AppText>
         <AppText>{stepText(step.instruction, guide.swatches)}</AppText>
         {step.tip && <AppText tone="muted">{`Tip: ${stepText(step.tip, guide.swatches)}`}</AppText>}
       </View>

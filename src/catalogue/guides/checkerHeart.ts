@@ -32,7 +32,7 @@ export const checkerHeart: Guide = {
       instruction:
         'On the thumb and middle nails, mark a light grid four squares wide. Outline every second square in thin {pink} lines, then fill it in.',
       tip: 'Start with a row in the middle of the nail and work outwards. Uneven squares are easiest to hide at the sides.',
-      tool: 'liner-brush',
+      tools: ['liner-brush'],
       needsSetting: true,
     },
     {
@@ -41,7 +41,7 @@ export const checkerHeart: Guide = {
       instruction:
         'For each heart, press two dots side by side, then drag both down to meet in a point. Paint one large {red} heart on the thumb and ring nails, and three small {cream} hearts on the index nail.',
       tip: 'If the {red} looks patchy over the checks, let it set and paint a second thin coat.',
-      tool: 'dotting-tool',
+      tools: ['dotting-tool'],
       needsSetting: true,
     },
     {
@@ -49,7 +49,7 @@ export const checkerHeart: Guide = {
       title: 'Layer the small hearts',
       instruction:
         'Once the large hearts have set, paint a smaller {pink} heart inside the one on the ring nail, then add a {cream} heart near the cuticle of the pinky.',
-      tool: 'detail-brush',
+      tools: ['detail-brush'],
       needsSetting: true,
     },
     topCoat(
