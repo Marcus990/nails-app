@@ -27,8 +27,12 @@ export type Picture = {
 /** One nail cut out of the photo, tip up, filling the picture. */
 export type NailPicture = Picture & { finger: Finger };
 
+/** `easier` keeps the idea of the design, with fewer and simpler shapes. */
+const DRAWING_LEVELS = ['faithful', 'easier'] as const;
+export type DrawingLevel = (typeof DRAWING_LEVELS)[number];
+
 /** Each nail has its own picture, because models shrink a picture to a fixed size. */
-export type DrawingRequest = { nails: NailPicture[] };
+export type DrawingRequest = { level: DrawingLevel; nails: NailPicture[] };
 
 /** To find nails, a model has to see the whole photo. */
 export type FindingRequest = { photo: Picture };
@@ -59,7 +63,10 @@ const isHand: Guard<NailPicture[]> = (value): value is NailPicture[] =>
   value.length > 0 &&
   new Set(value.map(({ finger }) => finger)).size === value.length;
 
-export const isDrawingRequest = shapeOf<DrawingRequest>({ nails: isHand });
+export const isDrawingRequest = shapeOf<DrawingRequest>({
+  level: oneOf(DRAWING_LEVELS),
+  nails: isHand,
+});
 export const isFindingRequest = shapeOf<FindingRequest>({
   photo: shapeOf<Picture>({ image: imageUpTo(MAX_PHOTO_LENGTH), ...size }),
 });

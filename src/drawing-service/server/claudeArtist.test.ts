@@ -6,6 +6,7 @@ import { createClaudeArtist } from './claudeArtist';
 import { handleDrawingRequest } from './handleRequest';
 
 const order = {
+  level: 'faithful',
   nails: [
     { finger: 'ring', image: 'cmluZw==', width: 300, height: 600 },
     { finger: 'index', image: 'aW5kZXg=', width: 300, height: 450 },

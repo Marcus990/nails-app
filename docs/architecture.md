@@ -43,6 +43,8 @@ small server route, because the model's key must not be in the app.
   and `findNails`, so each question works with every company. To add a company, add its name to `ArtistName`; the
   compiler then asks for its `Artist` and its privacy words. Models differ in how they give positions best, so each
   has its own `Positions`.
+- An easier version of a design is a drawing of its own (`DrawingLevel`), asked for only when someone wants it. Leaving
+  shapes out of the full drawing was tried first: it left gaps and saved little time.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
   same on every phone and can be checked in tests.
 - Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`

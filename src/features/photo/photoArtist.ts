@@ -1,5 +1,6 @@
 import { createContext, use } from 'react';
 
+import type { DrawingLevel } from '@/drawing-service';
 import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
 import { configuredArtist } from './serverArtist';
@@ -14,11 +15,11 @@ export type PhotoArtist = {
    */
   findNails: (photo: PreparedPhoto, signal: AbortSignal) => Promise<unknown>;
   /**
-   * Redraws the framed nails. Resolves to whatever came back: the app checks it with
+   * Redraws the framed nails, like the photo or easier to paint. Resolves to whatever came back: the app checks it with
    * `parseNailDrawing`. Rejects when there is no answer.
    */
   redraw: (
-    request: { photo: PreparedPhoto; frames: readonly NailFrame[] },
+    request: { photo: PreparedPhoto; frames: readonly NailFrame[]; level: DrawingLevel },
     signal: AbortSignal,
   ) => Promise<unknown>;
 };

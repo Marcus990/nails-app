@@ -9,7 +9,7 @@ const drawing = {
   nails: [{ finger: 'index', base: 'red', shapes: [] }],
 };
 const nail = (finger: string, image = 'aGVsbG8=') => ({ finger, image, width: 300, height: 520 });
-const order = { nails: [nail('index')] };
+const order = { level: 'faithful', nails: [nail('index')] };
 
 const answer = (text: string, status = 'completed') => ({
   status,
@@ -43,7 +43,7 @@ describe('the drawing service with Gemini', () => {
 
   it('sends the picture and the fingers, and asks Google not to keep them', async () => {
     const fetched = geminiAnswers(answer(JSON.stringify(drawing)));
-    await ask({ nails: [nail('ring', 'cmluZw=='), nail('index')] });
+    await ask({ ...order, nails: [nail('ring', 'cmluZw=='), nail('index')] });
     const [url, init] = fetched.mock.calls[0]!;
     expect(String(url)).not.toContain(KEY);
     expect(init?.headers).toMatchObject({ 'x-goog-api-key': KEY });
@@ -56,7 +56,21 @@ describe('the drawing service with Gemini', () => {
     expect(sent.input.at(-1).text).toContain('ring, index');
   });
 
+  it('asks for simpler shapes only for the easier version', async () => {
+    const fetched = geminiAnswers(answer(JSON.stringify(drawing)));
+    await ask();
+    await ask({ ...order, level: 'easier' });
+    const [faithful, easier] = fetched.mock.calls.map(
+      ([, init]) => JSON.parse(String(init?.body)).input.at(-1).text,
+    );
+    expect(faithful).not.toContain('easier');
+    expect(easier).toContain(faithful);
+    expect(easier).toContain('easier version for a beginner');
+  });
+
   it.each([
+    ['no level', { level: undefined }],
+    ['an unknown level', { level: 'hardest' }],
     ['no picture', { nails: [{ finger: 'index' }] }],
     ['a picture that is not base64', { nails: [nail('index', 'data:image/jpeg;base64,aGk=')] }],
     ['a picture that is too large', { nails: [nail('index', 'a'.repeat(MAX_IMAGE_LENGTH + 1))] }],
@@ -64,9 +78,9 @@ describe('the drawing service with Gemini', () => {
     ['no nails', { nails: [] }],
     ['an unknown finger', { nails: [nail('toe')] }],
     ['a finger twice', { nails: [nail('index'), nail('index')] }],
-  ])('refuses %s without asking the model', async (_, body) => {
+  ])('refuses %s without asking the model', async (_, change) => {
     const fetched = geminiAnswers({});
-    expect((await ask(body)).status).toBe(400);
+    expect((await ask({ ...order, ...change })).status).toBe(400);
     expect(fetched).not.toHaveBeenCalled();
   });
 

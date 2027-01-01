@@ -48,7 +48,11 @@ describe('useAnalysis', () => {
     artist.mockResolvedValue(answer);
     const { dispatch } = await renderAnalysis(artist);
     await waitFor(() => expect(foundBy(dispatch)).toBe('drawn'));
-    expect(artist.mock.calls[0]?.[0]).toEqual({ photo: draft.photo, frames: draft.frames });
+    expect(artist.mock.calls[0]?.[0]).toEqual({
+      photo: draft.photo,
+      frames: draft.frames,
+      level: 'faithful',
+    });
     expect(loadPixels).not.toHaveBeenCalled();
   });
 
