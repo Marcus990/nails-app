@@ -50,6 +50,11 @@ const withShapes = (...shapes: unknown[]) => ({ ...drawing, nails: [{ ...snowman
 const manyPoints = (count: number) => Array.from({ length: count }, () => [5, 5]);
 
 describe('parseNailDrawing', () => {
+  it('reads colours without a #, as some models write them', () => {
+    const colors = drawing.colors.map(({ name, hex }) => ({ name, hex: hex.slice(1) }));
+    expect(parseNailDrawing({ ...drawing, colors })).toEqual(parseNailDrawing(drawing));
+  });
+
   it('turns rulers into nail space and shapes into marks', () => {
     expect(parseNailDrawing(JSON.parse(JSON.stringify(drawing)))).toEqual({
       colors: [

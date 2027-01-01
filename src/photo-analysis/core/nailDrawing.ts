@@ -48,7 +48,8 @@ const MAX_NAME_LENGTH = 40;
 /** How far past the edge a point may be, in nail space. Shapes often run off the nail. */
 const MARGIN = 0.2;
 
-const HEX = /^#[0-9a-f]{6}$/i;
+/** Models are asked for #RRGGBB, but some leave out the #. */
+const HEX = /^#?[0-9a-f]{6}$/i;
 /** Braces mark colour references in step text. */
 const BRACES = /[{}]/;
 
@@ -118,6 +119,8 @@ function isConsistent({ colors, nails }: SentDrawing): boolean {
   );
 }
 
+const toHex = (sent: string) => `#${sent.replace('#', '').toUpperCase()}`;
+
 const clamp = (value: number) => Math.min(1 + MARGIN, Math.max(-MARGIN, value));
 const toNailSpace = ([across, down]: RulerPoint): Point => ({
   x: clamp(across / RULER),
@@ -143,7 +146,7 @@ function toMark(shape: SentShape): DrawnShape['mark'] {
 export function parseNailDrawing(value: unknown): NailDrawing | undefined {
   if (!isSentDrawing(value) || !isConsistent(value)) return undefined;
   return {
-    colors: value.colors.map(({ name, hex }) => ({ name, hex: hex.toUpperCase() })),
+    colors: value.colors.map(({ name, hex }) => ({ name, hex: toHex(hex) })),
     nails: value.nails.map(({ finger, base, shapes }) => ({
       finger,
       base,
