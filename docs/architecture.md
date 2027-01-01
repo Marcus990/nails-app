@@ -7,7 +7,7 @@ Everything runs on the phone; there is no server yet.
 
 | Folder               | Responsibility                                                         | Public API (`index.ts`)                                                                                           |
 | -------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `stepText`, `validateGuide`                                          |
+| `src/domain`         | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `stepText`, `validateGuide`, `guards`                                |
 | `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                |
 | `src/components`     | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
 | `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailCanvas`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`    |

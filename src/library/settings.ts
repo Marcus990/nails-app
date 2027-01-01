@@ -16,7 +16,7 @@ import {
   shapeOf,
   type Guard,
   type Shape,
-} from './validation/guards';
+} from '@/domain/guards';
 
 export const DEFAULT_SETTINGS: Settings = {
   polishSystem: 'gel',
