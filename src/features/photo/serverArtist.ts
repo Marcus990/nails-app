@@ -58,6 +58,8 @@ const photoUses: Record<ArtistName, string> = {
     'When you choose a photo, all of it is sent to Google, whose AI finds the nails and redraws them. Google may keep it to improve its products, and people there may see it. Choose one without faces or anything private.',
   claude:
     'When you choose a photo, all of it is sent to Anthropic, whose AI finds the nails and redraws them. Anthropic may keep it for about a month to check for misuse. Choose one without faces or anything private.',
+  'claude-code':
+    'This is a test version. When you choose a photo, all of it is sent to Anthropic through Claude Code on the computer that runs this app, and its AI finds the nails and redraws them. The privacy settings of that Claude account apply. Choose one without faces or anything private.',
 };
 
 /** Asks the drawing service, which passes the pictures on to the company of this name. */

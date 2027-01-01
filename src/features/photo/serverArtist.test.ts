@@ -89,6 +89,7 @@ describe('serverArtist', () => {
   it.each([
     ['gemini', /all of it is sent to Google/],
     ['claude', /all of it is sent to Anthropic/],
+    ['claude-code', /sent to Anthropic through Claude Code/],
   ] as const)('says which company gets the pictures with %s', (name, company) => {
     expect(createServerArtist(name).photoUse).toMatch(company);
   });

@@ -8,4 +8,5 @@ export const configuredArtist = (): Artist =>
     geminiKey: process.env.GEMINI_API_KEY,
     geminiModel: process.env.GEMINI_MODEL,
     claudeModel: process.env.CLAUDE_MODEL,
+    claudeCodeCommand: process.env.CLAUDE_CODE_COMMAND,
   });
