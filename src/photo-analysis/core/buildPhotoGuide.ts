@@ -1,7 +1,8 @@
 import { topCoat, withSafetyAdvice } from '@/domain/sharedSteps';
 import type { Difficulty, Guide, NailArt, NailLength, NailShape, Step } from '@/domain/types';
+import { describeStep, techniquesIn } from './describeStep';
 import { TECHNIQUE_GUIDES } from './techniques';
-import type { PaintingStep, PhotoAnalysis, Technique } from './types';
+import type { PaintedRegion, PaintingStep, PhotoAnalysis, Technique } from './types';
 
 /** Typical time for one coat to cure or become touch dry, across gel and regular polish. */
 const SETTING_MINUTES = 3;
@@ -28,41 +29,34 @@ const DIFFICULTY_LIMITS: readonly { difficulty: Difficulty; maxScore: number }[]
   { difficulty: 'medium', maxScore: 6 },
 ];
 
-const countPieces = ({ regions }: PaintingStep) =>
+const countPieces = (regions: readonly PaintedRegion[]) =>
   regions.reduce((sum, { pieceCount }) => sum + pieceCount, 0);
 
 function rateDifficulty(steps: PaintingStep[]): Difficulty {
-  const score = steps
-    .filter(({ technique }) => technique !== 'base')
-    .reduce((sum, step) => sum + SKILL[step.technique] + countPieces(step) / PIECES_PER_SKILL, 0);
+  const skill = steps.flatMap(techniquesIn).reduce((sum, technique) => sum + SKILL[technique], 0);
+  const details = steps
+    .flatMap(({ regions }) => regions)
+    .filter(({ technique }) => technique !== 'base');
+  const score = skill + countPieces(details) / PIECES_PER_SKILL;
   return DIFFICULTY_LIMITS.find(({ maxScore }) => score <= maxScore)?.difficulty ?? 'advanced';
+}
+
+/** Without the time to set. */
+function paintingMinutes(step: PaintingStep): number {
+  return techniquesIn(step).reduce((sum, technique) => {
+    const { minutesPerNail, minutesPerPiece } = TECHNIQUE_GUIDES[technique];
+    const regions = step.regions.filter((region) => region.technique === technique);
+    const nails = new Set(regions.map(({ frameId }) => frameId)).size;
+    return sum + nails * minutesPerNail + countPieces(regions) * minutesPerPiece;
+  }, 0);
 }
 
 function estimateMinutes(steps: PaintingStep[], nailCount: number): number {
   const minutes = steps.reduce(
-    (sum, step) => {
-      const { minutesPerNail, minutesPerPiece } = TECHNIQUE_GUIDES[step.technique];
-      const nails = new Set(step.regions.map(({ frameId }) => frameId)).size;
-      const painting = nails * minutesPerNail + countPieces(step) * minutesPerPiece;
-      return sum + painting + SETTING_MINUTES;
-    },
+    (sum, step) => sum + paintingMinutes(step) + SETTING_MINUTES,
     nailCount * TOP_COAT_MINUTES_PER_NAIL + SETTING_MINUTES,
   );
   return Math.ceil(minutes / MINUTES_ROUNDING) * MINUTES_ROUNDING;
-}
-
-/** Names the colour by its swatch id, so the text still fits after the colour is changed. */
-function describeStep({ id, technique, swatchId }: PaintingStep): Step {
-  const guide = TECHNIQUE_GUIDES[technique];
-  const color = `{${swatchId}}`;
-  return {
-    id,
-    title: guide.title(color),
-    instruction: guide.instruction(color),
-    tip: guide.tip,
-    tools: [guide.tool],
-    needsSetting: true,
-  };
 }
 
 /** The painting steps, with the advice and the finish that every guide has. */
@@ -74,10 +68,10 @@ function describeSteps(steps: PaintingStep[]): Step[] {
 }
 
 function layersFor(steps: PaintingStep[], frameId: string): NailArt['layers'] {
-  return steps.flatMap(({ id, swatchId, regions }) =>
+  return steps.flatMap(({ id, regions }) =>
     regions
       .filter((region) => region.frameId === frameId)
-      .map(({ mark }) => ({ stepId: id, swatchId, mark })),
+      .map(({ swatchId, mark }) => ({ stepId: id, swatchId, mark })),
   );
 }
 
@@ -92,7 +86,7 @@ export type PhotoGuideInput = {
 /** Turns an analysed photo into a guide that the rest of the app can show and save. */
 export function buildPhotoGuide({ analysis, id, title, shape, length }: PhotoGuideInput): Guide {
   const { nails, palette, steps } = analysis;
-  const used = new Set(steps.map(({ swatchId }) => swatchId));
+  const used = new Set(steps.flatMap(({ regions }) => regions.map(({ swatchId }) => swatchId)));
   const swatches = palette
     .filter((color) => used.has(color.id))
     .map((color) => ({ id: color.id, name: color.name, hex: color.hex }));

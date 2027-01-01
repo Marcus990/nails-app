@@ -506,7 +506,7 @@ describe('checking the result', () => {
       save.props.onClick({ stopPropagation: jest.fn() });
       save.props.onClick({ stopPropagation: jest.fn() });
     });
-    await findHeader('Paint the cherry red base');
+    await findHeader('Paint the base colours');
     const sets = await storedSets();
     expect(sets).toHaveLength(1);
     expect(screen).toHavePathname(`/paint/${sets[0]?.id}`);

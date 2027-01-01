@@ -28,8 +28,11 @@ export type Lab = readonly [lightness: number, a: number, b: number];
 /** Whether a nail-space point lies on the nail. */
 export type IsInside = (point: Point) => boolean;
 
-/** How a region is painted; each maps to a tool and wording in `techniques.ts`. */
-export const TECHNIQUES = ['base', 'french-tip', 'dots', 'lines', 'large-area', 'details'] as const;
+/**
+ * How a region is painted; each maps to a tool and wording in `techniques.ts`. In the order to use
+ * them within a step: from large to small, and dots last, as they are thick and smudge easily.
+ */
+export const TECHNIQUES = ['base', 'french-tip', 'large-area', 'lines', 'details', 'dots'] as const;
 export type Technique = (typeof TECHNIQUES)[number];
 
 export type PaletteColor = {
@@ -67,17 +70,15 @@ export type PaintedNail = {
 export type PaintedRegion = {
   frameId: string;
   finger: Finger;
+  swatchId: string;
+  technique: Technique;
   mark: Mark;
   /** Separate shapes to paint. */
   pieceCount: number;
 };
 
-export type PaintingStep = {
-  id: string;
-  swatchId: string;
-  technique: Technique;
-  regions: PaintedRegion[];
-};
+/** Everything to paint before the next wait: all base coats, or shapes in one colour. */
+export type PaintingStep = { id: string; regions: PaintedRegion[] };
 
 type AnalysisResult = {
   /** Every colour found, including ones removed since. Labels are indexes into this list. */
