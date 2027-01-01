@@ -145,17 +145,8 @@ describe('analyzeNails', () => {
     expect(loopsOf(analyze([{ base: PINK, paints: [ring] }]), 1)).toHaveLength(2);
   });
 
-  it.each([RED, NAVY, PINK])('ignores shading and a soft reflection on %s', (base) => {
-    const analysis = analyze(
-      [
-        {
-          base,
-          light: ({ x }) => 1 - 0.35 * x,
-          glare: ({ x, y }) => 0.95 * Math.exp(-((x - 0.3) ** 2 + (y - 0.4) ** 2) / 0.004),
-        },
-      ],
-      { noise: 5 },
-    );
+  it.each([RED, NAVY, PINK])('ignores shading on %s', (base) => {
+    const analysis = analyze([{ base, light: ({ x }) => 1 - 0.35 * x }], { noise: 5 });
     expect(analysis.steps.map(({ technique }) => technique)).toEqual(['base']);
   });
 

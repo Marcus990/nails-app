@@ -1,7 +1,7 @@
 import type { Point } from '@/domain/types';
 import { analyzeNails } from './index';
 import { hexToLab, labDistance } from './color';
-import { dots, horizontalStripe, paintNails, type FakeNail } from './testing/paintNails';
+import { ASPECT, dots, horizontalStripe, paintNails, type FakeNail } from './testing/paintNails';
 
 const RED = '#B61D4C';
 const TEAL = '#3F8F84';
@@ -49,5 +49,28 @@ describe('light polish is not shine', () => {
   ])('keeps $name', ({ paints }) => {
     const palette = paletteOf([{ base: RED, paints }], { blurRadius: 1 });
     expect(has(palette, paints[0]?.hex ?? '')).toBe(true);
+  });
+
+  /** How much of the painted area is still found, as a share of what was painted. */
+  const keptShare = (nail: FakeNail, hex: string, painted: number) =>
+    paletteOf([nail], { blurRadius: 3 })
+      .filter(({ lab }) => labDistance(lab, hexToLab(hex)) < 20)
+      .reduce((sum, { share }) => sum + share, 0) / painted;
+  const areaOf = (radius: number, count: number) => (count * Math.PI * radius ** 2) / ASPECT;
+
+  it.each([1, 2, 3])('keeps %i soft white dots in a slightly blurry photo', (count) => {
+    const centers = [0.25, 0.5, 0.75].slice(0, count).map((y) => ({ x: 0.5, y }));
+    const nail = { base: RED, paints: [dots('#FAFAFA', centers, 0.12)] };
+    expect(keptShare(nail, '#FAFAFA', areaOf(0.12, count))).toBeGreaterThan(0.7);
+  });
+
+  it('keeps white eyes with a coloured middle', () => {
+    const eyes = [0.28, 0.72].map((x) => ({ x, y: 0.6 }));
+    const nail = {
+      base: '#14110C',
+      paints: [dots('#F4FCFB', eyes, 0.16), dots('#E91E16', eyes, 0.07)],
+    };
+    const ring = areaOf(0.16, 2) - areaOf(0.07, 2);
+    expect(keptShare(nail, '#F4FCFB', ring)).toBeGreaterThan(0.6);
   });
 });

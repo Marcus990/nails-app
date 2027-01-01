@@ -5,7 +5,6 @@ import { labToHex } from './color';
 import { nameColors } from './colorNames';
 import { DETAIL_SETTINGS } from './detailSettings';
 import { PhotoAnalysisError } from './errors';
-import { distrustGlare } from './glare';
 import { fillUnknown, maskLabels, UNKNOWN } from './grid';
 import { createNailMask } from './nailMask';
 import { findPalette, labelCells } from './palette';
@@ -69,7 +68,7 @@ function* analysisParts(input: AnalyzeNailsInput): Generator<void, PhotoAnalysis
   const nails: SampledNail[] = [];
   for (const frame of frames) {
     const sampled = sampleNail(image, frame, createMask(shape, frame.aspect));
-    nails.push(distrustBlur(distrustGlare(sampled)));
+    nails.push(distrustBlur(sampled));
     yield;
   }
   const areas = nails.map(({ mask }) => mask.reduce((sum, inside) => sum + inside, 0));
