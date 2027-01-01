@@ -10,6 +10,8 @@ import {
 } from '@/domain/guards';
 import { FINGERS, type Finger, type Mark, type Point } from '@/domain/types';
 
+import { matchPolishes } from './matchPolishes';
+
 /** One painted shape. `color` is the name of a polish in the drawing. */
 export type DrawnShape = {
   color: string;
@@ -119,6 +121,9 @@ function isConsistent({ colors, nails }: SentDrawing): boolean {
   );
 }
 
+const isUsable: Guard<SentDrawing> = (value): value is SentDrawing =>
+  isSentDrawing(value) && isConsistent(value);
+
 const toHex = (sent: string) => `#${sent.replace('#', '').toUpperCase()}`;
 
 const clamp = (value: number) => Math.min(1 + MARGIN, Math.max(-MARGIN, value));
@@ -144,7 +149,7 @@ function toMark(shape: SentShape): DrawnShape['mark'] {
  * Undefined when it cannot be used, so that the caller can go on without one.
  */
 export function parseNailDrawing(value: unknown): NailDrawing | undefined {
-  if (!isSentDrawing(value) || !isConsistent(value)) return undefined;
+  if (!isUsable(value)) return undefined;
   return {
     colors: value.colors.map(({ name, hex }) => ({ name, hex: toHex(hex) })),
     nails: value.nails.map(({ finger, base, shapes }) => ({
@@ -153,4 +158,24 @@ export function parseNailDrawing(value: unknown): NailDrawing | undefined {
       shapes: shapes.map((shape) => ({ color: shape.color, mark: toMark(shape) })),
     })),
   };
+}
+
+/**
+ * Puts drawings of single nails together into one that `parseNailDrawing` reads, with one palette
+ * for all of them. Undefined when any of them cannot be used.
+ */
+export function joinNailDrawings(values: readonly unknown[]): unknown {
+  if (!values.every(isUsable)) return undefined;
+  const { colors, names } = matchPolishes(
+    values.map((drawing) => drawing.colors.map(({ name, hex }) => ({ name, hex: toHex(hex) }))),
+  );
+  const nails = values.flatMap((drawing, index) => {
+    const shared = (name: string) => names[index]?.get(name) ?? name;
+    return drawing.nails.map((nail) => ({
+      ...nail,
+      base: shared(nail.base),
+      shapes: nail.shapes.map((shape) => ({ ...shape, color: shared(shape.color) })),
+    }));
+  });
+  return { colors, nails };
 }

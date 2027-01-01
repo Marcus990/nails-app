@@ -2,7 +2,13 @@ export { analyzeNails, analyzeNailsInParts, type AnalyzeNailsInput } from './ana
 export { analyzeDrawing, type AnalyzeDrawingInput } from './analyzeDrawing';
 export { buildPhotoGuide, type PhotoGuideInput } from './buildPhotoGuide';
 export { mergeColors, removeColor } from './editColors';
-export { parseNailDrawing, type DrawnNail, type DrawnShape, type NailDrawing } from './nailDrawing';
+export {
+  joinNailDrawings,
+  parseNailDrawing,
+  type DrawnNail,
+  type DrawnShape,
+  type NailDrawing,
+} from './nailDrawing';
 export { PhotoAnalysisError, type PhotoAnalysisErrorCode } from './errors';
 export {
   DETAILS,

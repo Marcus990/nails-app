@@ -2,6 +2,7 @@ import { artistNamed, type ArtistName } from '..';
 import { ArtistError } from './ArtistError';
 import { createClaudeArtist } from './claudeArtist';
 import type { DrawNails } from './DrawNails';
+import { drawSeparately } from './drawSeparately';
 import { createGeminiArtist } from './geminiArtist';
 
 type Settings = {
@@ -21,7 +22,7 @@ const artists: Record<ArtistName, (settings: Settings) => DrawNails> = {
 /** The artist that the settings ask for. */
 export function chooseArtist(settings: Settings): DrawNails {
   const name = artistNamed(settings.artist);
-  if (name) return artists[name](settings);
+  if (name) return drawSeparately(artists[name](settings));
   return async () => {
     throw new ArtistError('not-configured', 'EXPO_PUBLIC_AI_DRAWING names no artist');
   };

@@ -36,6 +36,8 @@ small server route, because the model's key must not be in the app.
 - `src/drawing-service/server` and `src/app/api` run on the server and may read secrets from `.env.local`. Lint
   keeps the rest of the app from importing them. During development `npm start` serves the route, to every device
   on the same network. Before it goes on the internet it needs a limit per user.
+- The server asks for every nail in a request of its own, all at the same time, so a photo takes as long as its
+  slowest nail. No request sees the other nails, so `joinNailDrawings` finds the polishes that they share.
 - To add another company, add its name to `ArtistName`; the compiler then asks for its `DrawNails` function and its
   privacy words. Models differ in how they give positions best, so each has its own `Positions`.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
