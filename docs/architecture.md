@@ -6,19 +6,19 @@ small server route, because the model's key must not be in the app.
 
 ## Modules
 
-| Folder                | Responsibility                                                         | Public API (`index.ts`)                                                                                           |
-| --------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/domain`          | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `stepText`, `validateGuide`, `guards`                                |
-| `src/theme`           | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                |
-| `src/components`      | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
-| `src/nail-art`        | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailCanvas`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`    |
-| `src/photo-analysis`  | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `parseNailDrawing`, `analyzeDrawing`, `buildPhotoGuide`      |
-| `src/drawing-service` | What the app and the route say to each other; `server/` asks the model | `DRAWING_PATH`, `isDrawingRequest`, `artistNamed`; for routes only: `handleDrawingRequest`, `chooseArtist`        |
-| `src/catalogue`       | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                    |
-| `src/library`         | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                |
-| `src/measure`         | Millimetres to screen points                                           | `pointsPerMm`, `useDeviceScreen`, `calibrationStatus`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints` |
-| `src/features/*`      | One folder per user flow; composes the modules above                   | screens                                                                                                           |
-| `src/app`             | Routes only. Each file renders a feature screen.                       | –                                                                                                                 |
+| Folder                | Responsibility                                                         | Public API (`index.ts`)                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/domain`          | Shared types and validation. No framework imports.                     | `types`, `labels`, `fingers`, `setProgress`, `stepText`, `validateGuide`, `guards`                                                                 |
+| `src/theme`           | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                                                 |
+| `src/components`      | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                                                         |
+| `src/nail-art`        | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailCanvas`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`                                     |
+| `src/photo-analysis`  | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `parseNailDrawing`, `analyzeDrawing`, `buildPhotoGuide`                                       |
+| `src/drawing-service` | What the app and the route say to each other; `server/` asks the model | `DRAWING_PATH`, `FINDING_PATH`, `artistNamed`, request guards; for routes only: `handleDrawingRequest`, `handleFindingRequest`, `configuredArtist` |
+| `src/catalogue`       | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                                                     |
+| `src/library`         | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                                                 |
+| `src/measure`         | Millimetres to screen points                                           | `pointsPerMm`, `useDeviceScreen`, `calibrationStatus`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints`                                  |
+| `src/features/*`      | One folder per user flow; composes the modules above                   | screens                                                                                                                                            |
+| `src/app`             | Routes only. Each file renders a feature screen.                       | –                                                                                                                                                  |
 
 ## Rules
 
@@ -36,8 +36,10 @@ small server route, because the model's key must not be in the app.
 - `src/drawing-service/server` and `src/app/api` run on the server and may read secrets from `.env.local`. Lint
   keeps the rest of the app from importing them. During development `npm start` serves the route, to every device
   on the same network. Before it goes on the internet it needs a limit per user.
-- To add another company, add its name to `ArtistName`; the compiler then asks for its `DrawNails` function and its
-  privacy words. Models differ in how they give positions best, so each has its own `Positions`.
+- On the server, an `Artist` is a company's model and knows nothing about nails. What to ask it lives in `drawNails`
+  and `findNails`, so each question works with every company. To add a company, add its name to `ArtistName`; the
+  compiler then asks for its `Artist` and its privacy words. Models differ in how they give positions best, so each
+  has its own `Positions`.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
   same on every phone and can be checked in tests.
 - Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`

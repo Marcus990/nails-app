@@ -1,14 +1,17 @@
 import { arrayOf, isNumber, isRecord, type Guard } from '@/domain/guards';
 
-import type { NailPicture } from '..';
+import type { NailPicture, Picture } from '..';
 
 type Pair = [number, number];
-type PictureSize = Pick<NailPicture, 'width' | 'height'>;
+type PictureSize = Pick<Picture, 'width' | 'height'>;
 
 /** How a model gives positions. Each is best at the way it was trained with. */
 export type Positions = {
-  /** For the model: what its numbers mean. */
-  explanation: string;
+  /** For the model: what the two numbers of a point in this picture mean. */
+  explainPoints: (picture: string) => string;
+  explainSizes: string;
+  /** For the model: the line above a picture, with what it needs to know to give positions. */
+  label: (name: string, picture: PictureSize) => string;
   /** The place of a point as shares of the picture's width and height. */
   place: (point: Pair, picture: PictureSize) => { across: number; down: number };
   /** A radius or line width as a share of the picture's width. */
@@ -19,16 +22,19 @@ const GEMINI_SCALE = 1000;
 
 /** In a test, Gemini placed shapes clearly better this way than with rulers beside the nails. */
 export const geminiPositions: Positions = {
-  explanation:
-    "Points are [y, x], normalized to 0-1000 over that nail's picture. Sizes (radius, width) are normalized to 0-1000 of the picture's WIDTH.",
+  explainPoints: (picture) => `Points are [y, x], normalized to 0-1000 over ${picture}.`,
+  explainSizes: "Sizes (radius, width) are normalized to 0-1000 of the picture's WIDTH.",
+  label: (name) => `${name}:`,
   place: ([y, x]) => ({ across: x / GEMINI_SCALE, down: y / GEMINI_SCALE }),
   share: (size) => size / GEMINI_SCALE,
 };
 
 /** What Anthropic advises: https://platform.claude.com/docs/en/build-with-claude/vision-coordinates */
 export const pixelPositions: Positions = {
-  explanation:
-    "Points are [x, y] in pixels of that nail's picture, counted from its top left corner. Sizes (radius, width) are in pixels too.",
+  explainPoints: (picture) =>
+    `Points are [x, y] in pixels of ${picture}, counted from its top left corner.`,
+  explainSizes: 'Sizes (radius, width) are in pixels too.',
+  label: (name, { width, height }) => `${name}, ${width} x ${height} pixels:`,
   place: ([x, y], { width, height }) => ({ across: x / width, down: y / height }),
   share: (size, { width }) => size / width,
 };
@@ -36,9 +42,9 @@ export const pixelPositions: Positions = {
 /** The app reads positions and sizes from 0 to 10. */
 const RULER = 10;
 
-const isPoints: Guard<Pair[]> = arrayOf(
-  (value): value is Pair => Array.isArray(value) && value.length === 2 && value.every(isNumber),
-);
+export const isPair: Guard<Pair> = (value): value is Pair =>
+  Array.isArray(value) && value.length === 2 && value.every(isNumber);
+const isPoints = arrayOf(isPair);
 const SIZES = ['radius', 'width'];
 const POINTS = ['at', 'points'];
 

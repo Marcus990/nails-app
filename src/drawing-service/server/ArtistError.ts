@@ -1,10 +1,10 @@
-/** Why there is no drawing, and the HTTP status that the app gets. */
+/** Why there is no answer, and the HTTP status that the app gets. */
 const statuses = {
   'not-configured': 503,
   'key-refused': 503,
   'limit-reached': 429,
   unavailable: 502,
-  'no-drawing': 502,
+  'no-answer': 502,
 } as const;
 
 export type ArtistErrorCode = keyof typeof statuses;

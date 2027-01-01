@@ -1,8 +1,9 @@
 import { artistNamed, type ArtistName } from '..';
+import type { Artist } from './Artist';
 import { ArtistError } from './ArtistError';
 import { createClaudeArtist } from './claudeArtist';
-import type { DrawNails } from './DrawNails';
 import { createGeminiArtist } from './geminiArtist';
+import { pixelPositions } from './positions';
 
 type Settings = {
   /** An `ArtistName`. */
@@ -12,17 +13,20 @@ type Settings = {
   claudeModel?: string | undefined;
 };
 
-const artists: Record<ArtistName, (settings: Settings) => DrawNails> = {
+const artists: Record<ArtistName, (settings: Settings) => Artist> = {
   gemini: ({ geminiKey, geminiModel }) =>
     createGeminiArtist({ apiKey: geminiKey, model: geminiModel }),
   claude: ({ claudeModel }) => createClaudeArtist({ model: claudeModel }),
 };
 
 /** The artist that the settings ask for. */
-export function chooseArtist(settings: Settings): DrawNails {
+export function chooseArtist(settings: Settings): Artist {
   const name = artistNamed(settings.artist);
   if (name) return artists[name](settings);
-  return async () => {
-    throw new ArtistError('not-configured', 'EXPO_PUBLIC_AI_DRAWING names no artist');
+  return {
+    positions: pixelPositions,
+    ask: async () => {
+      throw new ArtistError('not-configured', 'EXPO_PUBLIC_AI_DRAWING names no artist');
+    },
   };
 }

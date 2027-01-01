@@ -1,10 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import type { DrawingRequest, NailPicture } from '..';
+import type { Artist, Question } from './Artist';
 import { ArtistError, type ArtistErrorCode } from './ArtistError';
-import type { DrawNails } from './DrawNails';
-import { describeNails, drawingInstructions, drawingSchema } from './drawingPrompt';
-import { pixelPositions, toRulers } from './positions';
+import { pixelPositions } from './positions';
 
 const DEFAULT_MODEL = 'claude-opus-5-6';
 /** Thinking counts too. A busy set of five nails needs a fraction of this. */
@@ -13,30 +11,27 @@ const TIMEOUT_MS = 90_000;
 
 type ClaudeSettings = { model?: string | undefined };
 
-const toBlocks = ({ finger, image, width, height }: NailPicture) => [
-  { type: 'text' as const, text: `${finger} nail, ${width} x ${height} pixels:` },
+const toBlocks = ({ name, picture }: Question['pictures'][number]) => [
+  { type: 'text' as const, text: pixelPositions.label(name, picture) },
   {
     type: 'image' as const,
-    source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: image },
+    source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: picture.image },
   },
 ];
 
-const requestBody = (model: string, { nails }: DrawingRequest) => ({
+const requestBody = (model: string, { instructions, pictures, task, schema }: Question) => ({
   model,
   max_tokens: MAX_TOKENS,
-  system: drawingInstructions(pixelPositions),
+  system: instructions,
   messages: [
     {
       role: 'user' as const,
-      content: [
-        ...nails.flatMap(toBlocks),
-        { type: 'text' as const, text: describeNails(nails.map(({ finger }) => finger)) },
-      ],
+      content: [...pictures.flatMap(toBlocks), { type: 'text' as const, text: task }],
     },
   ],
   output_config: {
     effort: 'medium' as const,
-    format: { type: 'json_schema' as const, schema: drawingSchema({ withLimits: false }) },
+    format: { type: 'json_schema' as const, schema: { ...schema({ withLimits: false }) } },
   },
   // When a safety check stops a harmless picture by mistake, another Claude model answers.
   betas: ['server-side-fallback-2026-07-01' as const],
@@ -59,12 +54,12 @@ function connect(): Anthropic {
   }
 }
 
-async function ask(model: string, request: DrawingRequest): Promise<string> {
+async function ask(model: string, question: Question): Promise<string> {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   try {
-    const stream = connect().beta.messages.stream(requestBody(model, request), { signal });
+    const stream = connect().beta.messages.stream(requestBody(model, question), { signal });
     const { stop_reason: reason, content } = await stream.finalMessage();
-    if (reason !== 'end_turn') throw new ArtistError('no-drawing', `stopped by ${reason}`);
+    if (reason !== 'end_turn') throw new ArtistError('no-answer', `stopped by ${reason}`);
     return content.findLast((block) => block.type === 'text')?.text ?? '';
   } catch (cause) {
     if (cause instanceof ArtistError) throw cause;
@@ -75,13 +70,16 @@ async function ask(model: string, request: DrawingRequest): Promise<string> {
 }
 
 /** An artist that uses Anthropic's Claude. */
-export function createClaudeArtist({ model = DEFAULT_MODEL }: ClaudeSettings = {}): DrawNails {
-  return async (request) => {
-    const answer = await ask(model, request);
-    try {
-      return toRulers(JSON.parse(answer), pixelPositions, request.nails);
-    } catch {
-      throw new ArtistError('no-drawing', 'the answer is not JSON');
-    }
+export function createClaudeArtist({ model = DEFAULT_MODEL }: ClaudeSettings = {}): Artist {
+  return {
+    positions: pixelPositions,
+    async ask(question) {
+      const answer = await ask(model, question);
+      try {
+        return JSON.parse(answer);
+      } catch {
+        throw new ArtistError('no-answer', 'the answer is not JSON');
+      }
+    },
   };
 }

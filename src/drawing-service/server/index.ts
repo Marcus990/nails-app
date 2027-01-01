@@ -1,2 +1,2 @@
-export { chooseArtist } from './artists';
-export { handleDrawingRequest } from './handleDrawingRequest';
+export { configuredArtist } from './configuredArtist';
+export { handleDrawingRequest, handleFindingRequest } from './handleRequest';
