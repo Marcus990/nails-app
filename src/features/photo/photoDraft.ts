@@ -1,16 +1,29 @@
-import { NAIL_ASPECT, type Finger, type NailLength, type NailShape } from '@/domain/types';
-import type { Detail, NailFrame, PhotoAnalysis, PreparedPhoto } from '@/photo-analysis';
+import {
+  NAIL_ASPECT,
+  NAIL_LENGTHS,
+  type Finger,
+  type NailLength,
+  type NailShape,
+} from '@/domain/types';
+import type { Detail, FoundNails, NailFrame, PhotoAnalysis, PreparedPhoto } from '@/photo-analysis';
 
-import { scaleFrame } from './frameGeometry';
+import { limitFrame, scaleFrame } from './frameGeometry';
 import { extraFrame, startingFrames } from './startingFrames';
 
 export const DEFAULT_TITLE = 'My photo design';
+
+/**
+ * How far an artist is with finding the nails. It is `open` until then, also without an artist,
+ * and `closed` once the user places the outlines without one.
+ */
+export type NailSearch = 'open' | 'found' | 'failed' | 'closed';
 
 /** Everything the user has done with one photo. It stays while they go back and forth. */
 export type PhotoDraft = {
   /** Different for every photo. */
   id: string;
   photo: PreparedPhoto;
+  search: NailSearch;
   /** One to five frames, each for a different finger. */
   frames: readonly NailFrame[];
   selectedFrameId: string;
@@ -28,6 +41,8 @@ export type PhotoDraft = {
 
 export type PhotoDraftAction =
   | { type: 'photoChosen'; id: string; photo: PreparedPhoto }
+  | { type: 'nailsFound'; found: FoundNails }
+  | { type: 'searchChanged'; search: Exclude<NailSearch, 'found'> }
   | { type: 'frameSelected'; frameId: string }
   | { type: 'frameChanged'; frame: NailFrame }
   | { type: 'frameAdded' }
@@ -50,6 +65,7 @@ function startDraft(id: string, photo: PreparedPhoto): PhotoDraft {
   return {
     id,
     photo,
+    search: 'open',
     frames,
     selectedFrameId: frames[0]?.id ?? '',
     addedFrames: 0,
@@ -61,9 +77,35 @@ function startDraft(id: string, photo: PreparedPhoto): PhotoDraft {
   };
 }
 
-/** Changes what is read from the photo, so colours found before no longer apply. */
+/**
+ * Changes what is read from the photo, so colours found before no longer apply. After a failed
+ * search it also means that the user has taken over, and searching again would undo their work.
+ */
 function changeMarking(draft: PhotoDraft, changes: Partial<PhotoDraft>): PhotoDraft {
-  return { ...draft, ...changes, versions: [], savedSetId: undefined };
+  const search = draft.search === 'failed' ? 'closed' : draft.search;
+  return { ...draft, search, ...changes, versions: [], savedSetId: undefined };
+}
+
+/** The length that most of the frames are closest to. */
+function typicalLength(frames: readonly NailFrame[]): NailLength {
+  const aspects = frames.map(({ aspect }) => aspect).sort((a, b) => a - b);
+  const typical = aspects[Math.floor(aspects.length / 2)] ?? NAIL_ASPECT.medium;
+  const distance = (length: NailLength) => Math.abs(NAIL_ASPECT[length] - typical);
+  return NAIL_LENGTHS.reduce((best, length) => (distance(length) < distance(best) ? length : best));
+}
+
+/** Replaces the starting frames. A late answer never replaces what the user did meanwhile. */
+function placeFound(draft: PhotoDraft, found: FoundNails): PhotoDraft {
+  const frames = found.frames.map(limitFrame);
+  const [first] = frames;
+  if (!first || draft.search !== 'open') return draft;
+  return changeMarking(draft, {
+    search: 'found',
+    frames,
+    selectedFrameId: first.id,
+    shape: found.shape,
+    length: typicalLength(frames),
+  });
 }
 
 /** Gives a frame a finger. The frame that had it takes the other finger in exchange. */
@@ -127,6 +169,10 @@ function changeDraft(
   action: Exclude<PhotoDraftAction, { type: 'photoChosen' }>,
 ): PhotoDraft {
   switch (action.type) {
+    case 'nailsFound':
+      return placeFound(draft, action.found);
+    case 'searchChanged':
+      return { ...draft, search: action.search };
     case 'frameSelected':
       return { ...draft, selectedFrameId: action.frameId };
     case 'frameChanged':

@@ -245,6 +245,15 @@ describe('marking the nails', () => {
     }
   });
 
+  it('turns a nail around when its tip is at the wrong end', async () => {
+    await openMarking();
+    const turned = valueOf('Turn');
+    await press('Swap tip and cuticle');
+    expect(valueOf('Turn')).toMatch(/^1\d\d° /);
+    await press('Swap tip and cuticle');
+    expect(valueOf('Turn')).toBe(turned);
+  });
+
   it('swaps fingers instead of using one twice', async () => {
     await openMarking();
     await press('Ring');
@@ -347,8 +356,23 @@ describe('a photo redrawn by an artist', () => {
     })),
   });
 
-  async function openWith(redraw: PhotoArtist['redraw']) {
-    const artist = { redraw, photoUse: 'The nails are sent to someone.' };
+  const findsNothing: PhotoArtist['findNails'] = async () => undefined;
+  const findsThumb: PhotoArtist['findNails'] = async () => ({
+    shape: 'coffin',
+    nails: [
+      {
+        finger: 'thumb',
+        tip: { x: 0.2, y: 0.4 },
+        cuticle: { x: 0.2, y: 0.6 },
+        left: { x: 0.14, y: 0.5 },
+        right: { x: 0.26, y: 0.5 },
+      },
+    ],
+  });
+  const outlines = () => screen.getAllByRole('button', { name: /nail outline$/ });
+
+  async function openWith(redraw: PhotoArtist['redraw'], findNails = findsNothing) {
+    const artist = { redraw, findNails, photoUse: 'The photo is sent to someone.' };
     await renderRouter(APP_DIR, {
       initialUrl: '/photo',
       wrapper: ({ children }) => (
@@ -366,8 +390,43 @@ describe('a photo redrawn by an artist', () => {
 
   it('says where the photo goes instead of promising that it stays', async () => {
     await openWith(drawn);
-    expect(screen.getByText('The nails are sent to someone.')).toBeOnTheScreen();
+    expect(screen.getByText('The photo is sent to someone.')).toBeOnTheScreen();
     expect(screen.queryByText(/stays on your phone/)).not.toBeOnTheScreen();
+  });
+
+  it('starts with an outline on each nail that the artist finds', async () => {
+    await openWith(drawn, findsThumb);
+    await press('Choose a photo');
+    expect(await screen.findByText(/An AI placed these outlines/)).toBeOnTheScreen();
+    expect(outlines()).toHaveLength(1);
+    expect(button('Thumb nail outline')).toBeSelected();
+    expect(button('Coffin')).toBeSelected();
+  });
+
+  it('lets the user place the outlines instead of waiting', async () => {
+    let asked: AbortSignal | undefined;
+    await openWith(drawn, (_photo, signal) => {
+      asked = signal;
+      return new Promise(() => {});
+    });
+    await press('Choose a photo');
+    expect(await screen.findByRole('progressbar', { name: 'Finding the nails' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /nail outline$/ })).not.toBeOnTheScreen();
+    await press('Mark them myself');
+    expect(asked?.aborted).toBe(true);
+    expect(outlines()).toHaveLength(4);
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
+  });
+
+  it('says so when the nails cannot be found, and can try again', async () => {
+    const findNails = jest.fn(findsThumb).mockRejectedValueOnce(new Error('offline'));
+    await openWith(drawn, findNails);
+    await press('Choose a photo');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not find the nails/);
+    expect(outlines()).toHaveLength(4);
+    await press('Find the nails again');
+    expect(await screen.findByText(/An AI placed these outlines/)).toBeOnTheScreen();
+    expect(outlines()).toHaveLength(1);
   });
 
   it('can be checked, saved and painted like any other', async () => {

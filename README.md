@@ -11,19 +11,19 @@ npm start
 
 Press `i` for the iOS simulator, or scan the code with Expo Go on your phone.
 
-### Let an AI redraw the nails
+### Let an AI find and redraw the nails
 
 Without this, the phone reads photos by itself. To try AI drawings, copy `.env.example` to `.env.local`, which git
 ignores, and choose who draws:
 
 - **Gemini:** set `EXPO_PUBLIC_AI_DRAWING=gemini` and put a key from
   [Google AI Studio](https://aistudio.google.com/apikey) in `GEMINI_API_KEY`. On the free plan Google may use the
-  nails to improve its products and people may look at them.
+  photos to improve its products and people may look at them.
 - **Claude:** set `EXPO_PUBLIC_AI_DRAWING=claude`. Then run `ant auth login` or set `ANTHROPIC_API_KEY`
   ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 
-Run `npm start` again and reload the app. The nails marked in a photo are then sent to that company, so only use
-photos that you are happy to share.
+Run `npm start` again and reload the app. Every photo you choose is then sent to that company, which finds the nails and
+redraws them, so only use photos that you are happy to share.
 
 ## Check your work
 

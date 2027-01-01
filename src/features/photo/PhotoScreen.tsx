@@ -64,13 +64,13 @@ export function PhotoScreen() {
           actions={[{ label: 'Continue with it', onPress: () => router.navigate('/photo/mark') }]}
         />
       )}
+      <Advice title="Your photo">{artist?.photoUse ?? 'The photo stays on your phone.'}</Advice>
       <Advice title="Works well">
         One hand, photographed straight on in even light. Flat painted designs with clear edges.
       </Advice>
       <Advice title="Hard to read">
         Strong glitter, chrome, 3D gems, blur and bright reflections.
       </Advice>
-      <Advice title="Your photo">{artist?.photoUse ?? 'The photo stays on your phone.'}</Advice>
       <Advice title="Someone else’s design">
         If another artist made the design, keep your copy for your own practice.
       </Advice>

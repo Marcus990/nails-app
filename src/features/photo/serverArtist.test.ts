@@ -1,6 +1,6 @@
 import { Skia } from '@shopify/react-native-skia';
 
-import { DRAWING_PATH, isDrawingRequest } from '@/drawing-service';
+import { DRAWING_PATH, FINDING_PATH, isDrawingRequest, isFindingRequest } from '@/drawing-service';
 
 import { photoDraftReducer } from './photoDraft';
 import { configuredArtist, createServerArtist } from './serverArtist';
@@ -14,6 +14,14 @@ jest.mock('./nailCutout', () => ({
     encodeToBase64: () => 'aGVsbG8=',
     width: () => 300,
     height: () => 520,
+  }),
+}));
+
+jest.mock('./smallPhoto', () => ({
+  drawSmallPhoto: () => ({
+    encodeToBase64: () => 'cGhvdG8=',
+    width: () => 750,
+    height: () => 1000,
   }),
 }));
 
@@ -50,6 +58,23 @@ describe('serverArtist', () => {
     expect(dispose).toHaveBeenCalled();
   });
 
+  it('sends the whole photo, made smaller, to find the nails', async () => {
+    fetched.mockResolvedValue({ ok: true, json: async () => ({ nails: [] }) });
+    await expect(serverArtist.findNails(photo, signal)).resolves.toEqual({ nails: [] });
+    const [path, init] = fetched.mock.calls[0];
+    expect(path).toBe(FINDING_PATH);
+    expect(init.signal).toBe(signal);
+    const sent = JSON.parse(init.body);
+    expect(isFindingRequest(sent)).toBe(true);
+    expect(sent).toEqual({ photo: { image: 'cGhvdG8=', width: 750, height: 1000 } });
+    expect(dispose).toHaveBeenCalled();
+  });
+
+  it('rejects when the service cannot find nails', async () => {
+    fetched.mockResolvedValue({ ok: false, status: 429 });
+    await expect(serverArtist.findNails(photo, signal)).rejects.toThrow('429');
+  });
+
   it('rejects when the service has no drawing', async () => {
     fetched.mockResolvedValue({ ok: false, status: 503 });
     await expect(serverArtist.redraw({ photo, frames }, signal)).rejects.toThrow('503');
@@ -62,8 +87,8 @@ describe('serverArtist', () => {
   });
 
   it.each([
-    ['gemini', /sent to Google/],
-    ['claude', /sent to Anthropic/],
+    ['gemini', /all of it is sent to Google/],
+    ['claude', /all of it is sent to Anthropic/],
   ] as const)('says which company gets the pictures with %s', (name, company) => {
     expect(createServerArtist(name).photoUse).toMatch(company);
   });

@@ -2,7 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useMemo, useState, type Dispatch } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { AppText, Button, ChipGroup, Screen, useContentWidth } from '@/components';
+import { AppText, Button, ChipGroup, Notice, Screen, useContentWidth } from '@/components';
 import { fingerNames } from '@/domain/fingers';
 import { lengthNames, shapeNames } from '@/domain/labels';
 import { FINGERS, NAIL_LENGTHS, NAIL_SHAPES } from '@/domain/types';
@@ -15,8 +15,14 @@ import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
 import { usePhotoDraft } from './PhotoDraftProvider';
 import { PhotoNeeded } from './PhotoNeeded';
 import { PhotoStage } from './PhotoStage';
+import { SearchView } from './SearchView';
+import { useNailSearch } from './useNailSearch';
 
 const TITLE = 'Mark the nails';
+const PLACE_OUTLINES =
+  'Drag an outline onto each nail, tip to tip, then turn and resize it with the round handles. Keep it just inside the edge, so that no skin is read as polish.';
+const CHECK_OUTLINES =
+  'An AI placed these outlines. Check each one: drag it into place, and turn or resize it with the round handles. It should end just inside the edge of the nail, with its turning handle at the tip.';
 /** Of the window, which leaves room for the controls below the photo. */
 const STAGE_HEIGHT = 0.42;
 
@@ -26,16 +32,32 @@ const lengths = NAIL_LENGTHS.map((value) => ({ value, label: lengthNames[value] 
 
 export function MarkScreen() {
   const { draft, dispatch } = usePhotoDraft();
-  return draft ? <MarkTool draft={draft} dispatch={dispatch} /> : <PhotoNeeded title={TITLE} />;
+  return draft ? <MarkSteps draft={draft} dispatch={dispatch} /> : <PhotoNeeded title={TITLE} />;
 }
 
-type MarkToolProps = { draft: PhotoDraft; dispatch: Dispatch<PhotoDraftAction> };
+type MarkStepsProps = { draft: PhotoDraft; dispatch: Dispatch<PhotoDraftAction> };
 
-function MarkTool({ draft, dispatch }: MarkToolProps) {
-  const { photo, frames, selectedFrameId, shape, length } = draft;
-  const router = useRouter();
+function MarkSteps({ draft, dispatch }: MarkStepsProps) {
   const width = useContentWidth();
   const height = Math.round(useWindowDimensions().height * STAGE_HEIGHT);
+  const searching = useNailSearch(draft, dispatch);
+  if (!searching)
+    return <MarkTool draft={draft} dispatch={dispatch} width={width} height={height} />;
+  return (
+    <SearchView
+      title={TITLE}
+      photo={draft.photo}
+      size={{ width, height }}
+      onSkip={() => dispatch({ type: 'searchChanged', search: 'closed' })}
+    />
+  );
+}
+
+type MarkToolProps = MarkStepsProps & { width: number; height: number };
+
+function MarkTool({ draft, dispatch, width, height }: MarkToolProps) {
+  const { photo, search, frames, selectedFrameId, shape, length } = draft;
+  const router = useRouter();
   const [zoomed, setZoomed] = useState(false);
 
   const selected = frames.find(({ id }) => id === selectedFrameId);
@@ -73,10 +95,19 @@ function MarkTool({ draft, dispatch }: MarkToolProps) {
       <Stack.Screen options={{ gestureEnabled: false }} />
       <View style={styles.intro}>
         <AppText variant="display">{TITLE}</AppText>
-        <AppText tone="muted">
-          Drag an outline onto each nail, tip to tip, then turn and resize it with the round
-          handles. Keep it just inside the edge, so that no skin is read as polish.
-        </AppText>
+        {search === 'failed' && (
+          <Notice
+            tone="problem"
+            message="The AI could not find the nails. Try again, or place the outlines yourself."
+            actions={[
+              {
+                label: 'Find the nails again',
+                onPress: () => dispatch({ type: 'searchChanged', search: 'open' }),
+              },
+            ]}
+          />
+        )}
+        <AppText tone="muted">{search === 'found' ? CHECK_OUTLINES : PLACE_OUTLINES}</AppText>
       </View>
       {selected && (
         <View style={styles.section}>

@@ -4,10 +4,15 @@ import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
 import { configuredArtist } from './serverArtist';
 
-/** Someone who redraws the nails of a photo, for example an AI model. */
+/** Someone who finds and redraws the nails of a photo, for example an AI model. */
 export type PhotoArtist = {
   /** What happens to the photo, in words for the user. Shown before they choose one. */
   photoUse: string;
+  /**
+   * Finds the nails. Resolves to whatever came back: the app checks it with `parseFoundNails`.
+   * Rejects when there is no answer.
+   */
+  findNails: (photo: PreparedPhoto, signal: AbortSignal) => Promise<unknown>;
   /**
    * Redraws the framed nails. Resolves to whatever came back: the app checks it with
    * `parseNailDrawing`. Rejects when there is no answer.
