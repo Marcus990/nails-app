@@ -30,13 +30,13 @@ beforeEach(() => {
   jest.mocked(analyzeNailsInParts).mockResolvedValue(traced);
 });
 
-async function renderAnalysis(redraw?: PhotoArtist['redraw']) {
+async function renderAnalysis(redraw?: PhotoArtist['redraw'], input = draft) {
   const artist = redraw && { redraw, findNails: jest.fn(), photoUse: '' };
   const dispatch = jest.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <PhotoArtistProvider value={artist}>{children}</PhotoArtistProvider>
   );
-  const view = await renderHook(() => useAnalysis(draft, dispatch), { wrapper });
+  const view = await renderHook(() => useAnalysis(input, dispatch), { wrapper });
   return { ...view, dispatch };
 }
 
@@ -65,6 +65,16 @@ describe('useAnalysis', () => {
     const { dispatch, result } = await renderAnalysis(artist);
     await waitFor(() => expect(foundBy(dispatch)).toBe('traced'));
     expect(result.current.problem).toBeUndefined();
+  });
+
+  it('does not pass off the work of the phone as an easier version', async () => {
+    const artist = jest.fn<Promise<unknown>, Parameters<PhotoArtist['redraw']>>();
+    artist.mockRejectedValue(new Error('offline'));
+    const { dispatch, result } = await renderAnalysis(artist, { ...draft, level: 'easier' });
+    await waitFor(() => expect(result.current.problem).toBe('no-easier-version'));
+    expect(artist.mock.calls[0]?.[0].level).toBe('easier');
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(loadPixels).not.toHaveBeenCalled();
   });
 
   it('stops asking when the user leaves', async () => {

@@ -8,43 +8,51 @@ import { usePhotoArtist } from './photoArtist';
 import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
 import { useAnalysis, type AnalysisProblem } from './useAnalysis';
 
-type Remedy = 'outlines' | 'photo' | 'retry';
+type Remedy = 'outlines' | 'photo' | 'retry' | 'faithful';
 
 const remedyLabels: Record<Remedy, string> = {
   outlines: 'Change the outlines',
   photo: 'Choose another photo',
   retry: 'Try again',
+  faithful: 'Back to the first drawing',
 };
 
-/** What went wrong in plain words, and the first thing to try. */
-const problems: Record<AnalysisProblem, { message: string; remedy: Remedy }> = {
-  'no-frames': { message: 'No nails are marked. Mark at least one.', remedy: 'outlines' },
+/** What went wrong in plain words, and the things to try. */
+const problems: Record<AnalysisProblem, { message: string; remedies: Remedy[] }> = {
+  'no-frames': { message: 'No nails are marked. Mark at least one.', remedies: ['outlines'] },
   'too-many-frames': {
     message: 'Too many nails are marked. Keep up to five, one for each finger.',
-    remedy: 'outlines',
+    remedies: ['outlines'],
   },
   'repeated-finger': {
     message: 'Two nails have the same finger. Choose a different finger for one of them.',
-    remedy: 'outlines',
+    remedies: ['outlines'],
   },
   'invalid-frame': {
     message: 'One of the outlines is too small or too narrow to read. Make it fit its nail.',
-    remedy: 'outlines',
+    remedies: ['outlines'],
   },
   'frame-outside-image': {
     message:
       'One of the outlines is partly outside the photo. Move it onto its nail, or remove it.',
-    remedy: 'outlines',
+    remedies: ['outlines'],
   },
   'invalid-image': {
     message: 'This photo could not be read. Choose another one.',
-    remedy: 'photo',
+    remedies: ['photo'],
   },
-  'unknown-color': { message: 'The colours could not be worked out. Try again.', remedy: 'retry' },
-  'last-color': { message: 'The colours could not be worked out. Try again.', remedy: 'retry' },
+  'unknown-color': {
+    message: 'The colours could not be worked out. Try again.',
+    remedies: ['retry'],
+  },
+  'last-color': { message: 'The colours could not be worked out. Try again.', remedies: ['retry'] },
+  'no-easier-version': {
+    message: 'The AI could not draw an easier version. Your first drawing is kept.',
+    remedies: ['retry', 'faithful'],
+  },
   unknown: {
     message: 'Something went wrong while reading the photo. Your outlines are kept.',
-    remedy: 'retry',
+    remedies: ['retry'],
   },
 };
 
@@ -60,32 +68,39 @@ export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
   const artist = usePhotoArtist();
   const { problem, retry } = useAnalysis(draft, dispatch);
   const backToOutlines = () => router.dismissTo('/photo/mark');
+  const backToFaithful = () => dispatch({ type: 'levelChosen', level: 'faithful' });
 
   if (problem) {
-    const { message, remedy } = problems[problem];
-    const remedies: Record<Remedy, () => void> = {
+    const { message, remedies } = problems[problem];
+    const actions: Record<Remedy, () => void> = {
       outlines: backToOutlines,
       photo: () => router.dismissTo('/photo'),
       retry,
+      faithful: backToFaithful,
     };
     return (
       <Screen title={title} scroll>
         <Notice
           tone="problem"
           message={message}
-          actions={[{ label: remedyLabels[remedy], onPress: remedies[remedy] }]}
+          actions={remedies.map((remedy) => ({
+            label: remedyLabels[remedy],
+            onPress: actions[remedy],
+          }))}
         />
       </Screen>
     );
   }
 
+  const isEasier = draft.level === 'easier';
+  const cancel = isEasier ? backToFaithful : backToOutlines;
   return (
     <Screen
       title={title}
       scroll
-      footer={<Button label="Cancel" variant="secondary" onPress={backToOutlines} />}
+      footer={<Button label="Cancel" variant="secondary" onPress={cancel} />}
     >
-      <LoadingState label="Finding the colours" />
+      <LoadingState label={isEasier ? 'Drawing an easier version' : 'Finding the colours'} />
       <AppText tone="muted" style={styles.centered}>
         {artist
           ? 'An AI is redrawing your nails. This can take a minute or two.'

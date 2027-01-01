@@ -2,7 +2,12 @@ import { FINGERS, NAIL_ASPECT } from '@/domain/types';
 import type { PhotoAnalysis } from '@/photo-analysis';
 
 import { FRAME_LIMITS } from './frameGeometry';
-import { photoDraftReducer, type PhotoDraft, type PhotoDraftAction } from './photoDraft';
+import {
+  currentVersions,
+  photoDraftReducer,
+  type PhotoDraft,
+  type PhotoDraftAction,
+} from './photoDraft';
 
 const photo = { uri: 'file:///hand.jpg', width: 1200, height: 1600 };
 const analysis: PhotoAnalysis = { source: 'traced', colors: [], palette: [], nails: [], steps: [] };
@@ -159,7 +164,7 @@ describe('colours', () => {
 
   it('undoes changes one by one, but never the analysis', () => {
     const undone = reduce(analysed, changed, { type: 'colourChangeUndone' });
-    expect(undone.versions).toEqual([analysis]);
+    expect(currentVersions(undone)).toEqual([analysis]);
     expect(photoDraftReducer(undone, { type: 'colourChangeUndone' })).toBe(undone);
   });
 
@@ -171,7 +176,7 @@ describe('colours', () => {
       { type: 'shapeChosen', shape: 'almond' },
       { type: 'fingerChosen', frameId: 'index', finger: 'index' },
     );
-    expect(draft.versions).toHaveLength(2);
+    expect(currentVersions(draft)).toHaveLength(2);
   });
 
   it.each<PhotoDraftAction>([
@@ -181,7 +186,38 @@ describe('colours', () => {
     { type: 'frameRemoved', frameId: 'index' },
     { type: 'frameChanged', frame: { ...reduce().frames[0]!, rotation: 1 } },
   ])('need a new analysis after $type', (action) => {
-    expect(reduce(analysed, action).versions).toEqual([]);
+    expect(currentVersions(reduce(analysed, action))).toEqual([]);
+  });
+});
+
+describe('the easier version', () => {
+  const analysed: PhotoDraftAction = { type: 'analysed', analysis };
+  const easier: PhotoDraftAction = { type: 'levelChosen', level: 'easier' };
+  const faithful: PhotoDraftAction = { type: 'levelChosen', level: 'faithful' };
+
+  it('needs an analysis of its own and keeps the first one', () => {
+    const draft = reduce(analysed, easier);
+    expect(currentVersions(draft)).toEqual([]);
+    expect(currentVersions(photoDraftReducer(draft, faithful)!)).toEqual([analysis]);
+  });
+
+  it('keeps the colour changes of each version apart', () => {
+    const changed: PhotoDraftAction = { type: 'coloursChanged', analysis: recoloured };
+    const draft = reduce(analysed, easier, analysed, changed);
+    expect(currentVersions(draft)).toEqual([analysis, recoloured]);
+    expect(currentVersions(photoDraftReducer(draft, faithful)!)).toEqual([analysis]);
+  });
+
+  it('is a different set to save', () => {
+    const saved: PhotoDraftAction = { type: 'saved', setId: 'set-1' };
+    expect(reduce(analysed, saved, easier).savedSetId).toBeUndefined();
+    expect(reduce(analysed, saved, faithful).savedSetId).toBe('set-1');
+  });
+
+  it('starts again like the photo when the outlines change', () => {
+    const draft = reduce(analysed, easier, analysed, { type: 'fingersReversed' });
+    expect(draft.level).toBe('faithful');
+    expect(draft.versions).toEqual({ faithful: [], easier: [] });
   });
 });
 
