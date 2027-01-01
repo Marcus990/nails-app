@@ -26,7 +26,8 @@ Everything runs on the phone; there is no server yet.
   which lint enforces, so they can be tested quickly and moved to a server later.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
 - A `NailDrawing` is a design redrawn from a photo by an AI model, whichever one. Its answer goes through
-  `parseNailDrawing`, and the app must keep working without one.
+  `parseNailDrawing`, and the app must keep working without one. Screens get it from a `PhotoArtist`; none is set
+  yet. Setting one sends photos off the phone, so the promise on the photo screen has to change with it.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
   same on every phone and can be checked in tests.
 - Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`

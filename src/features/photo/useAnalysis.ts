@@ -1,13 +1,16 @@
 import { useEffect, useState, type Dispatch } from 'react';
 
 import {
+  analyzeDrawing,
   analyzeNailsInParts,
   loadPixels,
+  parseNailDrawing,
   PhotoAnalysisError,
   type PhotoAnalysis,
   type PhotoAnalysisErrorCode,
 } from '@/photo-analysis';
 
+import { usePhotoArtist, type PhotoArtist } from './photoArtist';
 import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
 
 /** `unknown` stands for a failure that is not about the photo or the outlines. */
@@ -19,14 +22,29 @@ type AnalysisInput = Pick<PhotoDraft, 'photo' | 'frames' | 'shape' | 'detail'>;
 const nextDrawing = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
+/** Undefined when the artist gives no usable answer, so that the phone can do the work instead. */
+async function askArtist(
+  artist: PhotoArtist,
+  { photo, frames, shape }: AnalysisInput,
+  signal: AbortSignal,
+): Promise<PhotoAnalysis | undefined> {
+  const answer = await artist({ photo, frames }, signal).catch(() => undefined);
+  const drawing = parseNailDrawing(answer);
+  return drawing && analyzeDrawing({ drawing, frames, shape });
+}
+
 async function analysePhoto(
-  { photo, ...marking }: AnalysisInput,
-  isCancelled: () => boolean,
+  input: AnalysisInput,
+  artist: PhotoArtist | undefined,
+  signal: AbortSignal,
 ): Promise<PhotoAnalysis | undefined> {
   await nextDrawing();
-  if (isCancelled()) return undefined;
+  if (signal.aborted) return undefined;
+  const drawn = artist && (await askArtist(artist, input, signal));
+  if (drawn || signal.aborted) return drawn;
+  const { photo, ...marking } = input;
   const image = await loadPixels(photo);
-  return analyzeNailsInParts({ image, ...marking }, isCancelled);
+  return analyzeNailsInParts({ image, ...marking }, () => signal.aborted);
 }
 
 /** Analyses the marked photo straight away. Leaving the screen, or new input, cancels it. */
@@ -34,22 +52,23 @@ export function useAnalysis(
   { photo, frames, shape, detail }: AnalysisInput,
   dispatch: Dispatch<PhotoDraftAction>,
 ) {
+  const artist = usePhotoArtist();
   const [problem, setProblem] = useState<AnalysisProblem>();
   const [attempt, setAttempt] = useState(1);
 
   useEffect(() => {
-    let cancelled = false;
-    analysePhoto({ photo, frames, shape, detail }, () => cancelled)
+    const controller = new AbortController();
+    const { signal } = controller;
+    analysePhoto({ photo, frames, shape, detail }, artist, signal)
       .then((analysis) => {
-        if (analysis && !cancelled) dispatch({ type: 'analysed', analysis });
+        if (analysis && !signal.aborted) dispatch({ type: 'analysed', analysis });
       })
       .catch((error: unknown) => {
-        if (!cancelled) setProblem(error instanceof PhotoAnalysisError ? error.code : 'unknown');
+        if (!signal.aborted)
+          setProblem(error instanceof PhotoAnalysisError ? error.code : 'unknown');
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [photo, frames, shape, detail, dispatch, attempt]);
+    return () => controller.abort();
+  }, [photo, frames, shape, detail, artist, dispatch, attempt]);
 
   const retry = () => {
     setProblem(undefined);
