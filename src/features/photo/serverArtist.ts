@@ -1,27 +1,27 @@
-import { ImageFormat, loadData, Skia } from '@shopify/react-native-skia';
+import { ImageFormat, Skia } from '@shopify/react-native-skia';
 
 import { DRAWING_PATH, type DrawingRequest } from '@/drawing-service';
 import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
-import { drawNailSheet } from './nailSheet';
+import { drawNailCutout } from './nailCutout';
 import type { PhotoArtist } from './photoArtist';
 
 const JPEG_QUALITY = 90;
 
 const isInPhoto = ({ center: { x, y } }: NailFrame) => x >= 0 && x <= 1 && y >= 0 && y <= 1;
 
-/** The marked nails as a picture to send. The rest of the photo stays on the phone. */
-async function pictureOf(photo: PreparedPhoto, frames: readonly NailFrame[]): Promise<string> {
-  const [typeface, image] = await Promise.all([
-    loadData(require('../../../assets/fonts/Figtree-SemiBold.ttf'), (data) =>
-      Skia.Typeface.MakeFreeTypeFaceFromData(data),
-    ),
-    Skia.Data.fromURI(photo.uri).then((data) => Skia.Image.MakeImageFromEncoded(data)),
-  ]);
-  if (!typeface || !image) throw new Error('Could not read the photo or the font');
+/** The marked nails as pictures to send. The rest of the photo stays on the phone. */
+async function cutOut(
+  photo: PreparedPhoto,
+  frames: readonly NailFrame[],
+): Promise<DrawingRequest['nails']> {
+  const image = Skia.Image.MakeImageFromEncoded(await Skia.Data.fromURI(photo.uri));
+  if (!image) throw new Error('Could not read the photo');
   try {
-    const sheet = drawNailSheet(Skia, { photo: image, frames, typeface });
-    return sheet.encodeToBase64(ImageFormat.JPEG, JPEG_QUALITY);
+    return frames.map((frame) => ({
+      finger: frame.finger,
+      image: drawNailCutout(Skia, image, frame).encodeToBase64(ImageFormat.JPEG, JPEG_QUALITY),
+    }));
   } finally {
     image.dispose();
   }
@@ -35,10 +35,7 @@ export const serverArtist: PhotoArtist = {
   async redraw({ photo, frames }, signal) {
     // The analysis on the phone explains this to the user, so there is nothing to ask for.
     if (!frames.every(isInPhoto)) throw new Error('A nail is outside the photo');
-    const request: DrawingRequest = {
-      image: await pictureOf(photo, frames),
-      fingers: frames.map(({ finger }) => finger),
-    };
+    const request: DrawingRequest = { nails: await cutOut(photo, frames) };
     const response = await fetch(DRAWING_PATH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

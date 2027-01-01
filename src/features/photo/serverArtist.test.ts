@@ -7,11 +7,10 @@ import { configuredArtist, serverArtist } from './serverArtist';
 
 jest.mock('@shopify/react-native-skia', () => ({
   ImageFormat: { JPEG: 3 },
-  loadData: jest.fn(async () => ({})),
   Skia: { Data: { fromURI: jest.fn() }, Image: { MakeImageFromEncoded: jest.fn() } },
 }));
-jest.mock('./nailSheet', () => ({
-  drawNailSheet: () => ({ encodeToBase64: () => 'aGVsbG8=' }),
+jest.mock('./nailCutout', () => ({
+  drawNailCutout: () => ({ encodeToBase64: () => 'aGVsbG8=' }),
 }));
 
 const { photo, frames } = photoDraftReducer(undefined, {
@@ -39,7 +38,8 @@ describe('serverArtist', () => {
     expect(init.signal).toBe(signal);
     const sent = JSON.parse(init.body);
     expect(isDrawingRequest(sent)).toBe(true);
-    expect(sent).toEqual({ image: 'aGVsbG8=', fingers: ['index', 'middle', 'ring', 'pinky'] });
+    const fingers = ['index', 'middle', 'ring', 'pinky'];
+    expect(sent).toEqual({ nails: fingers.map((finger) => ({ finger, image: 'aGVsbG8=' })) });
     expect(dispose).toHaveBeenCalled();
   });
 
