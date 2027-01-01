@@ -52,6 +52,7 @@ const markGuards: { [Kind in Mark['kind']]: Guard<MarkOf<Kind>> } = {
     kind: oneOf(['stroke']),
     points: arrayOf(isPoint),
     width: isNumber,
+    sharp: optional(isBoolean),
   }),
   flower: shapeOf<MarkOf<'flower'>>({
     kind: oneOf(['flower']),

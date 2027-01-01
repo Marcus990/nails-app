@@ -197,7 +197,7 @@ describe('useLibrary', () => {
       fill: { kind: 'fill' },
       french: { kind: 'french', depth: 0.2, style: 'smile' },
       dots: { kind: 'dots', centers: [center], radius: 0.1 },
-      stroke: { kind: 'stroke', points: [center], width: 0.1 },
+      stroke: { kind: 'stroke', points: [center], width: 0.1, sharp: true },
       flower: { kind: 'flower', center, radius: 0.2, petals: 5 },
       heart: { kind: 'heart', center, radius: 0.2 },
       star: { kind: 'star', center, radius: 0.2, points: 4 },
