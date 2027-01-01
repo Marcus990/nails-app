@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { MAX_IMAGE_LENGTH } from '..';
 import { createGeminiArtist } from './geminiArtist';
-import { handleDrawingRequest } from './handleDrawingRequest';
+import { handleDrawingRequest } from './handleRequest';
 
 const KEY = 'test-key';
 const drawing = {
@@ -172,7 +172,7 @@ describe('the drawing service with Gemini', () => {
     ['is empty', {}],
   ])('fails when the answer %s', async (_, body) => {
     geminiAnswers(body);
-    expect(await (await ask()).json()).toEqual({ error: 'no-drawing' });
+    expect(await (await ask()).json()).toEqual({ error: 'no-answer' });
   });
 
   it('fails when Google cannot be reached', async () => {

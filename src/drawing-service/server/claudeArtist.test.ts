@@ -3,7 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import { chooseArtist } from './artists';
 import { createClaudeArtist } from './claudeArtist';
-import { handleDrawingRequest } from './handleDrawingRequest';
+import { handleDrawingRequest } from './handleRequest';
 
 const order = {
   nails: [
@@ -95,13 +95,13 @@ describe('the drawing service with Claude', () => {
     'has no drawing when the answer ends with %s',
     async (reason) => {
       claudeAnswers(JSON.stringify(inPixels), reason);
-      expect(await (await ask()).json()).toEqual({ error: 'no-drawing' });
+      expect(await (await ask()).json()).toEqual({ error: 'no-answer' });
     },
   );
 
   it('has no drawing when the answer is not JSON', async () => {
     claudeAnswers('Sorry, no.');
-    expect(await (await ask()).json()).toEqual({ error: 'no-drawing' });
+    expect(await (await ask()).json()).toEqual({ error: 'no-answer' });
   });
 
   it.each([

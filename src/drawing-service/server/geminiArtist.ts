@@ -1,10 +1,8 @@
 import { arrayOf, isRecord, isString } from '@/domain/guards';
 
-import type { DrawingRequest } from '..';
+import type { Artist, Question } from './Artist';
 import { ArtistError, type ArtistErrorCode } from './ArtistError';
-import type { DrawNails } from './DrawNails';
-import { describeNails, drawingInstructions, drawingSchema } from './drawingPrompt';
-import { geminiPositions, toRulers } from './positions';
+import { geminiPositions } from './positions';
 
 /** https://aistudio.google.com/api-reference/interactions-api */
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -25,22 +23,22 @@ const errorCodes: Record<number, ArtistErrorCode> = {
   429: 'limit-reached',
 };
 
-const requestBody = (model: string, { nails }: DrawingRequest) => ({
+const requestBody = (model: string, { instructions, pictures, task, schema }: Question) => ({
   model,
   // Google keeps requests by default. Nobody needs them again.
   store: false,
-  system_instruction: drawingInstructions(geminiPositions),
+  system_instruction: instructions,
   input: [
-    ...nails.flatMap(({ finger, image }) => [
-      { type: 'text', text: `${finger} nail:` },
-      { type: 'image', mime_type: 'image/jpeg', data: image },
+    ...pictures.flatMap(({ name, picture }) => [
+      { type: 'text', text: geminiPositions.label(name, picture) },
+      { type: 'image', mime_type: 'image/jpeg', data: picture.image },
     ]),
-    { type: 'text', text: describeNails(nails.map(({ finger }) => finger)) },
+    { type: 'text', text: task },
   ],
   response_format: {
     type: 'text',
     mime_type: 'application/json',
-    schema: drawingSchema({ withLimits: true }),
+    schema: schema({ withLimits: true }),
   },
   generation_config: { thinking_level: 'medium' },
 });
@@ -60,11 +58,11 @@ function textOf(interaction: unknown): string {
 
 function parseAnswer(interaction: unknown): unknown {
   const status = isRecord(interaction) ? String(interaction.status) : 'unknown';
-  if (status !== 'completed') throw new ArtistError('no-drawing', `status ${status}`);
+  if (status !== 'completed') throw new ArtistError('no-answer', `status ${status}`);
   try {
     return JSON.parse(textOf(interaction));
   } catch {
-    throw new ArtistError('no-drawing', 'the answer is not JSON');
+    throw new ArtistError('no-answer', 'the answer is not JSON');
   }
 }
 
@@ -96,22 +94,25 @@ async function fetchPatiently(init: RequestInit): Promise<Response> {
 }
 
 /** An artist that uses Google's Gemini. */
-export function createGeminiArtist({ apiKey, model = DEFAULT_MODEL }: GeminiSettings): DrawNails {
-  return async (request) => {
-    if (!apiKey) throw new ArtistError('not-configured', 'GEMINI_API_KEY is not set');
-    const signal = AbortSignal.timeout(TIMEOUT_MS);
-    try {
-      const response = await fetchPatiently({
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(requestBody(model, request)),
-        signal,
-      });
-      if (!response.ok) throw await refusal(response);
-      return toRulers(parseAnswer(await response.json()), geminiPositions, request.nails);
-    } catch (cause) {
-      if (cause instanceof ArtistError) throw cause;
-      throw new ArtistError('unavailable', signal.aborted ? 'timed out' : String(cause));
-    }
+export function createGeminiArtist({ apiKey, model = DEFAULT_MODEL }: GeminiSettings): Artist {
+  return {
+    positions: geminiPositions,
+    async ask(question) {
+      if (!apiKey) throw new ArtistError('not-configured', 'GEMINI_API_KEY is not set');
+      const signal = AbortSignal.timeout(TIMEOUT_MS);
+      try {
+        const response = await fetchPatiently({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(requestBody(model, question)),
+          signal,
+        });
+        if (!response.ok) throw await refusal(response);
+        return parseAnswer(await response.json());
+      } catch (cause) {
+        if (cause instanceof ArtistError) throw cause;
+        throw new ArtistError('unavailable', signal.aborted ? 'timed out' : String(cause));
+      }
+    },
   };
 }
