@@ -1,6 +1,6 @@
 import { stepText } from '@/domain/stepText';
 import { validateGuide } from '@/domain/validateGuide';
-import { NAIL_SHAPES } from '@/domain/types';
+import { NAIL_SHAPES, type Difficulty } from '@/domain/types';
 import { analyzeNails, buildPhotoGuide, DETAILS, removeColor, type PhotoAnalysis } from './index';
 import { dots, frenchTip, horizontalStripe, paintNails, type FakeNail } from './testing/paintNails';
 
@@ -123,10 +123,44 @@ describe('buildPhotoGuide', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('rates a busy set as harder and slower than a plain nail', () => {
-    const [easy, hard] = [build(plain), build(busy)];
-    expect(easy.difficulty).toBe('easy');
-    expect(hard.difficulty).toBe('advanced');
-    expect(hard.minutes).toBeGreaterThan(easy.minutes);
+  it('takes longer for a busy set than for a plain nail', () => {
+    expect(build(busy).minutes).toBeGreaterThan(build(plain).minutes);
+  });
+});
+
+describe('difficulty', () => {
+  const grid = (columns: readonly number[], rows: readonly number[]) =>
+    rows.flatMap((y) => columns.map((x) => ({ x, y })));
+  const bars = (hex: string, heights: readonly number[]) =>
+    heights.map((y) => horizontalStripe(hex, y, 0.06));
+  const rate = (...nails: FakeNail[]) => build(analyze(nails)).difficulty;
+  const striped: FakeNail = {
+    base: '#FAFAFA',
+    paints: bars('#1B2A4A', [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]),
+  };
+
+  it.each<[string, FakeNail, Difficulty]>([
+    ['one colour', { base: '#B3122D' }, 'easy'],
+    ['one stripe', { base: '#FAFAFA', paints: bars('#1B2A4A', [0.5]) }, 'easy'],
+    ['a few dots', { base: '#1B2A4A', paints: [dots('#F3C6CF', spots, 0.07)] }, 'easy'],
+    ['a French tip', { base: '#F3C6CF', paints: [frenchTip('#FAFAFA', 0.3)] }, 'medium'],
+    ['many stripes', striped, 'advanced'],
+  ])('rates %s by its brushwork', (_, nail, difficulty) => {
+    expect(rate(nail)).toBe(difficulty);
+  });
+
+  it('does not rise with the number of colours', () => {
+    const places = grid([0.3, 0.7], [0.25, 0.5, 0.75]);
+    const dotted = (colors: readonly string[]): FakeNail => ({
+      base: '#FAFAFA',
+      paints: places.map((place, index) => dots(colors[index % colors.length]!, [place], 0.08)),
+    });
+    expect(rate(dotted(['#1B2A4A']))).toBe('easy');
+    expect(rate(dotted(['#1B2A4A', '#B3122D', '#E8B04A']))).toBe('easy');
+  });
+
+  it('is that of the hardest nail, however plain the others are', () => {
+    const plainNail: FakeNail = { base: '#FAFAFA' };
+    expect(rate(plainNail, plainNail, striped, plainNail)).toBe('advanced');
   });
 });
