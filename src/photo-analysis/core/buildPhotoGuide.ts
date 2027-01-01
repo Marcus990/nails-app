@@ -13,32 +13,41 @@ const FINISH = topCoat(
   'Brush a thin glossy top coat over every nail with light strokes, and seal the free edge. Make sure the colours have set fully first, so that they do not smear.',
 );
 
-/** How much each technique adds to the difficulty. */
-const SKILL: Record<Technique, number> = {
+/** How much careful brushwork one shape takes, next to a single line. */
+const CARE_PER_PIECE: Record<Technique, number> = {
   base: 0,
-  dots: 1,
+  dots: 0.2,
+  lines: 1,
+  details: 1,
   'large-area': 1,
-  'french-tip': 2,
-  lines: 2,
-  details: 2,
+  // The curve has to be smooth, and match on every nail.
+  'french-tip': 3,
 };
-/** This many separate shapes are as demanding as one more level of skill. */
-const PIECES_PER_SKILL = 15;
-const DIFFICULTY_LIMITS: readonly { difficulty: Difficulty; maxScore: number }[] = [
-  { difficulty: 'easy', maxScore: 2 },
-  { difficulty: 'medium', maxScore: 6 },
+/**
+ * Checked on AI drawings of 16 photos and easier versions of 8. Single stripes and a few dots stay
+ * under the first limit. The second lies in a gap between simplified sets and crowded prints.
+ */
+const DIFFICULTY_LIMITS: readonly { difficulty: Difficulty; maxCare: number }[] = [
+  { difficulty: 'easy', maxCare: 2 },
+  { difficulty: 'medium', maxCare: 8 },
 ];
 
 const countPieces = (regions: readonly PaintedRegion[]) =>
   regions.reduce((sum, { pieceCount }) => sum + pieceCount, 0);
 
-function rateDifficulty(steps: PaintingStep[]): Difficulty {
-  const skill = steps.flatMap(techniquesIn).reduce((sum, technique) => sum + SKILL[technique], 0);
-  const details = steps
-    .flatMap(({ regions }) => regions)
-    .filter(({ technique }) => technique !== 'base');
-  const score = skill + countPieces(details) / PIECES_PER_SKILL;
-  return DIFFICULTY_LIMITS.find(({ maxScore }) => score <= maxScore)?.difficulty ?? 'advanced';
+const careFor = (regions: readonly PaintedRegion[]) =>
+  regions.reduce(
+    (sum, { technique, pieceCount }) => sum + CARE_PER_PIECE[technique] * pieceCount,
+    0,
+  );
+
+/** A set is as hard as its hardest nail. More nails or colours take time, not skill. */
+function rateDifficulty(steps: PaintingStep[], frameIds: readonly string[]): Difficulty {
+  const regions = steps.flatMap((step) => step.regions);
+  const hardest = Math.max(
+    ...frameIds.map((id) => careFor(regions.filter(({ frameId }) => frameId === id))),
+  );
+  return DIFFICULTY_LIMITS.find(({ maxCare }) => hardest <= maxCare)?.difficulty ?? 'advanced';
 }
 
 /** Without the time to set. */
@@ -94,7 +103,10 @@ export function buildPhotoGuide({ analysis, id, title, shape, length }: PhotoGui
     id,
     title,
     source: 'photo',
-    difficulty: rateDifficulty(steps),
+    difficulty: rateDifficulty(
+      steps,
+      nails.map(({ frameId }) => frameId),
+    ),
     minutes: estimateMinutes(steps, nails.length),
     shape,
     length,
