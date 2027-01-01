@@ -28,7 +28,9 @@ async function askArtist(
   { photo, frames, shape }: AnalysisInput,
   signal: AbortSignal,
 ): Promise<PhotoAnalysis | undefined> {
-  const answer = await artist.redraw({ photo, frames }, signal).catch(() => undefined);
+  const answer = await artist
+    .redraw({ photo, frames, level: 'faithful' }, signal)
+    .catch(() => undefined);
   const drawing = parseNailDrawing(answer);
   return drawing && analyzeDrawing({ drawing, frames, shape });
 }

@@ -73,7 +73,7 @@ export const createServerArtist = (name: ArtistName): PhotoArtist => ({
     return post(FINDING_PATH, { photo: small }, signal);
   },
 
-  async redraw({ photo, frames }, signal) {
+  async redraw({ photo, frames, level }, signal) {
     // The analysis on the phone explains this to the user, so there is nothing to ask for.
     if (!frames.every(isInPhoto)) throw new Error('A nail is outside the photo');
     const nails = await withImage(photo, (image) =>
@@ -82,7 +82,7 @@ export const createServerArtist = (name: ArtistName): PhotoArtist => ({
         ...toPicture(drawNailCutout(Skia, image, frame)),
       })),
     );
-    return post(DRAWING_PATH, { nails }, signal);
+    return post(DRAWING_PATH, { level, nails }, signal);
   },
 });
 
