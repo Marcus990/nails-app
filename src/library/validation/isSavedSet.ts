@@ -30,7 +30,7 @@ import {
   optional,
   shapeOf,
   type Guard,
-} from './guards';
+} from '@/domain/guards';
 
 const isPoint = shapeOf<Point>({ x: isNumber, y: isNumber });
 
