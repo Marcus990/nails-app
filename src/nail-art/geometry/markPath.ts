@@ -139,8 +139,8 @@ const MARK_CONTOURS: { [K in MarkKind]: (mark: MarkOf<K>, size: Size) => Contour
   french: (mark, size) => [frenchTip(mark, size)],
   dots: ({ centers, radius }, size) =>
     inPixels(centers, size).map((center) => circle(center, radius * size.width)),
-  stroke: ({ points, width }, size) =>
-    present(strokeOutline(inPixels(points, size), width * size.width)),
+  stroke: ({ points, width, sharp }, size) =>
+    present(strokeOutline(inPixels(points, size), width * size.width, sharp)),
   flower: (mark, size) => motif([flower(mark.petals)], mark, size),
   heart: (mark, size) => motif([HEART], mark, size),
   star: (mark, size) => motif(present(star(mark.points)), mark, size),

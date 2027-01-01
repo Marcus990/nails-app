@@ -1,7 +1,7 @@
 import type { Point } from '@/domain/types';
 
 import { circle, polygon, type Contour, type OpenPath } from './contour';
-import { distance, smoothPath, withoutRepeats } from './smoothCurve';
+import { distance, smoothPath, straightPath, withoutRepeats } from './smoothCurve';
 
 /** Spacing of the outline points, relative to the stroke width. */
 const SPACING = 0.25;
@@ -90,14 +90,19 @@ function cap({ point, normal }: Sample, radius: number): Point[] {
 }
 
 /**
- * Outline of a brush stroke with round ends, running smoothly through the points. Edge points that
- * fall inside the stroke, as on the inner side of a tight bend, are dropped so the outline is clean.
+ * Outline of a brush stroke with round ends, running smoothly through the points, or straight from one
+ * to the next when `sharp`. Edge points that fall inside the stroke, as on the inner side of a tight
+ * bend, are dropped so the outline is clean.
  */
-export function strokeOutline(points: readonly Point[], width: number): Contour | undefined {
+export function strokeOutline(
+  points: readonly Point[],
+  width: number,
+  sharp = false,
+): Contour | undefined {
   const radius = width / 2;
   const [first] = points;
   if (!first || radius <= 0) return undefined;
-  const line = smoothPath(points);
+  const line = sharp ? straightPath(points) : smoothPath(points);
   if (!line) return circle(first, radius);
 
   const samples = roundTurns(withNormals(flatten(line, width * SPACING)));

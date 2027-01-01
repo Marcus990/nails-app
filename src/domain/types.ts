@@ -36,7 +36,8 @@ export type Mark =
   /** `depth` is in nail widths, like every size. */
   | { kind: 'french'; depth: number; style: FrenchStyle }
   | { kind: 'dots'; centers: Point[]; radius: number }
-  | { kind: 'stroke'; points: Point[]; width: number }
+  /** Runs smoothly through its points, or turns a corner at each one when `sharp`. */
+  | { kind: 'stroke'; points: Point[]; width: number; sharp?: boolean }
   | { kind: 'flower'; center: Point; radius: number; petals: number }
   | { kind: 'heart'; center: Point; radius: number }
   | { kind: 'star'; center: Point; radius: number; points: 4 | 5 }

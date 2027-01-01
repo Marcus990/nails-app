@@ -48,6 +48,13 @@ export function smoothPath(points: readonly Point[]): OpenPath | undefined {
   return { start, segments };
 }
 
+/** Straight lines from point to point. Undefined when fewer than two distinct points are given. */
+export function straightPath(points: readonly Point[]): OpenPath | undefined {
+  const [start, ...targets] = withoutRepeats(points);
+  if (!start || targets.length === 0) return undefined;
+  return { start, segments: targets.map((to) => ({ to })) };
+}
+
 /** A smooth closed shape through every point. Undefined with fewer than three distinct points. */
 export function smoothContour(points: readonly Point[]): Contour | undefined {
   const [first] = points;

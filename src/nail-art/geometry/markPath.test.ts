@@ -24,6 +24,7 @@ const SAMPLES: { [K in Mark['kind']]: Extract<Mark, { kind: K }>[] } = {
   dots: [{ kind: 'dots', centers: triangle, radius: 0.1 }],
   stroke: [
     { kind: 'stroke', points: triangle, width: 0.06 },
+    { kind: 'stroke', points: triangle, width: 0.06, sharp: true },
     { kind: 'stroke', points: [center], width: 0.1 },
   ],
   flower: [3, 5, 8].map((petals) => ({ kind: 'flower', center, radius: 0.3, petals })),
@@ -144,6 +145,20 @@ describe('markPath', () => {
     it('turns a single tap into a dot', () => {
       const box = boxOf({ kind: 'stroke', points: [center], width: 0.2 });
       expect(box).toEqual({ left: 40, right: 60, top: 90, bottom: 110 });
+    });
+
+    it('runs straight between the corners of a sharp line', () => {
+      const corners = [
+        { x: 0.2, y: 0.2 },
+        { x: 0.8, y: 0.2 },
+        { x: 0.8, y: 0.8 },
+      ];
+      const boxes = [false, true].map((sharp) =>
+        boxOf({ kind: 'stroke', points: corners, width: 0.1, sharp }),
+      );
+      // A smooth line swings out past its corner. A sharp one stays within its own width.
+      expect(boxes[0]!.right).toBeGreaterThan(85.5);
+      expect(boxes[1]).toMatchObject({ left: 15, right: 85, top: 35, bottom: 165 });
     });
 
     it('keeps the outline outside the stroke on a tight bend', () => {
