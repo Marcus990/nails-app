@@ -11,7 +11,7 @@ Everything runs on the phone; there is no server yet.
 | `src/theme`          | Colours, spacing and type                                              | `useTheme`, tokens                                                                                                |
 | `src/components`     | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
 | `src/nail-art`       | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailCanvas`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`    |
-| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `buildPhotoGuide`                                            |
+| `src/photo-analysis` | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `buildPhotoGuide`, `parseDesignReading`                      |
 | `src/catalogue`      | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                    |
 | `src/library`        | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                |
 | `src/measure`        | Millimetres to screen points                                           | `pointsPerMm`, `useDeviceScreen`, `calibrationStatus`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints` |
@@ -25,6 +25,8 @@ Everything runs on the phone; there is no server yet.
 - `domain`, `nail-art/geometry` and `photo-analysis/core` stay free of React and native imports,
   which lint enforces, so they can be tested quickly and moved to a server later.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
+- A `DesignReading` says which polishes a photo shows and roughly where. It can come from any AI model. Data from
+  outside goes through `parseDesignReading`, and the app must keep working without a reading.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
   same on every phone and can be checked in tests.
 - Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`
