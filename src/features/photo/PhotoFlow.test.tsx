@@ -12,6 +12,7 @@ import { validateGuide } from '@/domain/validateGuide';
 import type { SavedSet } from '@/domain/types';
 
 import type { DragTarget } from './frameGeometry';
+import { PhotoArtistProvider, type PhotoArtist } from './photoArtist';
 import { DRAG_TEST_ID, handleTestId } from './PhotoStage';
 
 jest.mock('expo-image-picker', () => ({
@@ -319,6 +320,49 @@ describe('finding the colours', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not be read/);
     await press('Choose another photo');
     expect(screen).toHavePathname('/photo');
+  });
+});
+
+describe('a photo redrawn by an artist', () => {
+  it('can be checked, saved and painted like any other', async () => {
+    const artist: PhotoArtist = async ({ frames }) => ({
+      colors: [
+        { name: 'cream', hex: '#E6E0D2' },
+        { name: 'twig brown', hex: '#7A5C3A' },
+      ],
+      nails: frames.map(({ finger }) => ({
+        finger,
+        base: 'cream',
+        shapes: [
+          {
+            kind: 'line',
+            color: 'twig brown',
+            width: 0.3,
+            points: [
+              [2, 3],
+              [5, 6],
+            ],
+          },
+        ],
+      })),
+    });
+    await renderRouter(APP_DIR, {
+      initialUrl: '/photo',
+      wrapper: ({ children }) => (
+        <PhotoArtistProvider value={artist}>{children}</PhotoArtistProvider>
+      ),
+    });
+    await press('Choose a photo');
+    await findHeader('Mark the nails');
+    await press('Find the colours');
+    await screen.findByText(/draft to check/);
+    expect(button(/^Twig brown, .* of the design$/)).toBeOnTheScreen();
+    expect(screen.queryByText('Detail')).not.toBeOnTheScreen();
+
+    await press('Save and start painting');
+    const [set] = await storedSets();
+    expect(validateGuide(set!.guide)).toEqual([]);
+    expect(set!.guide.nails[0]?.layers.map(({ mark }) => mark.kind)).toEqual(['fill', 'stroke']);
   });
 });
 

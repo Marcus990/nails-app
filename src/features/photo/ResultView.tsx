@@ -79,18 +79,21 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
           onUndo={versions.length > 1 ? () => dispatch({ type: 'colourChangeUndone' }) : undefined}
         />
       </View>
-      <View style={styles.section}>
-        <AppText variant="title">Detail</AppText>
-        <ChipGroup
-          label="How much of the photo to keep"
-          options={details}
-          value={draft.detail}
-          onChange={(detail) => dispatch({ type: 'detailChosen', detail })}
-        />
-        <AppText variant="caption" tone="muted">
-          Another level reads the photo again and drops your colour changes.
-        </AppText>
-      </View>
+      {/* A drawing has no levels: it already is what someone would paint. */}
+      {analysis.source === 'traced' && (
+        <View style={styles.section}>
+          <AppText variant="title">Detail</AppText>
+          <ChipGroup
+            label="How much of the photo to keep"
+            options={details}
+            value={draft.detail}
+            onChange={(detail) => dispatch({ type: 'detailChosen', detail })}
+          />
+          <AppText variant="caption" tone="muted">
+            Another level reads the photo again and drops your colour changes.
+          </AppText>
+        </View>
+      )}
       <TextField
         label="Name of the set"
         value={draft.title}
