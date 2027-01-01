@@ -3,14 +3,18 @@ import { Skia } from '@shopify/react-native-skia';
 import { DRAWING_PATH, isDrawingRequest } from '@/drawing-service';
 
 import { photoDraftReducer } from './photoDraft';
-import { configuredArtist, serverArtist } from './serverArtist';
+import { configuredArtist, createServerArtist } from './serverArtist';
 
 jest.mock('@shopify/react-native-skia', () => ({
   ImageFormat: { JPEG: 3 },
   Skia: { Data: { fromURI: jest.fn() }, Image: { MakeImageFromEncoded: jest.fn() } },
 }));
 jest.mock('./nailCutout', () => ({
-  drawNailCutout: () => ({ encodeToBase64: () => 'aGVsbG8=' }),
+  drawNailCutout: () => ({
+    encodeToBase64: () => 'aGVsbG8=',
+    width: () => 300,
+    height: () => 520,
+  }),
 }));
 
 const { photo, frames } = photoDraftReducer(undefined, {
@@ -18,6 +22,7 @@ const { photo, frames } = photoDraftReducer(undefined, {
   id: 'draft',
   photo: { uri: 'file:///hand.jpg', width: 300, height: 400 },
 })!;
+const serverArtist = createServerArtist('claude');
 const signal = new AbortController().signal;
 const dispose = jest.fn();
 const fetched = jest.fn();
@@ -39,7 +44,9 @@ describe('serverArtist', () => {
     const sent = JSON.parse(init.body);
     expect(isDrawingRequest(sent)).toBe(true);
     const fingers = ['index', 'middle', 'ring', 'pinky'];
-    expect(sent).toEqual({ nails: fingers.map((finger) => ({ finger, image: 'aGVsbG8=' })) });
+    expect(sent).toEqual({
+      nails: fingers.map((finger) => ({ finger, image: 'aGVsbG8=', width: 300, height: 520 })),
+    });
     expect(dispose).toHaveBeenCalled();
   });
 
@@ -52,6 +59,13 @@ describe('serverArtist', () => {
     const outside = frames.map((frame) => ({ ...frame, center: { x: -0.2, y: 0.5 } }));
     await expect(serverArtist.redraw({ photo, frames: outside }, signal)).rejects.toThrow();
     expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['gemini', /sent to Google/],
+    ['claude', /sent to Anthropic/],
+  ] as const)('says which company gets the pictures with %s', (name, company) => {
+    expect(createServerArtist(name).photoUse).toMatch(company);
   });
 
   it('is off unless it is turned on', () => {

@@ -1,6 +1,6 @@
 import { isDrawingRequest } from '..';
 import { ArtistError } from './ArtistError';
-import type { DrawNails } from './geminiArtist';
+import type { DrawNails } from './DrawNails';
 
 const failure = (error: string, status: number) => Response.json({ error }, { status });
 
