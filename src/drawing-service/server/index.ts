@@ -1,2 +1,2 @@
-export { createGeminiArtist } from './geminiArtist';
+export { chooseArtist } from './artists';
 export { handleDrawingRequest } from './handleDrawingRequest';

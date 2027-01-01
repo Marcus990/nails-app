@@ -13,7 +13,7 @@ small server route, because the model's key must not be in the app.
 | `src/components`      | Shared UI: `Screen`, `ListScreen`, `Notice`, `ChipGroup`, `Button`…    | components                                                                                                        |
 | `src/nail-art`        | Pure geometry (`geometry/`) that returns SVG path data, and Skia views | `NailView`, `NailSet`, `NailCanvas`, `NailSetScene`, `fitNailSet`, `nailAspect`, `nailOutlinePath`, `markPath`    |
 | `src/photo-analysis`  | Pure pixel analysis (`core/`), and loading pixels from a photo         | `preparePhoto`, `loadPixels`, `analyzeNailsInParts`, `parseNailDrawing`, `analyzeDrawing`, `buildPhotoGuide`      |
-| `src/drawing-service` | What the app and the route say to each other; `server/` asks the model | `DRAWING_PATH`, `isDrawingRequest`; for routes only: `handleDrawingRequest`, `createGeminiArtist`                 |
+| `src/drawing-service` | What the app and the route say to each other; `server/` asks the model | `DRAWING_PATH`, `isDrawingRequest`, `artistNamed`; for routes only: `handleDrawingRequest`, `chooseArtist`        |
 | `src/catalogue`       | Built-in guides                                                        | `guides`, `getGuide`, `filterGuides`, `themes`                                                                    |
 | `src/library`         | Saved sets and settings, stored on the phone                           | `LibraryProvider`, `useLibrary`, `useSettings`, `DEFAULT_SETTINGS`                                                |
 | `src/measure`         | Millimetres to screen points                                           | `pointsPerMm`, `useDeviceScreen`, `calibrationStatus`, `calibrateFromCard`, `nailSizePresets`, `nailSizeInPoints` |
@@ -30,12 +30,14 @@ small server route, because the model's key must not be in the app.
 - A `NailDrawing` is a design redrawn from a photo by an AI model, whichever one. Its answer goes through
   `parseNailDrawing`, and the app must keep working without one. Screens get it from a `PhotoArtist`, which also
   says in plain words what happens to the photo. Change those words with the provider behind it.
-- `EXPO_PUBLIC_AI_DRAWING=1` turns on `serverArtist`. It sends the marked nails, cut out of the photo, to the
-  drawing service. Without it photos never leave the phone.
+- `EXPO_PUBLIC_AI_DRAWING` names the company that redraws nails, `gemini` or `claude`. The app and the server read
+  the same setting, so the words on the photo screen always match where the pictures go. Without it photos never
+  leave the phone.
 - `src/drawing-service/server` and `src/app/api` run on the server and may read secrets from `.env.local`. Lint
   keeps the rest of the app from importing them. During development `npm start` serves the route, to every device
   on the same network. Before it goes on the internet it needs a limit per user.
-- To try another model, write another `DrawNails` function beside `createGeminiArtist`.
+- To add another company, add its name to `ArtistName`; the compiler then asks for its `DrawNails` function and its
+  privacy words. Models differ in how they give positions best, so each has its own `Positions`.
 - The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
   same on every phone and can be checked in tests.
 - Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`

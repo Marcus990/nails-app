@@ -1,13 +1,14 @@
 /** @jest-environment node */
 import { MAX_IMAGE_LENGTH } from '..';
-import { createGeminiArtist, handleDrawingRequest } from '.';
+import { createGeminiArtist } from './geminiArtist';
+import { handleDrawingRequest } from './handleDrawingRequest';
 
 const KEY = 'test-key';
 const drawing = {
   colors: [{ name: 'red', hex: '#B3122D' }],
   nails: [{ finger: 'index', base: 'red', shapes: [] }],
 };
-const nail = (finger: string, image = 'aGVsbG8=') => ({ finger, image });
+const nail = (finger: string, image = 'aGVsbG8=') => ({ finger, image, width: 300, height: 520 });
 const order = { nails: [nail('index')] };
 
 const answer = (text: string, status = 'completed') => ({
@@ -32,7 +33,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-describe('the drawing service', () => {
+describe('the drawing service with Gemini', () => {
   it('returns what the model drew, without its thoughts', async () => {
     geminiAnswers(answer(JSON.stringify(drawing)));
     const response = await ask();
@@ -59,6 +60,7 @@ describe('the drawing service', () => {
     ['no picture', { nails: [{ finger: 'index' }] }],
     ['a picture that is not base64', { nails: [nail('index', 'data:image/jpeg;base64,aGk=')] }],
     ['a picture that is too large', { nails: [nail('index', 'a'.repeat(MAX_IMAGE_LENGTH + 1))] }],
+    ['a picture without a size', { nails: [{ ...nail('index'), height: 0 }] }],
     ['no nails', { nails: [] }],
     ['an unknown finger', { nails: [nail('toe')] }],
     ['a finger twice', { nails: [nail('index'), nail('index')] }],

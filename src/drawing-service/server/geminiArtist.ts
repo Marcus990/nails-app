@@ -2,8 +2,9 @@ import { arrayOf, isRecord, isString } from '@/domain/guards';
 
 import type { DrawingRequest } from '..';
 import { ArtistError, type ArtistErrorCode } from './ArtistError';
-import { fromGeminiScale } from './fromGeminiScale';
-import { describeNails, DRAWING_INSTRUCTIONS, DRAWING_SCHEMA } from './drawingPrompt';
+import type { DrawNails } from './DrawNails';
+import { describeNails, drawingInstructions, drawingSchema } from './drawingPrompt';
+import { geminiPositions, toRulers } from './positions';
 
 /** https://aistudio.google.com/api-reference/interactions-api */
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -15,9 +16,6 @@ const TIMEOUT_MS = 90_000;
 /** Google often turns requests away for a moment when it is busy, usually within seconds. */
 const BUSY = 503;
 const RETRY_DELAYS_MS = [1_000, 3_000];
-
-/** Asks a model to redraw the nails. Resolves to its answer, which nobody has checked yet. */
-export type DrawNails = (request: DrawingRequest) => Promise<unknown>;
 
 type GeminiSettings = { apiKey: string | undefined; model?: string | undefined };
 
@@ -31,7 +29,7 @@ const requestBody = (model: string, { nails }: DrawingRequest) => ({
   model,
   // Google keeps requests by default. Nobody needs them again.
   store: false,
-  system_instruction: DRAWING_INSTRUCTIONS,
+  system_instruction: drawingInstructions(geminiPositions),
   input: [
     ...nails.flatMap(({ finger, image }) => [
       { type: 'text', text: `${finger} nail:` },
@@ -39,7 +37,11 @@ const requestBody = (model: string, { nails }: DrawingRequest) => ({
     ]),
     { type: 'text', text: describeNails(nails.map(({ finger }) => finger)) },
   ],
-  response_format: { type: 'text', mime_type: 'application/json', schema: DRAWING_SCHEMA },
+  response_format: {
+    type: 'text',
+    mime_type: 'application/json',
+    schema: drawingSchema({ withLimits: true }),
+  },
   generation_config: { thinking_level: 'medium' },
 });
 
@@ -60,7 +62,7 @@ function parseAnswer(interaction: unknown): unknown {
   const status = isRecord(interaction) ? String(interaction.status) : 'unknown';
   if (status !== 'completed') throw new ArtistError('no-drawing', `status ${status}`);
   try {
-    return fromGeminiScale(JSON.parse(textOf(interaction)));
+    return JSON.parse(textOf(interaction));
   } catch {
     throw new ArtistError('no-drawing', 'the answer is not JSON');
   }
@@ -106,7 +108,7 @@ export function createGeminiArtist({ apiKey, model = DEFAULT_MODEL }: GeminiSett
         signal,
       });
       if (!response.ok) throw await refusal(response);
-      return parseAnswer(await response.json());
+      return toRulers(parseAnswer(await response.json()), geminiPositions, request.nails);
     } catch (cause) {
       if (cause instanceof ArtistError) throw cause;
       throw new ArtistError('unavailable', signal.aborted ? 'timed out' : String(cause));
