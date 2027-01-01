@@ -32,7 +32,8 @@ small server route, because the model's key must not be in the app.
   without either: the user can always place the outlines, and the phone can read the colours. Screens get both from
   a `PhotoArtist`, which also says in plain words what happens to the photo. Change those words with the provider
   behind it.
-- `EXPO_PUBLIC_AI_DRAWING` names the company that finds and redraws nails, `gemini` or `claude`. The app and the
+- `EXPO_PUBLIC_AI_DRAWING` names the company that finds and redraws nails: `gemini`, `claude`, or `claude-code` for a
+  developer's own tests. The app and the
   server read the same setting, so the words on the photo screen always match where the pictures go. Without it
   photos never leave the phone.
 - `src/drawing-service/server` and `src/app/api` run on the server and may read secrets from `.env.local`. Lint

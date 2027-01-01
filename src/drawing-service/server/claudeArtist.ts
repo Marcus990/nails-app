@@ -2,36 +2,23 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import type { Artist, Question } from './Artist';
 import { ArtistError, type ArtistErrorCode } from './ArtistError';
+import { claudeContent, DEFAULT_CLAUDE_MODEL } from './claudeContent';
 import { pixelPositions } from './positions';
 
-const DEFAULT_MODEL = 'claude-opus-5-6';
 /** Thinking counts too. A busy set of five nails needs a fraction of this. */
 const MAX_TOKENS = 32_000;
 const TIMEOUT_MS = 90_000;
 
 type ClaudeSettings = { model?: string | undefined };
 
-const toBlocks = ({ name, picture }: Question['pictures'][number]) => [
-  { type: 'text' as const, text: pixelPositions.label(name, picture) },
-  {
-    type: 'image' as const,
-    source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: picture.image },
-  },
-];
-
-const requestBody = (model: string, { instructions, pictures, task, schema }: Question) => ({
+const requestBody = (model: string, question: Question) => ({
   model,
   max_tokens: MAX_TOKENS,
-  system: instructions,
-  messages: [
-    {
-      role: 'user' as const,
-      content: [...pictures.flatMap(toBlocks), { type: 'text' as const, text: task }],
-    },
-  ],
+  system: question.instructions,
+  messages: [{ role: 'user' as const, content: claudeContent(question) }],
   output_config: {
     effort: 'medium' as const,
-    format: { type: 'json_schema' as const, schema: { ...schema({ withLimits: false }) } },
+    format: { type: 'json_schema' as const, schema: { ...question.schema({ withLimits: false }) } },
   },
   // When a safety check stops a harmless picture by mistake, another Claude model answers.
   betas: ['server-side-fallback-2026-07-01' as const],
@@ -70,7 +57,7 @@ async function ask(model: string, question: Question): Promise<string> {
 }
 
 /** An artist that uses Anthropic's Claude. */
-export function createClaudeArtist({ model = DEFAULT_MODEL }: ClaudeSettings = {}): Artist {
+export function createClaudeArtist({ model = DEFAULT_CLAUDE_MODEL }: ClaudeSettings = {}): Artist {
   return {
     positions: pixelPositions,
     async ask(question) {

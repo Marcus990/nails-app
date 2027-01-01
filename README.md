@@ -21,6 +21,10 @@ ignores, and choose who draws:
   photos to improve its products and people may look at them.
 - **Claude:** set `EXPO_PUBLIC_AI_DRAWING=claude`. Then run `ant auth login` or set `ANTHROPIC_API_KEY`
   ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
+- **Claude Code, only for your own testing:** set `EXPO_PUBLIC_AI_DRAWING=claude-code`. The server then asks Claude
+  through the Claude Code on your computer and uses up your own plan's limits. Never let other people use the app this
+  way: Anthropic [asks for an API key](https://code.claude.com/docs/en/legal-and-compliance) for that, and the server
+  refuses it in production.
 
 Run `npm start` again and reload the app. Every photo you choose is then sent to that company, which finds the nails and
 redraws them, so only use photos that you are happy to share.

@@ -5,8 +5,11 @@ import { FINGERS, type Finger } from '@/domain/types';
 export const DRAWING_PATH = '/api/drawing';
 export const FINDING_PATH = '/api/nails';
 
-/** The AI models that can find and redraw nails, by the company's name for them. */
-const ARTIST_NAMES = ['gemini', 'claude'] as const;
+/**
+ * The AI models that can find and redraw nails, by the company's name for them. `claude-code` is
+ * Claude too, asked through the developer's own Claude Code. It is for testing only.
+ */
+const ARTIST_NAMES = ['gemini', 'claude', 'claude-code'] as const;
 export type ArtistName = (typeof ARTIST_NAMES)[number];
 
 /** Reads the setting EXPO_PUBLIC_AI_DRAWING. Undefined when it names nobody, which means off. */
