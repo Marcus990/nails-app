@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import { AppText, Button, LoadingState, Notice, Screen } from '@/components';
 
+import { usePhotoArtist } from './photoArtist';
 import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
 import { useAnalysis, type AnalysisProblem } from './useAnalysis';
 
@@ -56,6 +57,7 @@ type AnalysisViewProps = {
 /** Reads the colours from the photo. Going back or cancelling keeps the outlines. */
 export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
   const router = useRouter();
+  const artist = usePhotoArtist();
   const { problem, retry } = useAnalysis(draft, dispatch);
   const backToOutlines = () => router.dismissTo('/photo/mark');
 
@@ -85,7 +87,9 @@ export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
     >
       <LoadingState label="Finding the colours" />
       <AppText tone="muted" style={styles.centered}>
-        Finding the colours and shapes. This can take a few seconds.
+        {artist
+          ? 'An AI is redrawing your nails. This can take a minute or two.'
+          : 'Finding the colours and shapes. This can take a few seconds.'}
       </AppText>
     </Screen>
   );

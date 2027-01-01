@@ -30,7 +30,8 @@ beforeEach(() => {
   jest.mocked(analyzeNailsInParts).mockResolvedValue(traced);
 });
 
-async function renderAnalysis(artist?: PhotoArtist) {
+async function renderAnalysis(redraw?: PhotoArtist['redraw']) {
+  const artist = redraw && { redraw, photoUse: '' };
   const dispatch = jest.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <PhotoArtistProvider value={artist}>{children}</PhotoArtistProvider>
@@ -43,7 +44,7 @@ const foundBy = (dispatch: jest.Mock) => dispatch.mock.calls[0]?.[0].analysis.so
 
 describe('useAnalysis', () => {
   it('uses what the artist draws, without analysing the photo on the phone', async () => {
-    const artist = jest.fn<ReturnType<PhotoArtist>, Parameters<PhotoArtist>>();
+    const artist = jest.fn<Promise<unknown>, Parameters<PhotoArtist['redraw']>>();
     artist.mockResolvedValue(answer);
     const { dispatch } = await renderAnalysis(artist);
     await waitFor(() => expect(foundBy(dispatch)).toBe('drawn'));
@@ -51,7 +52,7 @@ describe('useAnalysis', () => {
     expect(loadPixels).not.toHaveBeenCalled();
   });
 
-  it.each<[string, PhotoArtist | undefined]>([
+  it.each<[string, PhotoArtist['redraw'] | undefined]>([
     ['there is no artist', undefined],
     ['the artist fails', () => Promise.reject(new Error('offline'))],
     ['the answer makes no sense', async () => 'red nails'],
@@ -64,7 +65,7 @@ describe('useAnalysis', () => {
 
   it('stops asking when the user leaves', async () => {
     let asked: AbortSignal | undefined;
-    const artist: PhotoArtist = (_, signal) => {
+    const artist: PhotoArtist['redraw'] = (_, signal) => {
       asked = signal;
       return new Promise((_resolve, reject) => signal.addEventListener('abort', reject));
     };

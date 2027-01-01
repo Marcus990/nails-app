@@ -4,6 +4,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { AppText, Button, Notice, Screen } from '@/components';
 import { spacing } from '@/theme';
 
+import { usePhotoArtist } from './photoArtist';
 import { usePhotoDraft } from './PhotoDraftProvider';
 import { usePhotoSource, type PhotoSourceProblem } from './usePhotoSource';
 
@@ -20,6 +21,7 @@ const openSettings = { label: 'Open Settings', onPress: () => void Linking.openS
 export function PhotoScreen() {
   const router = useRouter();
   const { draft } = usePhotoDraft();
+  const artist = usePhotoArtist();
   const { open, opening, problem } = usePhotoSource();
   const isUnfinished = draft !== undefined && draft.savedSetId === undefined;
 
@@ -68,9 +70,9 @@ export function PhotoScreen() {
       <Advice title="Hard to read">
         Strong glitter, chrome, 3D gems, blur and bright reflections.
       </Advice>
-      <Advice title="Good to know">
-        The photo stays on your phone. If another artist made the design, keep your copy for your
-        own practice.
+      <Advice title="Your photo">{artist?.photoUse ?? 'The photo stays on your phone.'}</Advice>
+      <Advice title="Someone else’s design">
+        If another artist made the design, keep your copy for your own practice.
       </Advice>
     </Screen>
   );

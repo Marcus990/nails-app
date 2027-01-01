@@ -8,6 +8,7 @@ import { spacing } from '@/theme';
 
 import { ColourList } from './ColourList';
 import { Comparison } from './Comparison';
+import { usePhotoArtist } from './photoArtist';
 import { DEFAULT_TITLE, type PhotoDraft, type PhotoDraftAction } from './photoDraft';
 import { useSaveDraft } from './useSaveDraft';
 
@@ -35,6 +36,7 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
     () => buildPhotoGuide({ analysis, id, title: DEFAULT_TITLE, shape, length }),
     [analysis, id, shape, length],
   );
+  const artist = usePhotoArtist();
   const { status, retryLoad, save } = useSaveDraft(draft, dispatch);
   const stepCount = `${guide.steps.length} ${guide.steps.length === 1 ? 'step' : 'steps'}`;
   const summary = (duration: string) =>
@@ -70,6 +72,14 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
           {summary(formatDuration(guide.minutes))}
         </AppText>
       </View>
+      {artist && analysis.source === 'traced' && (
+        <Notice
+          message="The AI could not redraw these nails, so your phone read the photo by itself. That is less exact."
+          actions={[
+            { label: 'Ask the AI again', onPress: () => dispatch({ type: 'analysisRestarted' }) },
+          ]}
+        />
+      )}
       <View style={styles.section}>
         <AppText variant="title">Colours</AppText>
         <AppText tone="muted">Tap a colour to remove it or merge it into another.</AppText>

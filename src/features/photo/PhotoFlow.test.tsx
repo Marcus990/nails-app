@@ -133,7 +133,8 @@ describe('choosing a photo', () => {
     await openStart();
     expect(screen.getByText(/straight on in even light/)).toBeOnTheScreen();
     expect(screen.getByText(/glitter, chrome/)).toBeOnTheScreen();
-    expect(screen.getByText(/stays on your phone.*own practice/)).toBeOnTheScreen();
+    expect(screen.getByText('The photo stays on your phone.')).toBeOnTheScreen();
+    expect(screen.getByText(/own practice/)).toBeOnTheScreen();
   });
 
   it('opens the picker without asking for a permission, then the next step', async () => {
@@ -324,45 +325,72 @@ describe('finding the colours', () => {
 });
 
 describe('a photo redrawn by an artist', () => {
-  it('can be checked, saved and painted like any other', async () => {
-    const artist: PhotoArtist = async ({ frames }) => ({
-      colors: [
-        { name: 'cream', hex: '#E6E0D2' },
-        { name: 'twig brown', hex: '#7A5C3A' },
+  const drawn: PhotoArtist['redraw'] = async ({ frames }) => ({
+    colors: [
+      { name: 'cream', hex: '#E6E0D2' },
+      { name: 'twig brown', hex: '#7A5C3A' },
+    ],
+    nails: frames.map(({ finger }) => ({
+      finger,
+      base: 'cream',
+      shapes: [
+        {
+          kind: 'line',
+          color: 'twig brown',
+          width: 0.3,
+          points: [
+            [2, 3],
+            [5, 6],
+          ],
+        },
       ],
-      nails: frames.map(({ finger }) => ({
-        finger,
-        base: 'cream',
-        shapes: [
-          {
-            kind: 'line',
-            color: 'twig brown',
-            width: 0.3,
-            points: [
-              [2, 3],
-              [5, 6],
-            ],
-          },
-        ],
-      })),
-    });
+    })),
+  });
+
+  async function openWith(redraw: PhotoArtist['redraw']) {
+    const artist = { redraw, photoUse: 'The nails are sent to someone.' };
     await renderRouter(APP_DIR, {
       initialUrl: '/photo',
       wrapper: ({ children }) => (
         <PhotoArtistProvider value={artist}>{children}</PhotoArtistProvider>
       ),
     });
+  }
+
+  async function analyse() {
     await press('Choose a photo');
     await findHeader('Mark the nails');
     await press('Find the colours');
-    await screen.findByText(/draft to check/);
+    await screen.findByText(/draft to check/, {}, { timeout: 20_000 });
+  }
+
+  it('says where the photo goes instead of promising that it stays', async () => {
+    await openWith(drawn);
+    expect(screen.getByText('The nails are sent to someone.')).toBeOnTheScreen();
+    expect(screen.queryByText(/stays on your phone/)).not.toBeOnTheScreen();
+  });
+
+  it('can be checked, saved and painted like any other', async () => {
+    await openWith(drawn);
+    await analyse();
     expect(button(/^Twig brown, .* of the design$/)).toBeOnTheScreen();
     expect(screen.queryByText('Detail')).not.toBeOnTheScreen();
+    expect(screen.queryByText(/could not redraw/)).not.toBeOnTheScreen();
 
     await press('Save and start painting');
     const [set] = await storedSets();
     expect(validateGuide(set!.guide)).toEqual([]);
     expect(set!.guide.nails[0]?.layers.map(({ mark }) => mark.kind)).toEqual(['fill', 'stroke']);
+  });
+
+  it('says so when the phone had to do it, and can ask again', async () => {
+    const redraw = jest.fn(drawn).mockRejectedValueOnce(new Error('offline'));
+    await openWith(redraw);
+    await analyse();
+    expect(screen.getByText(/could not redraw these nails/)).toBeOnTheScreen();
+    await press('Ask the AI again');
+    expect(await screen.findByRole('button', { name: /^Twig brown, / })).toBeOnTheScreen();
+    expect(screen.queryByText(/could not redraw/)).not.toBeOnTheScreen();
   });
 });
 
