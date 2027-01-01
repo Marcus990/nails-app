@@ -37,6 +37,7 @@ export type PhotoDraftAction =
   | { type: 'shapeChosen'; shape: NailShape }
   | { type: 'lengthChosen'; length: NailLength }
   | { type: 'detailChosen'; detail: Detail }
+  | { type: 'analysisRestarted' }
   | { type: 'analysed'; analysis: PhotoAnalysis }
   | { type: 'coloursChanged'; analysis: PhotoAnalysis }
   | { type: 'colourChangeUndone' }
@@ -148,6 +149,8 @@ function changeDraft(
       return action.detail === draft.detail
         ? draft
         : changeMarking(draft, { detail: action.detail });
+    case 'analysisRestarted':
+      return changeMarking(draft, {});
     case 'analysed':
       return { ...draft, versions: [action.analysis] };
     case 'coloursChanged':

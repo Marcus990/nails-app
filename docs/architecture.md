@@ -28,8 +28,10 @@ small server route, because the model's key must not be in the app.
   which lint enforces, so they can be tested quickly and moved to a server later.
 - Nail coordinates are defined once, at the top of `src/domain/types.ts`.
 - A `NailDrawing` is a design redrawn from a photo by an AI model, whichever one. Its answer goes through
-  `parseNailDrawing`, and the app must keep working without one. Screens get it from a `PhotoArtist`; none is set
-  yet. Setting one sends photos off the phone, so the promise on the photo screen has to change with it.
+  `parseNailDrawing`, and the app must keep working without one. Screens get it from a `PhotoArtist`, which also
+  says in plain words what happens to the photo. Change those words with the provider behind it.
+- `EXPO_PUBLIC_AI_DRAWING=1` turns on `serverArtist`. It sends the marked nails, cut out of the photo, to the
+  drawing service. Without it photos never leave the phone.
 - `src/drawing-service/server` and `src/app/api` run on the server and may read secrets from `.env.local`. Lint
   keeps the rest of the app from importing them. During development `npm start` serves the route, to every device
   on the same network. Before it goes on the internet it needs a limit per user.

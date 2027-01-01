@@ -1,0 +1,60 @@
+import { Skia } from '@shopify/react-native-skia';
+
+import { DRAWING_PATH, isDrawingRequest } from '@/drawing-service';
+
+import { photoDraftReducer } from './photoDraft';
+import { configuredArtist, serverArtist } from './serverArtist';
+
+jest.mock('@shopify/react-native-skia', () => ({
+  ImageFormat: { JPEG: 3 },
+  loadData: jest.fn(async () => ({})),
+  Skia: { Data: { fromURI: jest.fn() }, Image: { MakeImageFromEncoded: jest.fn() } },
+}));
+jest.mock('./nailSheet', () => ({
+  drawNailSheet: () => ({ encodeToBase64: () => 'aGVsbG8=' }),
+}));
+
+const { photo, frames } = photoDraftReducer(undefined, {
+  type: 'photoChosen',
+  id: 'draft',
+  photo: { uri: 'file:///hand.jpg', width: 300, height: 400 },
+})!;
+const signal = new AbortController().signal;
+const dispose = jest.fn();
+const fetched = jest.fn();
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  globalThis.fetch = fetched;
+  fetched.mockResolvedValue({ ok: true, json: async () => ({ colors: [] }) });
+  jest.mocked(Skia.Data.fromURI).mockResolvedValue({} as never);
+  jest.mocked(Skia.Image.MakeImageFromEncoded).mockReturnValue({ dispose } as never);
+});
+
+describe('serverArtist', () => {
+  it('sends only the nails and their fingers, and returns the answer', async () => {
+    await expect(serverArtist.redraw({ photo, frames }, signal)).resolves.toEqual({ colors: [] });
+    const [path, init] = fetched.mock.calls[0];
+    expect(path).toBe(DRAWING_PATH);
+    expect(init.signal).toBe(signal);
+    const sent = JSON.parse(init.body);
+    expect(isDrawingRequest(sent)).toBe(true);
+    expect(sent).toEqual({ image: 'aGVsbG8=', fingers: ['index', 'middle', 'ring', 'pinky'] });
+    expect(dispose).toHaveBeenCalled();
+  });
+
+  it('rejects when the service has no drawing', async () => {
+    fetched.mockResolvedValue({ ok: false, status: 503 });
+    await expect(serverArtist.redraw({ photo, frames }, signal)).rejects.toThrow('503');
+  });
+
+  it('does not ask when a nail is outside the photo', async () => {
+    const outside = frames.map((frame) => ({ ...frame, center: { x: -0.2, y: 0.5 } }));
+    await expect(serverArtist.redraw({ photo, frames: outside }, signal)).rejects.toThrow();
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it('is off unless it is turned on', () => {
+    expect(configuredArtist).toBeUndefined();
+  });
+});
