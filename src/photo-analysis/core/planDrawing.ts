@@ -1,6 +1,6 @@
 import { maskLabels } from './grid';
 import { cellsOf } from './markCells';
-import type { DrawnShape } from './nailDrawing';
+import type { DrawnPaint } from './nailDrawing';
 import { planBases } from './planBases';
 import { MAX_DOT_RADIUS, MAX_LINE_THICKNESS, measureShape } from './shapeFeatures';
 import { chooseTechnique } from './techniques';
@@ -25,10 +25,11 @@ type Task = {
 type Group = { ready: Task[]; waiting: number; size: number };
 
 function techniqueFor(
-  mark: DrawnShape['mark'],
+  { mark, fade }: DrawnPaint,
   cells: readonly number[],
   { mask, gridWidth }: PaintedNail,
 ): Technique {
+  if (fade) return 'fade';
   if (mark.kind === 'dots' && mark.radius <= MAX_DOT_RADIUS) return 'dots';
   if (mark.kind === 'stroke' && mark.points.length > 1 && mark.width <= MAX_LINE_THICKNESS)
     return 'lines';
@@ -47,20 +48,19 @@ function paintNail(
   const labels = maskLabels(new Uint8Array(mask.length).fill(base), mask);
   const top: (Task | undefined)[] = [];
   const tasks: Task[] = [];
-  shapes.forEach(({ label, mark }) => {
-    const cells = cellsOf(mark, mask, gridWidth);
-    if (cells.every((cell) => labels[cell] === label)) return;
+  shapes.forEach(({ label, ...paint }) => {
+    const { covered, showing } = cellsOf(paint, mask, gridWidth);
+    if (covered.every((cell) => labels[cell] === label)) return;
     // Only the shape right below matters, as that one is already after those below it.
-    const after = new Set(cells.flatMap((cell) => top[cell] ?? []));
+    const after = new Set(covered.flatMap((cell) => top[cell] ?? []));
+    const { mark } = paint;
     const pieceCount = mark.kind === 'dots' ? mark.centers.length : 1;
-    const technique = techniqueFor(mark, cells, nail);
-    const region = { frameId, finger, swatchId: idOf(label), technique, mark, pieceCount };
-    const task: Task = { region, size: cells.length, after };
+    const technique = techniqueFor(paint, covered, nail);
+    const region = { frameId, finger, swatchId: idOf(label), technique, pieceCount, ...paint };
+    const task: Task = { region, size: covered.length, after };
     tasks.push(task);
-    cells.forEach((cell) => {
-      labels[cell] = label;
-      top[cell] = task;
-    });
+    covered.forEach((cell) => (top[cell] = task));
+    showing.forEach((cell) => (labels[cell] = label));
   });
   return { labels, tasks };
 }

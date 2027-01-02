@@ -1,6 +1,7 @@
 import {
   FRENCH_STYLES,
   FINGERS,
+  FADE_ORIGINS,
   NAIL_LENGTHS,
   NAIL_SHAPES,
   type Difficulty,
@@ -93,7 +94,7 @@ const markGuardList: Guard<Mark>[] = Object.values(markGuards);
 const isMark: Guard<Mark> = (value): value is Mark =>
   isRecord(value) && markGuardList.some((guard) => guard(value));
 
-const isFade = shapeOf<Fade>({ from: oneOf(['tip', 'cuticle', 'center']), extent: isNumber });
+const isFade = shapeOf<Fade>({ from: oneOf(FADE_ORIGINS), extent: isNumber });
 
 const isLayer = shapeOf<Layer>({
   stepId: isString,

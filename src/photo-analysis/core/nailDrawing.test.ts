@@ -124,6 +124,13 @@ describe('parseNailDrawing', () => {
     expect(parseNailDrawing(withShapes(area))?.nails[0]?.shapes[0]?.mark.kind).toBe('blob');
   });
 
+  it('reads a fade as a full coat that melts away', () => {
+    const fade = { kind: 'fade', color: 'black', from: 'tip', extent: 12 };
+    expect(parseNailDrawing(withShapes(fade))?.nails[0]?.shapes).toEqual([
+      { color: 'black', mark: { kind: 'fill' }, fade: { from: 'tip', extent: 1.2 } },
+    ]);
+  });
+
   it('pulls points that are far off the nail back to where the app can paint', () => {
     const line = {
       kind: 'line',
@@ -162,6 +169,11 @@ describe('parseNailDrawing', () => {
       withShapes({ kind: 'dot', color: 'teal', radius: 1, at: [[5, 5]] }),
     ],
     ['an unknown shape', withShapes({ kind: 'star', color: 'black', radius: 1, at: [[5, 5]] })],
+    ['a fade from nowhere', withShapes({ kind: 'fade', color: 'black', from: 'left', extent: 5 })],
+    [
+      'a fade without a length',
+      withShapes({ kind: 'fade', color: 'black', from: 'tip', extent: 0 }),
+    ],
     ['a dot without a place', withShapes({ kind: 'dot', color: 'black', radius: 1, at: [] })],
     ['a dot without a size', withShapes({ kind: 'dot', color: 'black', radius: 0, at: [[5, 5]] })],
     [

@@ -47,7 +47,7 @@ export function analyzeDrawing({
         gridWidth: GRID_WIDTH,
         mask: maskOf(shape, frame),
         base: labelOf(drawn.base),
-        shapes: drawn.shapes.map(({ color, mark }) => ({ label: labelOf(color), mark })),
+        shapes: drawn.shapes.map(({ color, ...paint }) => ({ label: labelOf(color), ...paint })),
       },
     ];
   });

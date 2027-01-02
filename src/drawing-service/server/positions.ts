@@ -26,7 +26,7 @@ const GEMINI_SCALE = 1000;
 /** In a test, Gemini placed shapes clearly better this way than with rulers beside the nails. */
 export const geminiPositions: Positions = {
   explainPoints: (picture) => `Points are [y, x], normalized to 0-1000 over ${picture}.`,
-  explainSizes: "Sizes (radius, width) are normalized to 0-1000 of the picture's WIDTH.",
+  explainSizes: "Sizes (radius, width, extent) are normalized to 0-1000 of the picture's WIDTH.",
   label: (name) => `${name}:`,
   place: ([y, x]) => ({ across: x / GEMINI_SCALE, down: y / GEMINI_SCALE }),
   share: (size) => size / GEMINI_SCALE,
@@ -41,7 +41,7 @@ const toTenths = (pixels: number) => Math.round(pixels * 10) / 10;
 export const pixelPositions: Positions = {
   explainPoints: (picture) =>
     `Points are [x, y] in pixels of ${picture}, counted from its top left corner.`,
-  explainSizes: 'Sizes (radius, width) are in pixels too.',
+  explainSizes: 'Sizes (radius, width, extent) are in pixels too.',
   label: (name, { width, height }) => `${name}, ${width} x ${height} pixels:`,
   place: ([x, y], { width, height }) => ({ across: x / width, down: y / height }),
   share: (size, { width }) => size / width,
@@ -58,7 +58,7 @@ const RULER = 10;
 export const isPair: Guard<Pair> = (value): value is Pair =>
   Array.isArray(value) && value.length === 2 && value.every(isNumber);
 const isPoints = arrayOf(isPair);
-const SIZES = ['radius', 'width'];
+const SIZES = ['radius', 'width', 'extent'];
 const POINTS = ['at', 'points'];
 
 type Conversion = {

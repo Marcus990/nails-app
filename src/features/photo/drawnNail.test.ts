@@ -44,6 +44,18 @@ describe('drawDrawnNail', () => {
     ]);
   });
 
+  it('lets a fade melt into what is below', async () => {
+    const colorAt = await draw([
+      { color: 'blue', mark: { kind: 'fill' }, fade: { from: 'cuticle', extent: 2 } },
+    ]);
+    expect([0.05, 0.4, 0.6, 0.95].map((y) => colorAt(0.5, y))).toEqual([
+      'red',
+      'red',
+      'blue',
+      'blue',
+    ]);
+  });
+
   it('leaves holes open', async () => {
     const loops = [square(0.1, 0.9), square(0.4, 0.6)];
     const colorAt = await draw([{ color: 'blue', mark: { kind: 'contour', loops } }]);

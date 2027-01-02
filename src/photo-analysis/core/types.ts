@@ -1,6 +1,6 @@
-import type { Finger, Mark, Point } from '@/domain/types';
+import type { Fade, Finger, Mark, Point } from '@/domain/types';
 
-import type { DrawnShape } from './nailDrawing';
+import type { DrawnPaint } from './nailDrawing';
 
 /** Row-major RGBA pixels, four bytes each, in sRGB. */
 export type PixelImage = { width: number; height: number; data: Uint8Array };
@@ -32,7 +32,15 @@ export type IsInside = (point: Point) => boolean;
  * How a region is painted; each maps to a tool and wording in `techniques.ts`. In the order to use
  * them within a step: from large to small, and dots last, as they are thick and smudge easily.
  */
-export const TECHNIQUES = ['base', 'french-tip', 'large-area', 'lines', 'details', 'dots'] as const;
+export const TECHNIQUES = [
+  'base',
+  'fade',
+  'french-tip',
+  'large-area',
+  'lines',
+  'details',
+  'dots',
+] as const;
 export type Technique = (typeof TECHNIQUES)[number];
 
 export type PaletteColor = {
@@ -63,7 +71,7 @@ export type PaintedNail = {
   /** Index into `PhotoAnalysis.colors`, like every label. */
   base: number;
   /** Later ones are painted on top. */
-  shapes: { label: number; mark: DrawnShape['mark'] }[];
+  shapes: ({ label: number } & DrawnPaint)[];
 };
 
 /** One colour painted with one technique on one nail. */
@@ -73,6 +81,7 @@ export type PaintedRegion = {
   swatchId: string;
   technique: Technique;
   mark: Mark;
+  fade?: Fade;
   /** Separate shapes to paint. */
   pieceCount: number;
 };

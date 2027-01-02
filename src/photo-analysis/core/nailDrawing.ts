@@ -8,13 +8,22 @@ import {
   shapeOf,
   type Guard,
 } from '@/domain/guards';
-import { FINGERS, type Finger, type Mark, type Point } from '@/domain/types';
+import {
+  FADE_ORIGINS,
+  FINGERS,
+  type Fade,
+  type Finger,
+  type Mark,
+  type Point,
+} from '@/domain/types';
+
+/** What is painted in one go: a shape with an edge, or a fade over the whole nail. */
+export type DrawnPaint =
+  | { mark: Extract<Mark, { kind: 'dots' | 'stroke' | 'blob' | 'contour' }>; fade?: undefined }
+  | { mark: Extract<Mark, { kind: 'fill' }>; fade: Fade };
 
 /** One painted shape. `color` is the name of a polish in the drawing. */
-export type DrawnShape = {
-  color: string;
-  mark: Extract<Mark, { kind: 'dots' | 'stroke' | 'blob' | 'contour' }>;
-};
+export type DrawnShape = { color: string } & DrawnPaint;
 
 /** A nail as it is painted: a full base coat, then each shape on top of the ones before it. */
 export type DrawnNail = { finger: Finger; base: string; shapes: DrawnShape[] };
@@ -34,7 +43,8 @@ type RulerPoint = [across: number, down: number];
 type SentShape =
   | { kind: 'dot'; color: string; radius: number; at: RulerPoint[] }
   | { kind: 'line'; color: string; width: number; points: RulerPoint[]; sharp?: boolean }
-  | { kind: 'area'; color: string; points: RulerPoint[]; sharp?: boolean };
+  | { kind: 'area'; color: string; points: RulerPoint[]; sharp?: boolean }
+  | { kind: 'fade'; color: string; from: Fade['from']; extent: number };
 type SentNail = { finger: Finger; base: string; shapes: SentShape[] };
 type SentDrawing = { colors: NailDrawing['colors']; nails: SentNail[] };
 
@@ -90,8 +100,14 @@ const isFilledArea = shapeOf<SentShapeOf<'area'>>({
   points: atLeast(3),
   sharp: optional(isBoolean),
 });
+const isFade = shapeOf<SentShapeOf<'fade'>>({
+  kind: oneOf(['fade']),
+  color: isString,
+  from: oneOf(FADE_ORIGINS),
+  extent: isSize,
+});
 const isShape: Guard<SentShape> = (value): value is SentShape =>
-  isDot(value) || isLine(value) || isFilledArea(value);
+  isDot(value) || isLine(value) || isFilledArea(value) || isFade(value);
 
 const isSentDrawing = shapeOf<SentDrawing>({
   colors: arrayOf(shapeOf<SentDrawing['colors'][number]>({ name: isName, hex: isHex })),
@@ -101,7 +117,11 @@ const isSentDrawing = shapeOf<SentDrawing>({
 });
 
 const isUnique = (values: readonly string[]) => new Set(values).size === values.length;
-const pointsOf = (shape: SentShape) => (shape.kind === 'dot' ? shape.at : shape.points);
+
+function pointsOf(shape: SentShape): RulerPoint[] {
+  if (shape.kind === 'fade') return [];
+  return shape.kind === 'dot' ? shape.at : shape.points;
+}
 
 /** Whether the parts refer to each other correctly and are few enough to work with. */
 function isConsistent({ colors, nails }: SentDrawing): boolean {
@@ -127,15 +147,26 @@ const toNailSpace = ([across, down]: RulerPoint): Point => ({
   y: clamp(down / RULER),
 });
 
-function toMark(shape: SentShape): DrawnShape['mark'] {
+function toPaint(shape: SentShape): DrawnPaint {
   const points = pointsOf(shape).map(toNailSpace);
   switch (shape.kind) {
     case 'dot':
-      return { kind: 'dots', centers: points, radius: shape.radius / RULER };
+      return { mark: { kind: 'dots', centers: points, radius: shape.radius / RULER } };
     case 'line':
-      return { kind: 'stroke', points, width: shape.width / RULER, sharp: shape.sharp ?? false };
+      return {
+        mark: {
+          kind: 'stroke',
+          points,
+          width: shape.width / RULER,
+          sharp: shape.sharp ?? false,
+        },
+      };
     case 'area':
-      return shape.sharp ? { kind: 'contour', loops: [points] } : { kind: 'blob', points };
+      return {
+        mark: shape.sharp ? { kind: 'contour', loops: [points] } : { kind: 'blob', points },
+      };
+    case 'fade':
+      return { mark: { kind: 'fill' }, fade: { from: shape.from, extent: shape.extent / RULER } };
   }
 }
 
@@ -150,7 +181,7 @@ export function parseNailDrawing(value: unknown): NailDrawing | undefined {
     nails: value.nails.map(({ finger, base, shapes }) => ({
       finger,
       base,
-      shapes: shapes.map((shape) => ({ color: shape.color, mark: toMark(shape) })),
+      shapes: shapes.map((shape) => ({ color: shape.color, ...toPaint(shape) })),
     })),
   };
 }

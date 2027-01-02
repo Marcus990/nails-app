@@ -26,6 +26,16 @@ export const TECHNIQUE_GUIDES: Record<Technique, TechniqueGuide> = {
     minutesPerNail: 2,
     minutesPerPiece: 0,
   },
+  fade: {
+    tool: 'sponge',
+    title: (color) => `Fade in the ${color}`,
+    instruction: (color) =>
+      `Dab ${color} onto a small makeup sponge and blot it on paper. Start where the colour is strongest in the picture, and tap towards where it ends with less and less pressure. Build it up in two or three sheer layers.`,
+    task: 'tap on the soft fade with a small sponge',
+    tip: 'Hard edge? Tap over it with a clean corner of the sponge while it is still wet.',
+    minutesPerNail: 2,
+    minutesPerPiece: 0,
+  },
   'french-tip': {
     tool: 'liner-brush',
     title: (color) => `Paint the ${color} tips`,

@@ -1,4 +1,5 @@
 export {
+  fadeGradient,
   fitNailSet,
   markFillRule,
   markPath,
@@ -10,4 +11,5 @@ export {
 export { NailCanvas, type NailCanvasProps } from './NailCanvas';
 export { NailSet, type NailButtons, type NailSetProps } from './NailSet';
 export { NailSetScene, type NailSetSceneProps } from './NailSetScene';
+export { withAlpha } from './withAlpha';
 export { NailView, type NailViewProps } from './NailView';
