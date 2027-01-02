@@ -17,10 +17,15 @@ export type PhotoArtist = {
   /**
    * Redraws the framed nails, like the photo or easier to paint, and looks the result over.
    * Resolves to whatever came back: the app reads it with `parseNailDrawing`. Rejects when there
-   * is no answer.
+   * is no answer. `onProgress` gets the nails that are finished so far, each time there are more.
    */
   redraw: (
-    request: { photo: PreparedPhoto; frames: readonly NailFrame[]; level: DrawingLevel },
+    request: {
+      photo: PreparedPhoto;
+      frames: readonly NailFrame[];
+      level: DrawingLevel;
+      onProgress?: (drawing: unknown) => void;
+    },
     signal: AbortSignal,
   ) => Promise<unknown>;
 };

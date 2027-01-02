@@ -1,6 +1,6 @@
 import { FADE_ORIGINS, FINGERS, type Finger } from '@/domain/types';
 
-import type { DrawingLevel } from '..';
+import type { DrawingLevel, Polish } from '..';
 import type { Positions } from './positions';
 import { limitsIf, object, oneOfTexts, pointSchema, text } from './schema';
 
@@ -39,8 +39,24 @@ const levelTasks: Record<DrawingLevel, string> = {
 This time draw an easier version for a beginner, who should need about half the time. Keep the idea of each nail, its main motif and the overall colours, so that the set is clearly the same design. Use fewer and larger shapes that are quick to paint: one motif instead of many small ones, simple dots and single strokes instead of detailed outlines, no highlights and no trimmings. Use as few polishes as you can, and share them between the nails. Every nail must look finished and balanced on its own.`,
 };
 
-export const describeTask = (fingers: readonly Finger[], level: DrawingLevel) =>
-  `Redraw these ${fingers.length} nails, in this order: ${fingers.join(', ')}.${levelTasks[level]}`;
+const describeNails = (fingers: readonly Finger[]) =>
+  fingers.length === 1
+    ? `Redraw this ${fingers.join()} nail.`
+    : `Redraw these ${fingers.length} nails, in this order: ${fingers.join(', ')}.`;
+
+/** Without this, nails drawn apart get different shades of one polish. */
+const describePolishes = (polishes: readonly Polish[]) => `
+
+This is part of a set that was painted with these polishes: ${polishes
+  .map(({ name, hex }) => `${name} ${hex}`)
+  .join(', ')}. Use only these, with exactly these names and colours, and only where you see them.`;
+
+export const describeTask = (
+  fingers: readonly Finger[],
+  level: DrawingLevel,
+  polishes?: readonly Polish[],
+) =>
+  [describeNails(fingers), levelTasks[level], polishes ? describePolishes(polishes) : ''].join('');
 
 const shape = (kind: string, properties: Record<string, unknown>) =>
   object({ kind: oneOfTexts([kind]), color: text, ...properties }, ['sharp']);

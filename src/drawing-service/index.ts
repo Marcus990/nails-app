@@ -1,8 +1,18 @@
-import { arrayOf, isNumber, isRecord, isString, oneOf, shapeOf, type Guard } from '@/domain/guards';
+import {
+  arrayOf,
+  isNumber,
+  isRecord,
+  isString,
+  oneOf,
+  optional,
+  shapeOf,
+  type Guard,
+} from '@/domain/guards';
 import { FINGERS, type Finger } from '@/domain/types';
 
 /** Where the app asks. Each path has a route file in `src/app/api`. */
 export const DRAWING_PATH = '/api/drawing';
+export const POLISHES_PATH = '/api/polishes';
 export const CHECKING_PATH = '/api/check';
 export const FINDING_PATH = '/api/nails';
 
@@ -32,8 +42,19 @@ export type NailPicture = Picture & { finger: Finger };
 const DRAWING_LEVELS = ['faithful', 'easier'] as const;
 export type DrawingLevel = (typeof DRAWING_LEVELS)[number];
 
+export type Polish = { name: string; hex: string };
+
+/** To agree on the polishes of a set before its nails are drawn one by one. */
+export type PolishesRequest = { nails: NailPicture[] };
+export type PolishesAnswer = { colors: Polish[] };
+
 /** Each nail has its own picture, because models shrink a picture to a fixed size. */
-export type DrawingRequest = { level: DrawingLevel; nails: NailPicture[] };
+export type DrawingRequest = {
+  level: DrawingLevel;
+  nails: NailPicture[];
+  /** What the whole set is painted with, for when these are not all of its nails. */
+  polishes?: Polish[];
+};
 
 /** A nail in the photo, and a picture of the same size of how it was drawn. */
 export type NailComparison = NailPicture & { drawn: string };
@@ -86,9 +107,25 @@ const handOf =
 const isSmallRecord: Guard<Record<string, unknown>> = (value): value is Record<string, unknown> =>
   isRecord(value) && JSON.stringify(value).length <= MAX_DRAWING_LENGTH;
 
+/** As many as `parseNailDrawing` allows in a drawing. */
+const MAX_POLISHES = 16;
+const POLISH_NAME = /^[^{}]{1,40}$/;
+/** Some models leave out the #. */
+const HEX = /^#?[0-9a-f]{6}$/i;
+const textLike =
+  (pattern: RegExp): Guard<string> =>
+  (value): value is string =>
+    isString(value) && pattern.test(value);
+const isPolish = shapeOf<Polish>({ name: textLike(POLISH_NAME), hex: textLike(HEX) });
+const isPolishes: Guard<Polish[]> = (value): value is Polish[] =>
+  arrayOf(isPolish)(value) && value.length > 0 && value.length <= MAX_POLISHES;
+
+export const isPolishesRequest = shapeOf<PolishesRequest>({ nails: handOf(isNailPicture) });
+export const isPolishesAnswer = shapeOf<PolishesAnswer>({ colors: isPolishes });
 export const isDrawingRequest = shapeOf<DrawingRequest>({
   level: oneOf(DRAWING_LEVELS),
   nails: handOf(isNailPicture),
+  polishes: optional(isPolishes),
 });
 export const isCheckingRequest = shapeOf<CheckingRequest>({
   level: oneOf(DRAWING_LEVELS),

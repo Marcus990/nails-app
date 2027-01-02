@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { analyzeNailsInParts, loadPixels, type PhotoAnalysis } from '@/photo-analysis';
@@ -48,12 +48,26 @@ describe('useAnalysis', () => {
     artist.mockResolvedValue(answer);
     const { dispatch } = await renderAnalysis(artist);
     await waitFor(() => expect(foundBy(dispatch)).toBe('drawn'));
-    expect(artist.mock.calls[0]?.[0]).toEqual({
+    expect(artist.mock.calls[0]?.[0]).toMatchObject({
       photo: draft.photo,
       frames: draft.frames,
       level: 'faithful',
     });
     expect(loadPixels).not.toHaveBeenCalled();
+  });
+
+  it('shows the nails that are ready while the others are still being drawn', async () => {
+    const artist = jest.fn<Promise<unknown>, Parameters<PhotoArtist['redraw']>>();
+    artist.mockReturnValue(new Promise(() => {}));
+    const { dispatch, result } = await renderAnalysis(artist);
+    await waitFor(() => expect(artist).toHaveBeenCalled());
+    const report = (drawing: unknown) => artist.mock.calls[0]?.[0].onProgress?.(drawing);
+    await act(async () => report('half a drawing'));
+    expect(result.current.soFar).toBeUndefined();
+    await act(async () => report({ ...answer, nails: answer.nails.slice(1, 3) }));
+    const fingers = answer.nails.slice(1, 3).map(({ finger }) => finger);
+    expect(result.current.soFar?.nails.map(({ finger }) => finger)).toEqual(fingers);
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it.each<[string, PhotoArtist['redraw'] | undefined]>([
