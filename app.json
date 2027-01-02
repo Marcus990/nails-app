@@ -44,7 +44,8 @@
             "backgroundColor": "#140D1F"
           }
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

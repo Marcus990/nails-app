@@ -32,12 +32,12 @@ describe('Button', () => {
   });
 
   it.each([
-    ['primary', lightColors.accent],
-    ['secondary', lightColors.surfaceStrong],
-    ['quiet', 'transparent'],
-  ] as const)('gives the %s variant its own background', async (variant, backgroundColor) => {
+    ['primary', { backgroundColor: lightColors.accent, borderColor: 'transparent' }],
+    ['secondary', { backgroundColor: 'transparent', borderColor: lightColors.text }],
+    ['quiet', { backgroundColor: 'transparent', borderColor: 'transparent' }],
+  ] as const)('gives the %s variant its own look', async (variant, look) => {
     await render(<Button label="Save" onPress={jest.fn()} variant={variant} />);
-    expect(screen.getByRole('button')).toHaveStyle({ backgroundColor });
+    expect(screen.getByRole('button')).toHaveStyle(look);
   });
 
   it('drops the accent colour when disabled', async () => {

@@ -23,7 +23,7 @@ export type CardProps = StaticCardProps | PressableCardProps;
 /** A raised surface for one item. Don't put a card inside another card. */
 export function Card({ children, style, onPress, label }: CardProps) {
   const colors = useTheme();
-  const surface = { backgroundColor: colors.surface, borderColor: colors.border };
+  const surface = { backgroundColor: colors.surface };
 
   if (!onPress) {
     return <View style={[styles.card, surface, style]}>{children}</View>;
@@ -45,7 +45,6 @@ const styles = StyleSheet.create({
   card: {
     minHeight: touchTarget.minimum,
     padding: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.md,
   },
 });

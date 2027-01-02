@@ -1,3 +1,5 @@
+import { fontFamilies } from './fonts';
+
 export type ColorTokens = {
   background: string;
   surface: string;
@@ -5,35 +7,55 @@ export type ColorTokens = {
   border: string;
   text: string;
   textMuted: string;
+  /** The main action of a screen. */
   accent: string;
   onAccent: string;
+  /** A dark field that shows off a design, with its own action on it. */
+  feature: string;
+  onFeature: string;
+  highlight: string;
+  onHighlight: string;
+};
+
+const wine = '#4A0719';
+const coral = '#FF7A5C';
+const onCoral = '#3A0412';
+const white = '#FFFFFF';
+
+const featureColors = {
+  feature: wine,
+  onFeature: white,
+  highlight: coral,
+  onHighlight: onCoral,
 };
 
 export const lightColors: ColorTokens = {
-  background: '#F4F3F8',
-  surface: '#FFFFFF',
-  surfaceStrong: '#E6E3EF',
-  border: '#D5D1E0',
-  text: '#1F1330',
-  textMuted: '#5F5670',
-  accent: '#C4124F',
-  onAccent: '#FFFFFF',
+  ...featureColors,
+  background: '#CFE2F3',
+  surface: white,
+  surfaceStrong: '#B7D1E8',
+  border: '#A4A5B8',
+  text: wine,
+  textMuted: '#6B4250',
+  accent: wine,
+  onAccent: white,
 };
 
 export const darkColors: ColorTokens = {
-  background: '#140D1F',
-  surface: '#21182F',
-  surfaceStrong: '#332743',
-  border: '#443757',
-  text: '#F6F2FC',
-  textMuted: '#B5A9C6',
-  accent: '#FF6B9A',
-  onAccent: '#2B0214',
+  ...featureColors,
+  background: '#22040C',
+  surface: '#360A16',
+  surfaceStrong: '#54202E',
+  border: '#74404D',
+  text: '#E3EFFA',
+  textMuted: '#CDB0BA',
+  accent: coral,
+  onAccent: onCoral,
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 24, pill: 999 } as const;
+export const radius = { sm: 2, md: 4, lg: 8, pill: 999 } as const;
 
 /** Minimum heights for anything that can be pressed, in points. */
 export const touchTarget = {
@@ -44,12 +66,12 @@ export const touchTarget = {
 } as const;
 
 export const typography = {
-  display: { fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -0.8 },
-  title: { fontSize: 24, lineHeight: 29, fontWeight: '700', letterSpacing: -0.4 },
-  heading: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
-  body: { fontSize: 16, lineHeight: 23, fontWeight: '400' },
-  label: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  display: { fontFamily: fontFamilies.display, fontSize: 38, lineHeight: 42 },
+  title: { fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 31 },
+  heading: { fontFamily: fontFamilies.strong, fontSize: 18, lineHeight: 24 },
+  body: { fontFamily: fontFamilies.regular, fontSize: 16, lineHeight: 23 },
+  label: { fontFamily: fontFamilies.strong, fontSize: 15, lineHeight: 20 },
+  caption: { fontFamily: fontFamilies.medium, fontSize: 13, lineHeight: 18 },
 } as const;
 
 function channelLuminance(value: number): number {

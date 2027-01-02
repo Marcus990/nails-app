@@ -17,17 +17,21 @@ export type ButtonProps = {
   loading?: boolean;
 };
 
-type ButtonColors = { background: keyof ColorTokens | 'transparent'; label: keyof ColorTokens };
+type ButtonColors = {
+  background: keyof ColorTokens | 'transparent';
+  border?: keyof ColorTokens;
+  label: keyof ColorTokens;
+};
 
 const enabledColors: Record<ButtonVariant, ButtonColors> = {
   primary: { background: 'accent', label: 'onAccent' },
-  secondary: { background: 'surfaceStrong', label: 'text' },
+  secondary: { background: 'transparent', border: 'text', label: 'text' },
   quiet: { background: 'transparent', label: 'text' },
 };
 
 const disabledColors: Record<ButtonVariant, ButtonColors> = {
   primary: { background: 'surfaceStrong', label: 'textMuted' },
-  secondary: { background: 'surfaceStrong', label: 'textMuted' },
+  secondary: { background: 'transparent', border: 'border', label: 'textMuted' },
   quiet: { background: 'transparent', label: 'textMuted' },
 };
 
@@ -42,6 +46,7 @@ export function Button({
   const palette = (disabled ? disabledColors : enabledColors)[variant];
   const backgroundColor =
     palette.background === 'transparent' ? 'transparent' : colors[palette.background];
+  const borderColor = palette.border ? colors[palette.border] : 'transparent';
   const labelColor = colors[palette.label];
 
   return (
@@ -51,7 +56,11 @@ export function Button({
       accessibilityState={{ busy: loading }}
       disabled={disabled || loading}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { backgroundColor }, pressedStyle(pressed)]}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor, borderColor },
+        pressedStyle(pressed),
+      ]}
     >
       {loading && <ActivityIndicator color={labelColor} />}
       <AppText variant="label" style={[styles.label, { color: labelColor }]}>
@@ -70,6 +79,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
+    borderWidth: 1,
     borderRadius: radius.md,
   },
   label: { flexShrink: 1, textAlign: 'center' },

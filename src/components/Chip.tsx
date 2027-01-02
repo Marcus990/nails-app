@@ -23,8 +23,8 @@ export function Chip({ label, onPress, selected = false }: ChipProps) {
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? colors.text : colors.surface,
-          borderColor: selected ? colors.text : colors.border,
+          backgroundColor: selected ? colors.text : 'transparent',
+          borderColor: selected ? colors.text : colors.textMuted,
         },
         pressedStyle(pressed),
       ]}
@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderWidth: 1,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
   },
 });

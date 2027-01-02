@@ -1,11 +1,15 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PhotoDraftProvider } from '@/features/photo/PhotoDraftProvider';
 import { LibraryProvider } from '@/library';
-import { navigationColors, useTheme, useThemeName } from '@/theme';
+import { navigationColors, useAppFonts, useTheme, useThemeName } from '@/theme';
+
+void SplashScreen.preventAutoHideAsync();
 
 const navigationThemes = { light: DefaultTheme, dark: DarkTheme };
 
@@ -14,7 +18,15 @@ export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const colors = useTheme();
+  const isReady = useAppFonts();
+
+  useEffect(() => {
+    if (isReady) void SplashScreen.hideAsync();
+  }, [isReady]);
+
   const theme = { ...navigationThemes[useThemeName()], colors: navigationColors(colors) };
+
+  if (!isReady) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>
