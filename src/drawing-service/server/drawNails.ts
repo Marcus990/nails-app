@@ -6,7 +6,7 @@ import { toRulers } from './positions';
 /** Asks a model to redraw the nails. Resolves to its answer, which nobody has checked yet. */
 export async function drawNails(
   artist: Artist,
-  { level, nails }: DrawingRequest,
+  { level, nails, polishes }: DrawingRequest,
 ): Promise<unknown> {
   const answer = await artist.ask({
     instructions: drawingInstructions(artist.positions),
@@ -14,6 +14,7 @@ export async function drawNails(
     task: describeTask(
       nails.map(({ finger }) => finger),
       level,
+      polishes,
     ),
     schema: drawingSchema,
   });

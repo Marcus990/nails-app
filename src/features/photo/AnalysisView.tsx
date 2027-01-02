@@ -1,11 +1,14 @@
 import { useRouter } from 'expo-router';
-import type { Dispatch } from 'react';
+import { useMemo, type Dispatch } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AppText, Button, LoadingState, Notice, Screen } from '@/components';
 
+import { buildPhotoGuide, type PhotoAnalysis } from '@/photo-analysis';
+
+import { Comparison } from './Comparison';
 import { usePhotoArtist } from './photoArtist';
-import type { PhotoDraft, PhotoDraftAction } from './photoDraft';
+import { DEFAULT_TITLE, type PhotoDraft, type PhotoDraftAction } from './photoDraft';
 import { useAnalysis, type AnalysisProblem } from './useAnalysis';
 
 type Remedy = 'outlines' | 'photo' | 'retry' | 'faithful';
@@ -62,11 +65,35 @@ type AnalysisViewProps = {
   dispatch: Dispatch<PhotoDraftAction>;
 };
 
+type DrawingProgressProps = { draft: PhotoDraft; soFar: PhotoAnalysis | undefined };
+
+/** The nails from the photo, with each drawing below it as soon as it is finished. */
+function DrawingProgress({ draft, soFar }: DrawingProgressProps) {
+  const { id, shape, length, frames } = draft;
+  const guide = useMemo(
+    () =>
+      soFar
+        ? buildPhotoGuide({ analysis: soFar, id, title: DEFAULT_TITLE, shape, length })
+        : { shape, length, swatches: [], nails: [] },
+    [soFar, id, shape, length],
+  );
+  return (
+    <>
+      <Comparison draft={draft} guide={guide} />
+      <AppText tone="muted" style={styles.centered} accessibilityLiveRegion="polite">
+        {soFar
+          ? `${soFar.nails.length} of ${frames.length} nails are ready.`
+          : 'An AI is redrawing your nails. This can take a minute.'}
+      </AppText>
+    </>
+  );
+}
+
 /** Reads the colours from the photo. Going back or cancelling keeps the outlines. */
 export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
   const router = useRouter();
   const artist = usePhotoArtist();
-  const { problem, retry } = useAnalysis(draft, dispatch);
+  const { problem, soFar, retry } = useAnalysis(draft, dispatch);
   const backToOutlines = () => router.dismissTo('/photo/mark');
   const backToFaithful = () => dispatch({ type: 'levelChosen', level: 'faithful' });
 
@@ -101,11 +128,13 @@ export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
       footer={<Button label="Cancel" variant="secondary" onPress={cancel} />}
     >
       <LoadingState label={isEasier ? 'Drawing an easier version' : 'Finding the colours'} />
-      <AppText tone="muted" style={styles.centered}>
-        {artist
-          ? 'An AI is redrawing your nails. This can take a minute or two.'
-          : 'Finding the colours and shapes. This can take a few seconds.'}
-      </AppText>
+      {artist ? (
+        <DrawingProgress draft={draft} soFar={soFar} />
+      ) : (
+        <AppText tone="muted" style={styles.centered}>
+          Finding the colours and shapes. This can take a few seconds.
+        </AppText>
+      )}
     </Screen>
   );
 }

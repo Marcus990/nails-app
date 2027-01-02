@@ -447,6 +447,24 @@ describe('a photo redrawn by an artist', () => {
     expect(set!.guide.nails[0]?.layers.map(({ mark }) => mark.kind)).toEqual(['fill', 'stroke']);
   });
 
+  it('shows each nail as soon as it is drawn', async () => {
+    let finish = () => {};
+    await openWith(async (request) => {
+      const answer = await drawn(request);
+      request.onProgress?.({ ...answer, nails: answer.nails.slice(0, 1) });
+      await new Promise<void>((resolve) => (finish = resolve));
+      return answer;
+    });
+    await press('Choose a photo');
+    await findHeader('Mark the nails');
+    await press('Find the colours');
+    expect(await screen.findByText('1 of 4 nails are ready.')).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(/nail as drawn$/)).toHaveLength(1);
+    expect(screen.getAllByLabelText(/nail not drawn yet$/)).toHaveLength(3);
+    await act(async () => finish());
+    expect(await screen.findByText(/draft to check/)).toBeOnTheScreen();
+  });
+
   it('says so when the phone had to do it, and can ask again', async () => {
     const redraw = jest.fn(drawn).mockRejectedValueOnce(new Error('offline'));
     await openWith(redraw);

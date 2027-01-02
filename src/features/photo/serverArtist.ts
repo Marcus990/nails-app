@@ -1,27 +1,19 @@
-import { ImageFormat, Skia, type SkImage } from '@shopify/react-native-skia';
+import { Skia, type SkImage } from '@shopify/react-native-skia';
 
 import {
   artistNamed,
-  CHECKING_PATH,
-  DRAWING_PATH,
   FINDING_PATH,
   MAX_PHOTO_SIDE,
   type ArtistName,
-  type CheckingRequest,
-  type DrawingRequest,
   type FindingRequest,
-  type NailPicture,
-  type Picture,
 } from '@/drawing-service';
-import { isRecord } from '@/domain/guards';
-import { parseNailDrawing, type NailFrame, type PreparedPhoto } from '@/photo-analysis';
+import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
-import { drawDrawnNail } from './drawnNail';
 import { drawNailCutout } from './nailCutout';
 import type { PhotoArtist } from './photoArtist';
+import { redrawNails } from './redrawNails';
+import { toPicture } from './toPicture';
 import { drawSmallPhoto } from './smallPhoto';
-
-const JPEG_QUALITY = 90;
 
 const isInPhoto = ({ center: { x, y } }: NailFrame) => x >= 0 && x <= 1 && y >= 0 && y <= 1;
 
@@ -36,17 +28,7 @@ async function withImage<T>(photo: PreparedPhoto, read: (image: SkImage) => T): 
   }
 }
 
-const toPicture = (image: SkImage): Picture => ({
-  image: image.encodeToBase64(ImageFormat.JPEG, JPEG_QUALITY),
-  width: image.width(),
-  height: image.height(),
-});
-
-async function post(
-  path: string,
-  request: DrawingRequest | CheckingRequest | FindingRequest,
-  signal: AbortSignal,
-): Promise<unknown> {
+async function post(path: string, request: object, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -55,38 +37,6 @@ async function post(
   });
   if (!response.ok) throw new Error(`The drawing service answered ${response.status}`);
   return response.json();
-}
-
-/** The nails beside how they were drawn. Undefined when the answer is no drawing of all of them. */
-function compareNails(
-  answer: unknown,
-  nails: readonly NailPicture[],
-): Pick<CheckingRequest, 'nails' | 'drawing'> | undefined {
-  const drawing = parseNailDrawing(answer);
-  if (!drawing || !isRecord(answer)) return undefined;
-  const compared = nails.flatMap((nail) => {
-    const drawn = drawing.nails.find(({ finger }) => finger === nail.finger);
-    if (!drawn) return [];
-    return [{ ...nail, drawn: toPicture(drawDrawnNail(Skia, drawn, drawing.colors, nail)).image }];
-  });
-  return compared.length === nails.length ? { nails: compared, drawing: answer } : undefined;
-}
-
-/**
- * Lets the artist look at its own drawing and correct it. Any model now and then draws something
- * that looks wrong. Without a usable correction the first drawing stands.
- */
-async function correct(
-  answer: unknown,
-  { level, nails }: DrawingRequest,
-  signal: AbortSignal,
-): Promise<unknown> {
-  const comparison = compareNails(answer, nails);
-  if (!comparison) return answer;
-  const corrected = await post(CHECKING_PATH, { level, ...comparison }, signal).catch(
-    () => undefined,
-  );
-  return parseNailDrawing(corrected) ? corrected : answer;
 }
 
 /** What each company may do with the pictures, by its terms. Check them before changing this. */
@@ -107,10 +57,11 @@ export const createServerArtist = (name: ArtistName): PhotoArtist => ({
     const small = await withImage(photo, (image) =>
       toPicture(drawSmallPhoto(Skia, image, MAX_PHOTO_SIDE)),
     );
-    return post(FINDING_PATH, { photo: small }, signal);
+    const request: FindingRequest = { photo: small };
+    return post(FINDING_PATH, request, signal);
   },
 
-  async redraw({ photo, frames, level }, signal) {
+  async redraw({ photo, frames, level, onProgress }, signal) {
     // The analysis on the phone explains this to the user, so there is nothing to ask for.
     if (!frames.every(isInPhoto)) throw new Error('A nail is outside the photo');
     const nails = await withImage(photo, (image) =>
@@ -119,8 +70,11 @@ export const createServerArtist = (name: ArtistName): PhotoArtist => ({
         ...toPicture(drawNailCutout(Skia, image, frame)),
       })),
     );
-    const request = { level, nails };
-    return correct(await post(DRAWING_PATH, request, signal), request, signal);
+    return redrawNails((path, request) => post(path, request, signal), {
+      level,
+      nails,
+      onProgress,
+    });
   },
 });
 

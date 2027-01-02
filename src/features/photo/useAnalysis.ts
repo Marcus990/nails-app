@@ -33,13 +33,34 @@ type AnalysisInput = Pick<PhotoDraft, 'photo' | 'frames' | 'shape' | 'detail' | 
 const nextDrawing = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
+/** The nails of an unfinished drawing. Undefined while there is nothing to show. */
+function analyseSoFar(
+  answer: unknown,
+  { frames, shape }: AnalysisInput,
+): PhotoAnalysis | undefined {
+  const drawing = parseNailDrawing(answer);
+  if (!drawing) return undefined;
+  const drawn = frames.filter(({ finger }) => drawing.nails.some((nail) => nail.finger === finger));
+  return drawn.length > 0 ? analyzeDrawing({ drawing, frames: drawn, shape }) : undefined;
+}
+
+type OnProgress = (soFar: PhotoAnalysis) => void;
+
 /** Undefined when the artist gives no usable answer, so that the phone can do the work instead. */
 async function askArtist(
   artist: PhotoArtist,
-  { photo, frames, shape, level }: AnalysisInput,
+  input: AnalysisInput,
   signal: AbortSignal,
+  onProgress: OnProgress,
 ): Promise<PhotoAnalysis | undefined> {
-  const answer = await artist.redraw({ photo, frames, level }, signal).catch(() => undefined);
+  const { photo, frames, shape, level } = input;
+  const showProgress = (unfinished: unknown) => {
+    const soFar = signal.aborted ? undefined : analyseSoFar(unfinished, input);
+    if (soFar) onProgress(soFar);
+  };
+  const answer = await artist
+    .redraw({ photo, frames, level, onProgress: showProgress }, signal)
+    .catch(() => undefined);
   const drawing = parseNailDrawing(answer);
   return drawing && analyzeDrawing({ drawing, frames, shape });
 }
@@ -48,10 +69,11 @@ async function analysePhoto(
   input: AnalysisInput,
   artist: PhotoArtist | undefined,
   signal: AbortSignal,
+  onProgress: OnProgress,
 ): Promise<PhotoAnalysis | undefined> {
   await nextDrawing();
   if (signal.aborted) return undefined;
-  const drawn = artist && (await askArtist(artist, input, signal));
+  const drawn = artist && (await askArtist(artist, input, signal, onProgress));
   if (drawn || signal.aborted) return drawn;
   if (input.level === 'easier') throw new NoEasierVersion();
   const { photo, ...marking } = input;
@@ -66,12 +88,13 @@ export function useAnalysis(
 ) {
   const artist = usePhotoArtist();
   const [problem, setProblem] = useState<AnalysisProblem>();
+  const [soFar, setSoFar] = useState<PhotoAnalysis>();
   const [attempt, setAttempt] = useState(1);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    analysePhoto({ photo, frames, shape, detail, level }, artist, signal)
+    analysePhoto({ photo, frames, shape, detail, level }, artist, signal, setSoFar)
       .then((analysis) => {
         if (analysis && !signal.aborted) dispatch({ type: 'analysed', analysis });
       })
@@ -83,7 +106,8 @@ export function useAnalysis(
 
   const retry = () => {
     setProblem(undefined);
+    setSoFar(undefined);
     setAttempt((current) => current + 1);
   };
-  return { problem, retry };
+  return { problem, soFar, retry };
 }
