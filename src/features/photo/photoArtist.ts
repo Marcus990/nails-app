@@ -15,8 +15,9 @@ export type PhotoArtist = {
    */
   findNails: (photo: PreparedPhoto, signal: AbortSignal) => Promise<unknown>;
   /**
-   * Redraws the framed nails, like the photo or easier to paint. Resolves to whatever came back: the app checks it with
-   * `parseNailDrawing`. Rejects when there is no answer.
+   * Redraws the framed nails, like the photo or easier to paint, and looks the result over.
+   * Resolves to whatever came back: the app reads it with `parseNailDrawing`. Rejects when there
+   * is no answer.
    */
   redraw: (
     request: { photo: PreparedPhoto; frames: readonly NailFrame[]; level: DrawingLevel },

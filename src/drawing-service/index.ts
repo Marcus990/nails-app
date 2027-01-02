@@ -1,8 +1,9 @@
-import { arrayOf, isNumber, isString, oneOf, shapeOf, type Guard } from '@/domain/guards';
+import { arrayOf, isNumber, isRecord, isString, oneOf, shapeOf, type Guard } from '@/domain/guards';
 import { FINGERS, type Finger } from '@/domain/types';
 
-/** Where the app asks. The route files are `drawing+api.ts` and `nails+api.ts` in `src/app/api`. */
+/** Where the app asks. Each path has a route file in `src/app/api`. */
 export const DRAWING_PATH = '/api/drawing';
+export const CHECKING_PATH = '/api/check';
 export const FINDING_PATH = '/api/nails';
 
 /**
@@ -34,11 +35,23 @@ export type DrawingLevel = (typeof DRAWING_LEVELS)[number];
 /** Each nail has its own picture, because models shrink a picture to a fixed size. */
 export type DrawingRequest = { level: DrawingLevel; nails: NailPicture[] };
 
+/** A nail in the photo, and a picture of the same size of how it was drawn. */
+export type NailComparison = NailPicture & { drawn: string };
+
+/** To correct a drawing, a model has to see what it looks like. `drawing` is as the service gave it. */
+export type CheckingRequest = {
+  level: DrawingLevel;
+  nails: NailComparison[];
+  drawing: Record<string, unknown>;
+};
+
 /** To find nails, a model has to see the whole photo. */
 export type FindingRequest = { photo: Picture };
 
 /** Base64 characters. A nail needs about a tenth of this; it keeps whole photos out. */
 export const MAX_IMAGE_LENGTH = 500_000;
+/** Characters of JSON. The most detailed drawing in a test needed about a fifth of this. */
+export const MAX_DRAWING_LENGTH = 100_000;
 /** A detailed photo of `MAX_PHOTO_SIDE` needs about a third of this. */
 export const MAX_PHOTO_LENGTH = 2_000_000;
 /** Pixels on the longest side of a photo. Claude placed outlines well at this size in a test. */
@@ -51,21 +64,36 @@ const imageUpTo =
     isString(value) && value.length <= length && BASE64.test(value);
 const isLength: Guard<number> = (value): value is number => isNumber(value) && value > 0;
 const size = { width: isLength, height: isLength };
-const isNailPicture = shapeOf<NailPicture>({
+const nailPicture = {
   finger: oneOf(FINGERS),
   image: imageUpTo(MAX_IMAGE_LENGTH),
   ...size,
+};
+const isNailPicture = shapeOf<NailPicture>(nailPicture);
+const isNailComparison = shapeOf<NailComparison>({
+  ...nailPicture,
+  drawn: imageUpTo(MAX_IMAGE_LENGTH),
 });
 
 /** One to five nails, each of a different finger. */
-const isHand: Guard<NailPicture[]> = (value): value is NailPicture[] =>
-  arrayOf(isNailPicture)(value) &&
-  value.length > 0 &&
-  new Set(value.map(({ finger }) => finger)).size === value.length;
+const handOf =
+  <T extends { finger: Finger }>(isNail: Guard<T>): Guard<T[]> =>
+  (value): value is T[] =>
+    arrayOf(isNail)(value) &&
+    value.length > 0 &&
+    new Set(value.map(({ finger }) => finger)).size === value.length;
+
+const isSmallRecord: Guard<Record<string, unknown>> = (value): value is Record<string, unknown> =>
+  isRecord(value) && JSON.stringify(value).length <= MAX_DRAWING_LENGTH;
 
 export const isDrawingRequest = shapeOf<DrawingRequest>({
   level: oneOf(DRAWING_LEVELS),
-  nails: isHand,
+  nails: handOf(isNailPicture),
+});
+export const isCheckingRequest = shapeOf<CheckingRequest>({
+  level: oneOf(DRAWING_LEVELS),
+  nails: handOf(isNailComparison),
+  drawing: isSmallRecord,
 });
 export const isFindingRequest = shapeOf<FindingRequest>({
   photo: shapeOf<Picture>({ image: imageUpTo(MAX_PHOTO_LENGTH), ...size }),

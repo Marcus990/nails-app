@@ -2,16 +2,21 @@ import { ImageFormat, Skia, type SkImage } from '@shopify/react-native-skia';
 
 import {
   artistNamed,
+  CHECKING_PATH,
   DRAWING_PATH,
   FINDING_PATH,
   MAX_PHOTO_SIDE,
   type ArtistName,
+  type CheckingRequest,
   type DrawingRequest,
   type FindingRequest,
+  type NailPicture,
   type Picture,
 } from '@/drawing-service';
-import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
+import { isRecord } from '@/domain/guards';
+import { parseNailDrawing, type NailFrame, type PreparedPhoto } from '@/photo-analysis';
 
+import { drawDrawnNail } from './drawnNail';
 import { drawNailCutout } from './nailCutout';
 import type { PhotoArtist } from './photoArtist';
 import { drawSmallPhoto } from './smallPhoto';
@@ -39,7 +44,7 @@ const toPicture = (image: SkImage): Picture => ({
 
 async function post(
   path: string,
-  request: DrawingRequest | FindingRequest,
+  request: DrawingRequest | CheckingRequest | FindingRequest,
   signal: AbortSignal,
 ): Promise<unknown> {
   const response = await fetch(path, {
@@ -50,6 +55,38 @@ async function post(
   });
   if (!response.ok) throw new Error(`The drawing service answered ${response.status}`);
   return response.json();
+}
+
+/** The nails beside how they were drawn. Undefined when the answer is no drawing of all of them. */
+function compareNails(
+  answer: unknown,
+  nails: readonly NailPicture[],
+): Pick<CheckingRequest, 'nails' | 'drawing'> | undefined {
+  const drawing = parseNailDrawing(answer);
+  if (!drawing || !isRecord(answer)) return undefined;
+  const compared = nails.flatMap((nail) => {
+    const drawn = drawing.nails.find(({ finger }) => finger === nail.finger);
+    if (!drawn) return [];
+    return [{ ...nail, drawn: toPicture(drawDrawnNail(Skia, drawn, drawing.colors, nail)).image }];
+  });
+  return compared.length === nails.length ? { nails: compared, drawing: answer } : undefined;
+}
+
+/**
+ * Lets the artist look at its own drawing and correct it. Any model now and then draws something
+ * that looks wrong. Without a usable correction the first drawing stands.
+ */
+async function correct(
+  answer: unknown,
+  { level, nails }: DrawingRequest,
+  signal: AbortSignal,
+): Promise<unknown> {
+  const comparison = compareNails(answer, nails);
+  if (!comparison) return answer;
+  const corrected = await post(CHECKING_PATH, { level, ...comparison }, signal).catch(
+    () => undefined,
+  );
+  return parseNailDrawing(corrected) ? corrected : answer;
 }
 
 /** What each company may do with the pictures, by its terms. Check them before changing this. */
@@ -82,7 +119,8 @@ export const createServerArtist = (name: ArtistName): PhotoArtist => ({
         ...toPicture(drawNailCutout(Skia, image, frame)),
       })),
     );
-    return post(DRAWING_PATH, { level, nails }, signal);
+    const request = { level, nails };
+    return correct(await post(DRAWING_PATH, request, signal), request, signal);
   },
 });
 
