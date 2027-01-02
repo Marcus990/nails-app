@@ -51,8 +51,8 @@ small server route, because the model's key must not be in the app.
   If that check fails, the first drawing stands.
 - An easier version of a design is a drawing of its own (`DrawingLevel`), asked for only when someone wants it. Leaving
   shapes out of the full drawing was tried first: it left gaps and saved little time.
-- The shared picture (`features/set/share`) is always drawn with the fonts in `assets/fonts`, so it looks the
-  same on every phone and can be checked in tests.
+- The shared picture (`features/set/share`) is always drawn in the light colours and with the fonts of the app, which
+  Skia loads itself, so it looks the same on every phone and can be checked in tests.
 - Step text refers to colours by swatch id in braces, such as "Add the {cherry} tips". Pass it through `stepText`
   before showing or speaking it, so it follows a colour that was changed.
 - Saved data has a version. To change its shape, raise the version in its `src/library` document and add

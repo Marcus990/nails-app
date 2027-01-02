@@ -1,14 +1,9 @@
-import {
-  FontWeight,
-  type Skia,
-  type SkParagraph,
-  type SkTypefaceFontProvider,
-} from '@shopify/react-native-skia';
+import type { Skia, SkParagraph, SkTypefaceFontProvider } from '@shopify/react-native-skia';
 
 import type { Guide } from '@/domain/types';
-import { lightColors } from '@/theme';
+import { fontFamilies, lightColors } from '@/theme';
 
-import { SHARE_FONT_FAMILY } from './shareFonts';
+import type { ShareFont } from './shareFonts';
 import { CONTENT_WIDTH, SWATCH_NAME_WIDTH } from './shareImageLayout';
 
 const WORDMARK = 'Coat by Coat';
@@ -18,9 +13,8 @@ export const MAX_SHARED_COLOURS = 8;
 type TextStyle = {
   size: number;
   lineHeight: number;
-  weight: FontWeight;
+  font: ShareFont;
   color: string;
-  letterSpacing?: number;
   maxLines?: number;
   width: number;
 };
@@ -32,16 +26,15 @@ const styles = {
   title: {
     size: TITLE_SIZES[0],
     lineHeight: 1.05,
-    weight: FontWeight.ExtraBold,
+    font: fontFamilies.display,
     color: lightColors.text,
-    letterSpacing: -2,
     maxLines: 2,
     width: CONTENT_WIDTH,
   },
   swatch: {
     size: 38,
     lineHeight: 1.2,
-    weight: FontWeight.SemiBold,
+    font: fontFamilies.strong,
     color: lightColors.text,
     maxLines: 1,
     width: SWATCH_NAME_WIDTH,
@@ -49,7 +42,7 @@ const styles = {
   wordmark: {
     size: 34,
     lineHeight: 1.2,
-    weight: FontWeight.SemiBold,
+    font: fontFamilies.strong,
     color: lightColors.textMuted,
     maxLines: 1,
     width: CONTENT_WIDTH,
@@ -87,11 +80,9 @@ export function shareImageText(
       fonts,
     )
       .pushStyle({
-        fontFamilies: [SHARE_FONT_FAMILY],
+        fontFamilies: [style.font],
         fontSize: style.size,
-        fontStyle: { weight: style.weight },
         heightMultiplier: style.lineHeight,
-        letterSpacing: style.letterSpacing ?? 0,
         color: skia.Color(style.color),
       })
       .addText(text)

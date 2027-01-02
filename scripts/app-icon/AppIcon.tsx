@@ -6,13 +6,15 @@ import { darkColors, lightColors } from '@/theme';
 /** Colours of the three coats, bottom coat first, and of the ground of the icon. */
 type Palette = { coats: readonly [string, string, string]; ground: string };
 
+const COOL_COAT = '#7C9FC2';
+
 export const PALETTES = {
   light: {
-    coats: ['#A99BD0', lightColors.text, lightColors.accent],
-    ground: lightColors.surfaceStrong,
+    coats: [COOL_COAT, lightColors.highlight, lightColors.feature],
+    ground: lightColors.background,
   },
   dark: {
-    coats: ['#7E6BB0', lightColors.surfaceStrong, '#D81E5B'],
+    coats: [COOL_COAT, lightColors.background, lightColors.highlight],
     ground: darkColors.background,
   },
   /** Greys that iOS colours itself when the Home Screen is tinted. */

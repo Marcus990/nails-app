@@ -38,10 +38,10 @@
         {
           "image": "./assets/launch.png",
           "imageWidth": 200,
-          "backgroundColor": "#F4F3F8",
+          "backgroundColor": "#CFE2F3",
           "dark": {
             "image": "./assets/launch-dark.png",
-            "backgroundColor": "#140D1F"
+            "backgroundColor": "#22040C"
           }
         }
       ],
