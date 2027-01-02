@@ -7,7 +7,7 @@ describe('navigation', () => {
   it('opens on the Discover tab', async () => {
     await renderRouter(APP_DIR);
     expect(screen).toHavePathname('/');
-    expect(screen.getByRole('header', { name: 'Discover' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'More to paint' })).toBeOnTheScreen();
   });
 
   it.each([

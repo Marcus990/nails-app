@@ -12,6 +12,7 @@ export { LinkRow, type LinkRowProps } from './LinkRow';
 export { ListScreen, type ListScreenProps } from './ListScreen';
 export { LoadingState, type LoadingStateProps } from './LoadingState';
 export { Notice, type NoticeProps } from './Notice';
+export { pressedStyle } from './pressedStyle';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { Screen, type ScreenProps } from './Screen';
 export { SwatchDot, type SwatchDotProps } from './SwatchDot';
