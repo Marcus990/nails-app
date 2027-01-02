@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { getGuide } from '@/catalogue';
-import { AppText, Button, fullBleed, Notice, Screen } from '@/components';
+import { AppText, Button, fullBleed, LinkRow, Notice, Screen } from '@/components';
 import { CroppedNails } from '@/nail-art';
-import { spacing, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
-import { usePhotoArtist } from './photoArtist';
+import { ON_PHONE_ONLY, usePhotoArtist } from './photoArtist';
 import { usePhotoDraft } from './PhotoDraftProvider';
 import { usePhotoSource, type PhotoSourceProblem } from './usePhotoSource';
 
@@ -18,7 +18,7 @@ const problemMessages: Record<PhotoSourceProblem, string> = {
   unreadable: 'This photo could not be read. Try another one.',
 };
 
-const PICTURE_HEIGHT = 200;
+const PICTURE_HEIGHT = 260;
 const exampleGuide = getGuide('strawberry-fields');
 
 const openSettings = { label: 'Open Settings', onPress: () => void Linking.openSettings() };
@@ -63,7 +63,7 @@ export function PhotoScreen() {
         </View>
       )}
       <AppText variant="title">Copy nails you love</AppText>
-      <AppText>Pick a photo and get its colours, painting steps and outlines in life size.</AppText>
+      <AppText>Pick a photo. Get the colours and steps.</AppText>
       {problem && (
         <Notice
           tone="problem"
@@ -73,31 +73,16 @@ export function PhotoScreen() {
       )}
       {isUnfinished && (
         <Notice
-          message="Your last photo is still here. Another photo replaces it."
-          actions={[{ label: 'Continue with it', onPress: () => router.navigate('/photo/mark') }]}
+          message="You have an unfinished photo."
+          actions={[{ label: 'Continue', onPress: () => router.navigate('/photo/mark') }]}
         />
       )}
-      <Advice title="Your photo">{artist?.photoUse ?? 'The photo stays on your phone.'}</Advice>
-      <Advice title="Works well">
-        One hand, photographed straight on in even light. Flat painted designs with clear edges.
-      </Advice>
-      <Advice title="Hard to read">
-        Strong glitter, chrome, 3D gems, blur and bright reflections.
-      </Advice>
-      <Advice title="Someone else’s design">
-        If another artist made the design, keep your copy for your own practice.
-      </Advice>
+      <View>
+        <AppText variant="caption" tone="muted">
+          {(artist?.photoUse ?? ON_PHONE_ONLY).summary}
+        </AppText>
+        <LinkRow title="Photo tips and privacy" onPress={() => router.navigate('/photo/tips')} />
+      </View>
     </Screen>
   );
 }
-
-function Advice({ title, children }: { title: string; children: string }) {
-  return (
-    <View style={styles.advice}>
-      <AppText variant="heading">{title}</AppText>
-      <AppText tone="muted">{children}</AppText>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({ advice: { gap: spacing.xs } });

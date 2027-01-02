@@ -80,9 +80,7 @@ function GuideDetails({ guide }: { guide: Guide }) {
         <ToolsNeeded steps={steps} />
         <View style={styles.steps}>
           <AppText variant="heading">Steps</AppText>
-          <AppText tone="muted">
-            Tap a step to see the set at that point. Tap it again to see the finished set.
-          </AppText>
+          <AppText tone="muted">Tap a step to preview it.</AppText>
           <StepList
             steps={steps}
             swatches={swatches}

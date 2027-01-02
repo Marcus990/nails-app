@@ -86,8 +86,7 @@ function ColourActions({ others, onRemove, onMerge }: ColourActionsProps) {
   return (
     <View style={styles.actions}>
       <AppText tone="muted">
-        Remove it if it is skin, a shadow or a reflection: the colours around it fill the gap. Merge
-        it if it is the same polish as another colour.
+        Not a polish? Remove it. Same polish as another colour? Merge them.
       </AppText>
       <Button label="Remove this colour" variant="secondary" onPress={onRemove} />
       <ChipGroup<PaletteColor | undefined>

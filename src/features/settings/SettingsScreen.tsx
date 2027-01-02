@@ -66,12 +66,11 @@ function SettingsForm({
           value={polishSystem}
           onChange={(value) => updateSettings({ polishSystem: value })}
         />
-        <AppText tone="muted">Gel is cured under a lamp. Regular polish dries in the air.</AppText>
+        <AppText tone="muted">Gel needs a lamp. Regular dries in the air.</AppText>
       </Section>
       <Section title="Nail sizes">
         <AppText tone="muted">
-          Measure each nail or tip flat across its widest part, not over the curve. Sizes vary
-          between brands, so use a preset as a start and adjust it.
+          Start from a size, then adjust. Measure flat across the widest part.
         </AppText>
         <ChipGroup
           label="Preset"

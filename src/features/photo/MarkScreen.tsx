@@ -20,9 +20,8 @@ import { useNailSearch } from './useNailSearch';
 
 const TITLE = 'Mark the nails';
 const PLACE_OUTLINES =
-  'Drag an outline onto each nail, tip to tip, then turn and resize it with the round handles. Keep it just inside the edge, so that no skin is read as polish.';
-const CHECK_OUTLINES =
-  'An AI placed these outlines. Check each one: drag it into place, and turn or resize it with the round handles. It should end just inside the edge of the nail, with its turning handle at the tip.';
+  'Drag an outline onto each nail. Use the round handles to turn and resize it.';
+const CHECK_OUTLINES = 'Is there an outline on every nail? Drag any that looks off.';
 /** Of the window, which leaves room for the controls below the photo. */
 const STAGE_HEIGHT = 0.42;
 
@@ -45,7 +44,6 @@ function MarkSteps({ draft, dispatch }: MarkStepsProps) {
     return <MarkTool draft={draft} dispatch={dispatch} width={width} height={height} />;
   return (
     <SearchView
-      title={TITLE}
       photo={draft.photo}
       size={{ width, height }}
       onSkip={() => dispatch({ type: 'searchChanged', search: 'closed' })}
@@ -59,6 +57,8 @@ function MarkTool({ draft, dispatch, width, height }: MarkToolProps) {
   const { photo, search, frames, selectedFrameId, shape, length } = draft;
   const router = useRouter();
   const [zoomed, setZoomed] = useState(false);
+  // Outlines that the artist placed are mostly right, so the exact controls wait until asked for.
+  const [isAdjusting, setIsAdjusting] = useState(search !== 'found');
 
   const selected = frames.find(({ id }) => id === selectedFrameId);
   const focus = zoomed ? selected?.center : undefined;
@@ -82,23 +82,25 @@ function MarkTool({ draft, dispatch, width, height }: MarkToolProps) {
             onSelect={(frameId) => dispatch({ type: 'frameSelected', frameId })}
             onChange={changeFrame}
           />
-          <Button
-            label={zoomed ? 'Show the whole photo' : 'Zoom in on this nail'}
-            variant="secondary"
-            onPress={() => setZoomed(!zoomed)}
-          />
+          {isAdjusting && (
+            <Button
+              label={zoomed ? 'Show the whole photo' : 'Zoom in on this nail'}
+              variant="secondary"
+              onPress={() => setZoomed(!zoomed)}
+            />
+          )}
         </>
       }
-      footer={<Button label="Find the colours" onPress={() => router.navigate('/photo/check')} />}
+      footer={<Button label="Get my steps" onPress={() => router.navigate('/photo/check')} />}
     >
       {/* Swiping back from the left edge would get in the way of dragging a nail there. */}
       <Stack.Screen options={{ gestureEnabled: false }} />
       <View style={styles.intro}>
-        <AppText variant="display">{TITLE}</AppText>
+        <AppText variant="display">{search === 'found' ? 'Nails found' : TITLE}</AppText>
         {search === 'failed' && (
           <Notice
             tone="problem"
-            message="The AI could not find the nails. Try again, or place the outlines yourself."
+            message="We could not find the nails. Try again, or mark them yourself."
             actions={[
               {
                 label: 'Find the nails again',
@@ -109,7 +111,7 @@ function MarkTool({ draft, dispatch, width, height }: MarkToolProps) {
         )}
         <AppText tone="muted">{search === 'found' ? CHECK_OUTLINES : PLACE_OUTLINES}</AppText>
       </View>
-      {selected && (
+      {isAdjusting && selected && (
         <View style={styles.section}>
           <AppText variant="title">{`${fingerNames[selected.finger]} nail`}</AppText>
           <ChipGroup
@@ -118,9 +120,6 @@ function MarkTool({ draft, dispatch, width, height }: MarkToolProps) {
             value={selected.finger}
             onChange={(finger) => dispatch({ type: 'fingerChosen', frameId: selected.id, finger })}
           />
-          <AppText variant="caption" tone="muted">
-            A finger that is already marked swaps places with this one.
-          </AppText>
           <FrameControls frame={selected} stage={stage} onChange={changeFrame} />
           <Button
             label="Remove this nail"
@@ -131,19 +130,29 @@ function MarkTool({ draft, dispatch, width, height }: MarkToolProps) {
         </View>
       )}
       <View style={styles.section}>
-        <AppText variant="title">All nails</AppText>
-        <Button
-          label="Add a nail"
-          variant="secondary"
-          disabled={frames.length === FINGERS.length}
-          onPress={() => dispatch({ type: 'frameAdded' })}
-        />
-        <Button
-          label="Reverse the finger order"
-          variant="secondary"
-          disabled={frames.length === 1}
-          onPress={() => dispatch({ type: 'fingersReversed' })}
-        />
+        {isAdjusting ? (
+          <>
+            <AppText variant="title">All nails</AppText>
+            <Button
+              label="Add a nail"
+              variant="secondary"
+              disabled={frames.length === FINGERS.length}
+              onPress={() => dispatch({ type: 'frameAdded' })}
+            />
+            <Button
+              label="Reverse the finger order"
+              variant="secondary"
+              disabled={frames.length === 1}
+              onPress={() => dispatch({ type: 'fingersReversed' })}
+            />
+          </>
+        ) : (
+          <Button
+            label="Fix the outlines"
+            variant="secondary"
+            onPress={() => setIsAdjusting(true)}
+          />
+        )}
         <ChipGroup
           label="Shape"
           options={shapes}

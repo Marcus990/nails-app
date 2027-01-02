@@ -38,12 +38,9 @@ const modes: { value: TraceMode; label: string }[] = [
 
 /** Asks for a check of the screen size. A measured screen needs none. */
 const scaleMessages: Partial<Record<CalibrationStatus, string>> = {
-  known:
-    'The size is set for this phone model, but not measured. Check it with a bank card before you trace.',
-  estimated:
-    'We do not know this phone’s screen, so the size is a guess. Check it with a bank card before you trace.',
-  outdated:
-    'Your saved screen size does not match this screen, so it is not used. Check it again with a bank card.',
+  known: 'Not measured on your phone yet. Check the size with a bank card before you trace.',
+  estimated: 'The size is a guess on this phone. Check it with a bank card before you trace.',
+  outdated: 'Your saved size is for another screen. Check it again with a bank card.',
 };
 
 export function TraceControls({

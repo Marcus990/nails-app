@@ -9,7 +9,7 @@ import { pressedStyle } from './pressedStyle';
 export type LinkRowProps = {
   title: string;
   /** What is behind the link, in a few words. */
-  detail: string;
+  detail?: string;
   onPress: () => void;
 };
 
@@ -30,7 +30,7 @@ export function LinkRow({ title, detail, onPress }: LinkRowProps) {
     >
       <View style={styles.text}>
         <AppText variant="label">{title}</AppText>
-        <AppText tone="muted">{detail}</AppText>
+        {detail && <AppText tone="muted">{detail}</AppText>}
       </View>
       <Icon name="next" color={colors.text} />
     </Pressable>

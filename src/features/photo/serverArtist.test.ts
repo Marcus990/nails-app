@@ -153,7 +153,15 @@ describe('serverArtist', () => {
     ['claude', /all of it is sent to Anthropic/],
     ['claude-code', /sent to Anthropic through Claude Code/],
   ] as const)('says which company gets the pictures with %s', (name, company) => {
-    expect(createServerArtist(name).photoUse).toMatch(company);
+    expect(createServerArtist(name).photoUse.detail).toMatch(company);
+  });
+
+  it.each([
+    ['gemini', /Google/],
+    ['claude', /Anthropic/],
+    ['claude-code', /Anthropic/],
+  ] as const)('names the company in the short line too with %s', (name, company) => {
+    expect(createServerArtist(name).photoUse.summary).toMatch(company);
   });
 
   it('is off unless it is turned on', () => {

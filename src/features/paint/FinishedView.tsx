@@ -39,9 +39,7 @@ export function FinishedView({ set, onBack, children }: FinishedViewProps) {
         accessibilityLabel={`Your finished set, ${set.guide.title}`}
       />
       <AppText variant="heading">{set.guide.title}</AppText>
-      <AppText tone="muted">
-        Every step is painted. Let the last coat set fully before you wear your nails.
-      </AppText>
+      <AppText tone="muted">Let the last coat set fully before you show them off.</AppText>
       {children}
       <Button label="Back to the last step" variant="quiet" onPress={onBack} />
     </Screen>

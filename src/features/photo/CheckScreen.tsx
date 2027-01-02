@@ -4,7 +4,7 @@ import { usePhotoDraft } from './PhotoDraftProvider';
 import { PhotoNeeded } from './PhotoNeeded';
 import { ResultView } from './ResultView';
 
-const TITLE = 'Check the draft';
+const TITLE = 'Your nails';
 
 export function CheckScreen() {
   const { draft, dispatch } = usePhotoDraft();

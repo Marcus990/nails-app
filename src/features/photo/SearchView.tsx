@@ -4,7 +4,6 @@ import { AppText, Button, LoadingState, Screen } from '@/components';
 import type { PreparedPhoto } from '@/photo-analysis';
 
 type SearchViewProps = {
-  title: string;
   photo: PreparedPhoto;
   /** The space that the photo also has once the nails are marked, so that it stays in place. */
   size: { width: number; height: number };
@@ -12,10 +11,10 @@ type SearchViewProps = {
 };
 
 /** Shown while the artist finds the nails. Nobody has to wait for it. */
-export function SearchView({ title, photo, size, onSkip }: SearchViewProps) {
+export function SearchView({ photo, size, onSkip }: SearchViewProps) {
   return (
     <Screen
-      title={title}
+      title="Finding your nails"
       scroll
       pinned={
         <Image
@@ -31,7 +30,7 @@ export function SearchView({ title, photo, size, onSkip }: SearchViewProps) {
     >
       <LoadingState label="Finding the nails" />
       <AppText tone="muted" style={styles.centered}>
-        An AI is placing an outline on each nail. This can take up to a minute.
+        This can take up to a minute.
       </AppText>
     </Screen>
   );

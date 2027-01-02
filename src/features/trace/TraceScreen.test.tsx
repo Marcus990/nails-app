@@ -240,9 +240,9 @@ describe('screen size prompt', () => {
   it('can be dismissed', async () => {
     await openTrace({ settings: DEFAULT_SETTINGS });
     await findNail(/^Index/);
-    expect(screen.getByText(/not measured/)).toBeOnTheScreen();
+    expect(screen.getByText(/Not measured on your phone/)).toBeOnTheScreen();
     await press('Not now');
-    expect(screen.queryByText(/not measured/)).toBeNull();
+    expect(screen.queryByText(/Not measured on your phone/)).toBeNull();
   });
 
   it('returns when a saved size was made on another screen, and opens the check', async () => {
@@ -250,7 +250,7 @@ describe('screen size prompt', () => {
       settings: { ...calibrated, calibration: { ...calibration, screenWidthPoints: 320 } },
     });
     await findNail(/^Index/);
-    expect(screen.getByText(/does not match this screen/)).toBeOnTheScreen();
+    expect(screen.getByText(/for another screen/)).toBeOnTheScreen();
     await press('Check size');
     expect(screen).toHavePathname('/calibrate');
   });
