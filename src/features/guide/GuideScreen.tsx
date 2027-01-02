@@ -28,7 +28,7 @@ function GuideNotFound() {
     <Screen title="Guide" scroll>
       <EmptyState
         title="This guide is not here"
-        message="The link may be old or mistyped. All the guides are on the Guides tab."
+        message="The link may be old or mistyped. All the guides are in Discover."
         action={{ label: 'See all guides', onPress: () => router.dismissTo('/') }}
       />
     </Screen>

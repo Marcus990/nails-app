@@ -27,7 +27,7 @@ export function PhotoScreen() {
 
   return (
     <Screen
-      title="From photo"
+      title="Create"
       scroll
       footer={
         <>
