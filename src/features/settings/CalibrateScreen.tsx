@@ -85,8 +85,8 @@ function CardMatch({ calibration, onChange }: CardMatchProps) {
       footer={<Button label="Save screen size" disabled={!result.ok} onPress={save} />}
     >
       <AppText>
-        Hold a bank card upright against the screen, so its short side runs across the phone. Line
-        up its left edge with the left edge of the shape. Then drag the right edge until both match.
+        Hold a bank card upright on the screen, short side across. Line up the left edges, then drag
+        the right edge to match.
       </AppText>
       <View style={styles.outline}>
         <CardOutline width={width} onChange={changeWidth} />
@@ -100,10 +100,7 @@ function CardMatch({ calibration, onChange }: CardMatchProps) {
         onIncrease={width < maxWidth ? () => changeWidth(width + FINE_STEP_POINTS) : undefined}
       />
       {!result.ok && <Notice tone="problem" message={problemMessages[result.reason]} />}
-      <AppText tone="muted">
-        Any bank card works, as they are all the same size. Only the width of this shape is saved:
-        the app does not see or store any card details.
-      </AppText>
+      <AppText tone="muted">Any bank card works. The app never sees or saves its details.</AppText>
       <AppText tone="muted">
         {scaleDescriptions[calibrationStatus({ ...deviceScreen, calibration })]}
       </AppText>

@@ -10,7 +10,7 @@ import {
 import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
 import { drawNailCutout } from './nailCutout';
-import type { PhotoArtist } from './photoArtist';
+import type { PhotoArtist, PhotoUse } from './photoArtist';
 import { redrawNails } from './redrawNails';
 import { toPicture } from './toPicture';
 import { drawSmallPhoto } from './smallPhoto';
@@ -40,13 +40,22 @@ async function post(path: string, request: object, signal: AbortSignal): Promise
 }
 
 /** What each company may do with the pictures, by its terms. Check them before changing this. */
-const photoUses: Record<ArtistName, string> = {
-  gemini:
-    'When you choose a photo, all of it is sent to Google, whose AI finds the nails and redraws them. Google may keep it to improve its products, and people there may see it. Choose one without faces or anything private.',
-  claude:
-    'When you choose a photo, all of it is sent to Anthropic, whose AI finds the nails and redraws them. Anthropic may keep it for about a month to check for misuse. Choose one without faces or anything private.',
-  'claude-code':
-    'This is a test version. When you choose a photo, all of it is sent to Anthropic through Claude Code on the computer that runs this app, and its AI finds the nails and redraws them. The privacy settings of that Claude account apply. Choose one without faces or anything private.',
+const photoUses: Record<ArtistName, PhotoUse> = {
+  gemini: {
+    summary: 'Your photo goes to Google’s AI, and Google may keep it. Leave out faces.',
+    detail:
+      'When you choose a photo, all of it is sent to Google, whose AI finds the nails and redraws them. Google may keep it to improve its products, and people there may see it. Choose one without faces or anything private.',
+  },
+  claude: {
+    summary: 'Your photo goes to Anthropic’s AI. Leave out faces.',
+    detail:
+      'When you choose a photo, all of it is sent to Anthropic, whose AI finds the nails and redraws them. Anthropic may keep it for about a month to check for misuse. Choose one without faces or anything private.',
+  },
+  'claude-code': {
+    summary: 'Your photo goes to Anthropic’s AI. Leave out faces.',
+    detail:
+      'This is a test version. When you choose a photo, all of it is sent to Anthropic through Claude Code on the computer that runs this app, and its AI finds the nails and redraws them. The privacy settings of that Claude account apply. Choose one without faces or anything private.',
+  },
 };
 
 /** Asks the drawing service, which passes the pictures on to the company of this name. */

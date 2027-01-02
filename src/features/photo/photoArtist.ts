@@ -5,10 +5,22 @@ import type { NailFrame, PreparedPhoto } from '@/photo-analysis';
 
 import { configuredArtist } from './serverArtist';
 
+/** What happens to a photo, in words for the user. */
+export type PhotoUse = {
+  /** Who gets the photo, in a line that is always shown before someone chooses one. */
+  summary: string;
+  /** The whole story, one tap away. */
+  detail: string;
+};
+
+export const ON_PHONE_ONLY: PhotoUse = {
+  summary: 'Your photo stays on your phone.',
+  detail: 'Your phone reads the photo by itself. It is not sent anywhere.',
+};
+
 /** Someone who finds and redraws the nails of a photo, for example an AI model. */
 export type PhotoArtist = {
-  /** What happens to the photo, in words for the user. Shown before they choose one. */
-  photoUse: string;
+  photoUse: PhotoUse;
   /**
    * Finds the nails. Resolves to whatever came back: the app checks it with `parseFoundNails`.
    * Rejects when there is no answer.

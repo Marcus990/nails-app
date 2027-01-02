@@ -97,7 +97,7 @@ async function openMarking() {
 
 async function openResult() {
   await openMarking();
-  await press('Find the colours');
+  await press('Get my steps');
   await screen.findByText(/draft to check/, {}, { timeout: 20_000 });
 }
 
@@ -129,11 +129,14 @@ const valueOf = (name: string): string =>
   screen.getByRole('adjustable', { name }).props.accessibilityValue.text;
 
 describe('choosing a photo', () => {
-  it('says what works, that the photo stays here, and whose design it is', async () => {
+  it('says that the photo stays here, with the tips one tap away', async () => {
     await openStart();
-    expect(screen.getByText(/straight on in even light/)).toBeOnTheScreen();
-    expect(screen.getByText(/glitter, chrome/)).toBeOnTheScreen();
-    expect(screen.getByText('The photo stays on your phone.')).toBeOnTheScreen();
+    expect(screen.getByText('Your photo stays on your phone.')).toBeOnTheScreen();
+    await press('Photo tips and privacy');
+    expect(screen).toHavePathname('/photo/tips');
+    expect(screen.getByText(/straight on, in even light/)).toBeOnTheScreen();
+    expect(screen.getByText(/Glitter, chrome/)).toBeOnTheScreen();
+    expect(screen.getByText(/not sent anywhere/)).toBeOnTheScreen();
     expect(screen.getByText(/own practice/)).toBeOnTheScreen();
   });
 
@@ -285,7 +288,7 @@ describe('marking the nails', () => {
     await press('Add a nail');
     await testRouter.back();
     expect(screen).toHavePathname('/photo');
-    await press('Continue with it');
+    await press('Continue');
     expect(button('Thumb nail outline')).toBeSelected();
   });
 
@@ -306,7 +309,7 @@ describe('finding the colours', () => {
     );
     await openMarking();
     await press('Add a nail');
-    await press('Find the colours');
+    await press('Get my steps');
     expect(screen.getByRole('progressbar', { name: 'Finding the colours' })).toBeOnTheScreen();
     await press('Cancel');
     expect(screen).toHavePathname('/photo/mark');
@@ -317,7 +320,7 @@ describe('finding the colours', () => {
   it('explains an outline outside the photo and leads back to it', async () => {
     await openMarking();
     await drag('move', 'Index', -400, 0);
-    await press('Find the colours');
+    await press('Get my steps');
     expect(await screen.findByRole('alert')).toHaveTextContent(/partly outside the photo/);
     await press('Change the outlines');
     expect(screen).toHavePathname('/photo/mark');
@@ -326,7 +329,7 @@ describe('finding the colours', () => {
   it('offers another photo when this one cannot be read', async () => {
     jest.mocked(Skia.Data.fromURI).mockRejectedValue(new Error('gone'));
     await openMarking();
-    await press('Find the colours');
+    await press('Get my steps');
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not be read/);
     await press('Choose another photo');
     expect(screen).toHavePathname('/photo');
@@ -376,8 +379,10 @@ describe('a photo redrawn by an artist', () => {
   });
   const outlines = () => screen.getAllByRole('button', { name: /nail outline$/ });
 
+  const photoUse = { summary: 'The photo is sent to someone.', detail: 'They keep it a month.' };
+
   async function openWith(redraw: PhotoArtist['redraw'], findNails = findsNothing) {
-    const artist = { redraw, findNails, photoUse: 'The photo is sent to someone.' };
+    const artist = { redraw, findNails, photoUse };
     await renderRouter(APP_DIR, {
       initialUrl: '/photo',
       wrapper: ({ children }) => (
@@ -389,7 +394,7 @@ describe('a photo redrawn by an artist', () => {
   async function analyse() {
     await press('Choose a photo');
     await findHeader('Mark the nails');
-    await press('Find the colours');
+    await press('Get my steps');
     await screen.findByText(/draft to check/, {}, { timeout: 20_000 });
   }
 
@@ -397,15 +402,27 @@ describe('a photo redrawn by an artist', () => {
     await openWith(drawn);
     expect(screen.getByText('The photo is sent to someone.')).toBeOnTheScreen();
     expect(screen.queryByText(/stays on your phone/)).not.toBeOnTheScreen();
+    await press('Photo tips and privacy');
+    expect(screen.getByText('They keep it a month.')).toBeOnTheScreen();
   });
 
   it('starts with an outline on each nail that the artist finds', async () => {
     await openWith(drawn, findsThumb);
     await press('Choose a photo');
-    expect(await screen.findByText(/An AI placed these outlines/)).toBeOnTheScreen();
+    expect(await screen.findByText('Nails found')).toBeOnTheScreen();
     expect(outlines()).toHaveLength(1);
     expect(button('Thumb nail outline')).toBeSelected();
     expect(button('Coffin')).toBeSelected();
+  });
+
+  it('keeps the exact controls away until an outline that was found needs fixing', async () => {
+    await openWith(drawn, findsThumb);
+    await press('Choose a photo');
+    await screen.findByText('Nails found');
+    expect(screen.queryByRole('button', { name: 'Remove this nail' })).not.toBeOnTheScreen();
+    await press('Fix the outlines');
+    expect(button('Remove this nail')).toBeOnTheScreen();
+    expect(button('Add a nail')).toBeOnTheScreen();
   });
 
   it('lets the user place the outlines instead of waiting', async () => {
@@ -430,7 +447,7 @@ describe('a photo redrawn by an artist', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not find the nails/);
     expect(outlines()).toHaveLength(4);
     await press('Find the nails again');
-    expect(await screen.findByText(/An AI placed these outlines/)).toBeOnTheScreen();
+    expect(await screen.findByText('Nails found')).toBeOnTheScreen();
     expect(outlines()).toHaveLength(1);
   });
 
@@ -457,7 +474,7 @@ describe('a photo redrawn by an artist', () => {
     });
     await press('Choose a photo');
     await findHeader('Mark the nails');
-    await press('Find the colours');
+    await press('Get my steps');
     expect(await screen.findByText('1 of 4 nails are ready.')).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/nail as drawn$/)).toHaveLength(1);
     expect(screen.getAllByLabelText(/nail not drawn yet$/)).toHaveLength(3);
@@ -469,7 +486,7 @@ describe('a photo redrawn by an artist', () => {
     const redraw = jest.fn(drawn).mockRejectedValueOnce(new Error('offline'));
     await openWith(redraw);
     await analyse();
-    expect(screen.getByText(/could not redraw these nails/)).toBeOnTheScreen();
+    expect(screen.getByText(/your phone did/)).toBeOnTheScreen();
     await press('Ask the AI again');
     expect(await screen.findByRole('button', { name: /^Twig brown, / })).toBeOnTheScreen();
     expect(screen.queryByText(/could not redraw/)).not.toBeOnTheScreen();
@@ -487,7 +504,7 @@ describe('a photo redrawn by an artist', () => {
     await analyse();
     expect(button('Like the photo')).toBeSelected();
     await press('Easier to paint');
-    expect(await screen.findByText(/simpler shapes than the photo/)).toBeOnTheScreen();
+    expect(await screen.findByText(/simpler shapes/)).toBeOnTheScreen();
     expect(button('Easier to paint')).toBeSelected();
     expect(screen.queryByRole('button', { name: /^Twig brown, / })).not.toBeOnTheScreen();
 
@@ -562,7 +579,7 @@ describe('checking the result', () => {
     await userEvent.press(colours()[0]!);
     await press('Remove this colour');
     await testRouter.back();
-    await press('Find the colours');
+    await press('Get my steps');
     expect(colours()).toHaveLength(before - 1);
   });
 
@@ -587,6 +604,6 @@ describe('checking the result', () => {
 
     await testRouter.back();
     expect(screen).toHavePathname('/photo');
-    expect(screen.queryByRole('button', { name: 'Continue with it' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeOnTheScreen();
   });
 });

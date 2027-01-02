@@ -31,7 +31,7 @@ export function SearchView({ title, photo, size, onSkip }: SearchViewProps) {
     >
       <LoadingState label="Finding the nails" />
       <AppText tone="muted" style={styles.centered}>
-        An AI is placing an outline on each nail. This can take up to a minute.
+        This can take up to a minute.
       </AppText>
     </Screen>
   );

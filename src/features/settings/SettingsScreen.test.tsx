@@ -52,7 +52,7 @@ describe('settings', () => {
   it('applies a preset and adjusts one finger', async () => {
     await open('/settings');
     expect(await screen.findByRole('button', { name: 'M' })).toBeSelected();
-    expect(screen.getByText(/flat across its widest part.*vary between brands/)).toBeOnTheScreen();
+    expect(screen.getByText(/flat across the widest part/)).toBeOnTheScreen();
 
     await press('S');
     expect(screen.getByLabelText('Thumb')).toHaveAccessibilityValue({ text: '15 mm' });
@@ -171,7 +171,7 @@ describe('screen size check', () => {
 
   it('says that no card details are seen or stored', async () => {
     await open('/calibrate');
-    expect(await screen.findByText(/does not see or store any card details/)).toBeOnTheScreen();
+    expect(await screen.findByText(/never sees or saves its details/)).toBeOnTheScreen();
   });
 
   it('can be reset', async () => {

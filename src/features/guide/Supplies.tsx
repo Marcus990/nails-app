@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, SwatchDot } from '@/components';
-import { toolNames, toolsForSteps } from '@/domain/labels';
+import { listTools, toolsForSteps } from '@/domain/labels';
 import type { Step, Swatch } from '@/domain/types';
 import { spacing } from '@/theme';
 
@@ -10,7 +10,7 @@ const SWATCH_SIZE = 36;
 export function ColoursNeeded({ swatches }: { swatches: readonly Swatch[] }) {
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Colours you need</AppText>
+      <AppText variant="heading">Colours</AppText>
       <View style={styles.swatches}>
         {swatches.map(({ id, name, hex }) => (
           <View key={id} accessible accessibilityLabel={name} style={styles.swatch}>
@@ -26,12 +26,8 @@ export function ColoursNeeded({ swatches }: { swatches: readonly Swatch[] }) {
 export function ToolsNeeded({ steps }: { steps: readonly Step[] }) {
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Tools you need</AppText>
-      <View>
-        {toolsForSteps(steps).map((tool) => (
-          <AppText key={tool}>{toolNames[tool]}</AppText>
-        ))}
-      </View>
+      <AppText variant="heading">Tools</AppText>
+      <AppText>{listTools(toolsForSteps(steps))}</AppText>
     </View>
   );
 }

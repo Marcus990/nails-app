@@ -38,8 +38,7 @@ describe('GuideScreen', () => {
     expect(screen.getByRole('header', { name: 'Cherry Milk' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Easy, 50 minutes')).toHaveTextContent('Easy, 50 min');
     guide.swatches.forEach(({ name }) => expect(screen.getByText(name)).toBeOnTheScreen());
-    // Once under tools, and once for each step that uses it.
-    expect(screen.getAllByText('Dotting tool')).toHaveLength(3);
+    expect(screen.getByText(/^Polish bottle brush, .*dotting tool/)).toBeOnTheScreen();
     guide.steps.forEach(({ title }) =>
       expect(screen.getByText(stepText(title, guide.swatches))).toBeOnTheScreen(),
     );

@@ -79,7 +79,7 @@ function NoSets() {
   return (
     <EmptyState
       title="No saved sets yet"
-      message="Start a guide or turn a nail photo into steps. Your sets and progress are kept here."
+      message="Pick a design or copy a photo. Your sets will be kept here."
       action={{ label: 'Browse guides', onPress: () => router.navigate('/') }}
       secondaryAction={{ label: 'Use a photo', onPress: () => router.navigate('/photo') }}
     />

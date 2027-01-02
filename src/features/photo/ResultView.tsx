@@ -35,10 +35,8 @@ const levels: readonly { value: DrawingLevel; label: string }[] = [
 
 /** What the user has to look for when they compare the drawing with the photo. */
 const checkingAdvice: Record<DrawingLevel, string> = {
-  faithful:
-    'This is a draft to check, not a perfect copy. Compare each nail with the photo and correct the colours that are wrong.',
-  easier:
-    'This is a draft to check, with fewer and simpler shapes than the photo. Correct the colours that are wrong.',
+  faithful: 'A draft to check, not a perfect copy. Fix any colour that looks off.',
+  easier: 'A draft to check, with simpler shapes. Fix any colour that looks off.',
 };
 
 type ResultViewProps = {
@@ -98,7 +96,7 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
       )}
       {artist && analysis.source === 'traced' && (
         <Notice
-          message="The AI could not redraw these nails, so your phone read the photo by itself. That is less exact."
+          message="The AI could not draw these, so your phone did. That is less exact."
           actions={[
             { label: 'Ask the AI again', onPress: () => dispatch({ type: 'analysisRestarted' }) },
           ]}
@@ -106,7 +104,7 @@ export function ResultView({ title, draft, analysis, dispatch }: ResultViewProps
       )}
       <View style={styles.section}>
         <AppText variant="title">Colours</AppText>
-        <AppText tone="muted">Tap a colour to remove it or merge it into another.</AppText>
+        <AppText tone="muted">Tap a colour to fix it.</AppText>
         <ColourList
           analysis={analysis}
           onChange={(changed) => dispatch({ type: 'coloursChanged', analysis: changed })}

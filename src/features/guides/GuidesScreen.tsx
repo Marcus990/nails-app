@@ -41,7 +41,7 @@ export function GuidesScreen() {
         <>
           <LinkRow
             title="Turn a photo into steps"
-            detail="Any nails you love, with colours and painting steps"
+            detail="Copy any nails you love"
             onPress={() => router.navigate('/photo')}
           />
           <AppText variant="title">More to paint</AppText>
