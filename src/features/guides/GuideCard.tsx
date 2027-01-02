@@ -15,7 +15,7 @@ export type GuideCardProps = { guide: Guide; onOpen: (guideId: string) => void }
 export const GuideCard = memo(function GuideCard({ guide, onOpen }: GuideCardProps) {
   const { id, title, difficulty, minutes } = guide;
   const colors = useTheme();
-  const setWidth = useContentWidth() - 2 * (CARD_PADDING + StyleSheet.hairlineWidth);
+  const setWidth = useContentWidth() - 2 * CARD_PADDING;
   const difficultyName = difficultyNames[difficulty];
 
   return (

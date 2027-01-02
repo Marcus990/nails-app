@@ -14,7 +14,7 @@ type SetCardProps = { set: SavedSet; onOpen: (setId: string) => void };
 /** Memoised, so a change to one set does not redraw the others. */
 export const SetCard = memo(function SetCard({ set, onOpen }: SetCardProps) {
   const colors = useTheme();
-  const nailsWidth = useContentWidth() - 2 * (CARD_PADDING + StyleSheet.hairlineWidth);
+  const nailsWidth = useContentWidth() - 2 * CARD_PADDING;
   const painted = useMemo(() => paintedSoFar(set), [set]);
   const progress = progressText(setProgress(set));
   return (

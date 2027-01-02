@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
     fontSize: typography.heading.fontSize,
-    fontWeight: typography.heading.fontWeight,
+    fontFamily: typography.heading.fontFamily,
   },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

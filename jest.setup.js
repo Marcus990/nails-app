@@ -18,3 +18,9 @@ jest.mock('@shopify/react-native-skia/lib/module/mock', () => {
 
   return { Mock: (canvasKit) => ({ ...Mock(canvasKit), Canvas }) };
 });
+
+/** Fonts never finish loading in tests, and the app waits for them. */
+jest.mock('expo-font', () => ({
+  ...jest.requireActual('expo-font'),
+  useFonts: jest.fn(() => [true, null]),
+}));

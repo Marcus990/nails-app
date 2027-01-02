@@ -13,6 +13,8 @@ describe.each([
     ['accent text on background', colors.accent, colors.background],
     ['accent text on surface', colors.accent, colors.surface],
     ['text on accent', colors.onAccent, colors.accent],
+    ['text on feature', colors.onFeature, colors.feature],
+    ['text on highlight', colors.onHighlight, colors.highlight],
     ['inverted text', colors.background, colors.text],
   ])('keeps %s readable (WCAG AA)', (_pair, foreground, background) => {
     expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
