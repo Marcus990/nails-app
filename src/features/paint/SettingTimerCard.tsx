@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { AppText, Button, ButtonRow, Card } from '@/components';
-import { spacing } from '@/theme';
+import { fontFamilies, spacing, useTheme } from '@/theme';
 
 import { describeTime, formatTime, type TimerPreset } from './settingTimer';
 import type { SettingTimer } from './useSettingTimer';
@@ -9,9 +9,10 @@ import type { SettingTimer } from './useSettingTimer';
 type SettingTimerCardProps = { preset: TimerPreset; timer: SettingTimer };
 
 export function SettingTimerCard({ preset, timer }: SettingTimerCardProps) {
+  const colors = useTheme();
   const finished = timer.phase === 'finished';
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, { backgroundColor: colors.surfaceStrong }]}>
       <AppText variant="heading">{finished ? preset.doneMessage : preset.title}</AppText>
       {!finished && (
         <AppText
@@ -73,5 +74,6 @@ function TimerControls({ preset, timer }: SettingTimerCardProps) {
 
 const styles = StyleSheet.create({
   card: { gap: spacing.sm },
-  time: { fontVariant: ['tabular-nums'] },
+  /** The digits of the title font differ in width, which would make the time jump about. */
+  time: { fontFamily: fontFamilies.strong, fontVariant: ['tabular-nums'] },
 });

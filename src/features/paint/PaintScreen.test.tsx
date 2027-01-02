@@ -110,7 +110,7 @@ describe('a step', () => {
     expect(screen.getByRole('header', { name: 'Paint the base' })).toBeOnTheScreen();
     expect(screen.getByText('Apply two thin coats.')).toBeOnTheScreen();
     expect(screen.getByText('Tip: Keep polish off your skin.')).toBeOnTheScreen();
-    expect(screen.getByText('Tool: Polish bottle brush')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tool: Polish bottle brush')).toBeOnTheScreen();
     expect(screen.getByText('Milky pink')).toBeOnTheScreen();
     expect(screen.queryByText('Cherry red')).toBeNull();
     expect(
