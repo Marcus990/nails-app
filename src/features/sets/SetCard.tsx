@@ -25,7 +25,7 @@ export const SetCard = memo(function SetCard({ set, onOpen }: SetCardProps) {
     >
       <NailSet guide={painted} width={nailsWidth} outlineColor={colors.text} />
       <View>
-        <AppText variant="heading">{set.guide.title}</AppText>
+        <AppText variant="name">{set.guide.title}</AppText>
         <AppText tone="muted">{progress}</AppText>
       </View>
     </Card>

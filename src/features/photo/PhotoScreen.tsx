@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Notice, Screen } from '@/components';
-import { spacing } from '@/theme';
+import { getGuide } from '@/catalogue';
+import { AppText, Button, fullBleed, Notice, Screen } from '@/components';
+import { CroppedNails } from '@/nail-art';
+import { spacing, useTheme } from '@/theme';
 
 import { usePhotoArtist } from './photoArtist';
 import { usePhotoDraft } from './PhotoDraftProvider';
@@ -16,9 +18,13 @@ const problemMessages: Record<PhotoSourceProblem, string> = {
   unreadable: 'This photo could not be read. Try another one.',
 };
 
+const PICTURE_HEIGHT = 200;
+const exampleGuide = getGuide('strawberry-fields');
+
 const openSettings = { label: 'Open Settings', onPress: () => void Linking.openSettings() };
 
 export function PhotoScreen() {
+  const colors = useTheme();
   const router = useRouter();
   const { draft } = usePhotoDraft();
   const artist = usePhotoArtist();
@@ -47,10 +53,17 @@ export function PhotoScreen() {
         </>
       }
     >
-      <AppText>
-        Mark the nails in a photo to get a draft of its colours, painting steps and life-size
-        outlines.
-      </AppText>
+      {exampleGuide && (
+        <View style={[fullBleed, { backgroundColor: colors.feature }]}>
+          <CroppedNails
+            guide={exampleGuide}
+            height={PICTURE_HEIGHT}
+            outlineColor={colors.onFeature}
+          />
+        </View>
+      )}
+      <AppText variant="title">Copy nails you love</AppText>
+      <AppText>Pick a photo and get its colours, painting steps and outlines in life size.</AppText>
       {problem && (
         <Notice
           tone="problem"

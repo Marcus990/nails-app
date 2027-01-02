@@ -1,23 +1,19 @@
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components';
 import { difficultyNames, formatDuration, spokenDuration } from '@/domain/labels';
 import type { Guide } from '@/domain/types';
-import { NailSet } from '@/nail-art';
+import { CroppedNails } from '@/nail-art';
 import { radius, spacing, touchTarget, useTheme } from '@/theme';
 
-/** Wider than the screen, so that only the middle nails show, large and cropped. */
-const NAILS_WIDTH_SHARE = 2.1;
 const PICTURE_HEIGHT = 250;
-const TILT = '-9deg';
 
 type FeaturedGuideProps = { guide: Guide; onOpen: (guideId: string) => void };
 
 /** One guide as the opening picture of the screen. */
 export function FeaturedGuide({ guide, onOpen }: FeaturedGuideProps) {
   const colors = useTheme();
-  const { width } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const { id, title, difficulty, minutes } = guide;
   const difficultyName = difficultyNames[difficulty];
@@ -29,15 +25,7 @@ export function FeaturedGuide({ guide, onOpen }: FeaturedGuideProps) {
       onPress={() => onOpen(id)}
       style={{ backgroundColor: colors.feature, paddingTop: top }}
     >
-      <View style={styles.picture}>
-        <View style={styles.nails}>
-          <NailSet
-            guide={guide}
-            width={width * NAILS_WIDTH_SHARE}
-            outlineColor={colors.onFeature}
-          />
-        </View>
-      </View>
+      <CroppedNails guide={guide} height={PICTURE_HEIGHT} outlineColor={colors.onFeature} />
       <View style={[styles.caption, { backgroundColor: colors.feature }]}>
         <View style={styles.text}>
           <AppText style={{ color: colors.onFeature }}>Design of the week</AppText>
@@ -60,13 +48,6 @@ export function FeaturedGuide({ guide, onOpen }: FeaturedGuideProps) {
 }
 
 const styles = StyleSheet.create({
-  picture: {
-    height: PICTURE_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  nails: { transform: [{ rotate: TILT }] },
   caption: {
     flexDirection: 'row',
     alignItems: 'flex-end',

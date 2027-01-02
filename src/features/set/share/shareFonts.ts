@@ -1,22 +1,24 @@
 import { loadData, Skia, type SkTypefaceFontProvider } from '@shopify/react-native-skia';
 
-/** The fonts ship with the app, so the picture looks the same on every phone and in tests. */
-export const SHARE_FONT_FAMILY = 'Figtree';
-const FONT_FILES: readonly number[] = [
-  require('../../../../assets/fonts/Figtree-SemiBold.ttf'),
-  require('../../../../assets/fonts/Figtree-ExtraBold.ttf'),
-];
+import { fontFamilies, fontFiles } from '@/theme';
+
+/** The fonts of the app. Skia has to load them itself, as it cannot use those of the screens. */
+export const SHARE_FONTS = [fontFamilies.display, fontFamilies.strong] as const;
+export type ShareFont = (typeof SHARE_FONTS)[number];
 
 async function loadFonts(): Promise<SkTypefaceFontProvider> {
   const typefaces = await Promise.all(
-    FONT_FILES.map((file) =>
-      loadData(file, (data) => Skia.Typeface.MakeFreeTypeFaceFromData(data)),
-    ),
+    SHARE_FONTS.map(async (name) => ({
+      name,
+      typeface: await loadData(fontFiles[name], (data) =>
+        Skia.Typeface.MakeFreeTypeFaceFromData(data),
+      ),
+    })),
   );
   const fonts = Skia.TypefaceFontProvider.Make();
-  typefaces.forEach((typeface) => {
+  typefaces.forEach(({ name, typeface }) => {
     if (!typeface) throw new Error('Could not load the fonts of the picture');
-    fonts.registerFont(typeface, SHARE_FONT_FAMILY);
+    fonts.registerFont(typeface, name);
   });
   return fonts;
 }
