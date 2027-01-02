@@ -1,8 +1,9 @@
 import type { Guard } from '@/domain/guards';
 
-import { isDrawingRequest, isFindingRequest } from '..';
+import { isCheckingRequest, isDrawingRequest, isFindingRequest } from '..';
 import type { Artist } from './Artist';
 import { ArtistError } from './ArtistError';
+import { checkDrawing } from './checkDrawing';
 import { drawNails } from './drawNails';
 import { findNails } from './findNails';
 
@@ -24,4 +25,5 @@ const handlerFor =
   };
 
 export const handleDrawingRequest = handlerFor(isDrawingRequest, drawNails);
+export const handleCheckingRequest = handlerFor(isCheckingRequest, checkDrawing);
 export const handleFindingRequest = handlerFor(isFindingRequest, findNails);

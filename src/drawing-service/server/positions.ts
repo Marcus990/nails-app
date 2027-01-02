@@ -16,6 +16,9 @@ export type Positions = {
   place: (point: Pair, picture: PictureSize) => { across: number; down: number };
   /** A radius or line width as a share of the picture's width. */
   share: (size: number, picture: PictureSize) => number;
+  /** The other way round, to show the model a drawing in its own positions. */
+  point: (place: { across: number; down: number }, picture: PictureSize) => Pair;
+  size: (share: number, picture: PictureSize) => number;
 };
 
 const GEMINI_SCALE = 1000;
@@ -27,7 +30,12 @@ export const geminiPositions: Positions = {
   label: (name) => `${name}:`,
   place: ([y, x]) => ({ across: x / GEMINI_SCALE, down: y / GEMINI_SCALE }),
   share: (size) => size / GEMINI_SCALE,
+  point: ({ across, down }) => [Math.round(down * GEMINI_SCALE), Math.round(across * GEMINI_SCALE)],
+  size: (share) => Math.round(share * GEMINI_SCALE),
 };
+
+/** Thin lines are only a few pixels wide, so whole pixels would change them. */
+const toTenths = (pixels: number) => Math.round(pixels * 10) / 10;
 
 /** What Anthropic advises: https://platform.claude.com/docs/en/build-with-claude/vision-coordinates */
 export const pixelPositions: Positions = {
@@ -37,6 +45,11 @@ export const pixelPositions: Positions = {
   label: (name, { width, height }) => `${name}, ${width} x ${height} pixels:`,
   place: ([x, y], { width, height }) => ({ across: x / width, down: y / height }),
   share: (size, { width }) => size / width,
+  point: ({ across, down }, { width, height }) => [
+    Math.round(across * width),
+    Math.round(down * height),
+  ],
+  size: (share, { width }) => toTenths(share * width),
 };
 
 /** The app reads positions and sizes from 0 to 10. */
@@ -48,15 +61,16 @@ const isPoints = arrayOf(isPair);
 const SIZES = ['radius', 'width'];
 const POINTS = ['at', 'points'];
 
-function convertShape(shape: unknown, positions: Positions, picture: PictureSize): unknown {
+type Conversion = {
+  point: (point: Pair, picture: PictureSize) => Pair;
+  size: (size: number, picture: PictureSize) => number;
+};
+
+function convertShape(shape: unknown, { point, size }: Conversion, picture: PictureSize): unknown {
   if (!isRecord(shape)) return shape;
   const convert = (key: string, value: unknown): unknown => {
-    if (SIZES.includes(key) && isNumber(value)) return positions.share(value, picture) * RULER;
-    if (POINTS.includes(key) && isPoints(value))
-      return value.map((point) => {
-        const { across, down } = positions.place(point, picture);
-        return [across * RULER, down * RULER];
-      });
+    if (SIZES.includes(key) && isNumber(value)) return size(value, picture);
+    if (POINTS.includes(key) && isPoints(value)) return value.map((pair) => point(pair, picture));
     return value;
   };
   return Object.fromEntries(
@@ -64,21 +78,55 @@ function convertShape(shape: unknown, positions: Positions, picture: PictureSize
   );
 }
 
-/**
- * Turns a model's answer into what `parseNailDrawing` reads. Anything unexpected stays as it is,
- * for that check to refuse.
- */
-export function toRulers(
-  answer: unknown,
-  positions: Positions,
+/** Anything unexpected stays as it is, for `parseNailDrawing` to refuse. */
+function convertDrawing(
+  drawing: unknown,
+  conversion: Conversion,
   pictures: readonly NailPicture[],
 ): unknown {
-  if (!isRecord(answer) || !Array.isArray(answer.nails)) return answer;
-  const nails = answer.nails.map((nail: unknown) => {
+  if (!isRecord(drawing) || !Array.isArray(drawing.nails)) return drawing;
+  const nails = drawing.nails.map((nail: unknown) => {
     if (!isRecord(nail) || !Array.isArray(nail.shapes)) return nail;
     const picture = pictures.find(({ finger }) => finger === nail.finger);
     if (!picture) return nail;
-    return { ...nail, shapes: nail.shapes.map((shape) => convertShape(shape, positions, picture)) };
+    return {
+      ...nail,
+      shapes: nail.shapes.map((shape) => convertShape(shape, conversion, picture)),
+    };
   });
-  return { ...answer, nails };
+  return { ...drawing, nails };
 }
+
+/** Turns a model's answer into what `parseNailDrawing` reads. */
+export const toRulers = (
+  answer: unknown,
+  { place, share }: Positions,
+  pictures: readonly NailPicture[],
+): unknown =>
+  convertDrawing(
+    answer,
+    {
+      point: (pair, picture) => {
+        const { across, down } = place(pair, picture);
+        return [across * RULER, down * RULER];
+      },
+      size: (size, picture) => share(size, picture) * RULER,
+    },
+    pictures,
+  );
+
+/** Turns a drawing that the app has back into the positions of a model. */
+export const fromRulers = (
+  drawing: unknown,
+  { point, size }: Positions,
+  pictures: readonly NailPicture[],
+): unknown =>
+  convertDrawing(
+    drawing,
+    {
+      point: ([across, down], picture) =>
+        point({ across: across / RULER, down: down / RULER }, picture),
+      size: (width, picture) => size(width / RULER, picture),
+    },
+    pictures,
+  );

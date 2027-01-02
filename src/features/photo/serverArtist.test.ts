@@ -1,6 +1,13 @@
 import { Skia } from '@shopify/react-native-skia';
 
-import { DRAWING_PATH, FINDING_PATH, isDrawingRequest, isFindingRequest } from '@/drawing-service';
+import {
+  CHECKING_PATH,
+  DRAWING_PATH,
+  FINDING_PATH,
+  isCheckingRequest,
+  isDrawingRequest,
+  isFindingRequest,
+} from '@/drawing-service';
 
 import { photoDraftReducer } from './photoDraft';
 import { configuredArtist, createServerArtist } from './serverArtist';
@@ -17,6 +24,13 @@ jest.mock('./nailCutout', () => ({
   }),
 }));
 
+jest.mock('./drawnNail', () => ({
+  drawDrawnNail: () => ({
+    encodeToBase64: () => 'ZHJhd24=',
+    width: () => 300,
+    height: () => 520,
+  }),
+}));
 jest.mock('./smallPhoto', () => ({
   drawSmallPhoto: () => ({
     encodeToBase64: () => 'cGhvdG8=',
@@ -59,6 +73,47 @@ describe('serverArtist', () => {
       nails: fingers.map((finger) => ({ finger, image: 'aGVsbG8=', width: 300, height: 520 })),
     });
     expect(dispose).toHaveBeenCalled();
+  });
+
+  describe('looking a drawing over', () => {
+    const drawingIn = (hex: string, count = frames.length) => ({
+      colors: [{ name: 'red', hex }],
+      nails: frames.slice(0, count).map(({ finger }) => ({ finger, base: 'red', shapes: [] })),
+    });
+    const first = drawingIn('#B3122D');
+    const corrected = drawingIn('#C4124F');
+    const answers = (...bodies: unknown[]) =>
+      bodies.forEach((body) => fetched.mockResolvedValueOnce({ ok: true, json: async () => body }));
+    const redraw = () => serverArtist.redraw({ photo, frames, level: 'easier' }, signal);
+
+    it('shows the artist what it drew, and returns the correction', async () => {
+      answers(first, corrected);
+      await expect(redraw()).resolves.toEqual(corrected);
+      const [path, init] = fetched.mock.calls[1];
+      expect(path).toBe(CHECKING_PATH);
+      expect(init.signal).toBe(signal);
+      const sent = JSON.parse(init.body);
+      expect(isCheckingRequest(sent)).toBe(true);
+      expect(sent).toMatchObject({ level: 'easier', drawing: first });
+      expect(sent.nails[0]).toMatchObject({ image: 'aGVsbG8=', drawn: 'ZHJhd24=' });
+    });
+
+    it.each(['no', { colors: [], nails: [] }])('keeps the drawing after %j', async (answer) => {
+      answers(first, answer);
+      await expect(redraw()).resolves.toEqual(first);
+    });
+
+    it('keeps the drawing when the check fails', async () => {
+      answers(first);
+      fetched.mockResolvedValueOnce({ ok: false, status: 503 });
+      await expect(redraw()).resolves.toEqual(first);
+    });
+
+    it('does not check a drawing that misses a nail', async () => {
+      answers(drawingIn('#B3122D', 2));
+      await redraw();
+      expect(fetched).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('sends the whole photo, made smaller, to find the nails', async () => {

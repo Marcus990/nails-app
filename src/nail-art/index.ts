@@ -1,5 +1,6 @@
 export {
   fitNailSet,
+  markFillRule,
   markPath,
   nailAspect,
   nailOutlinePath,
