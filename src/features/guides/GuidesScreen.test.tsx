@@ -5,7 +5,11 @@ import * as catalogue from '@/catalogue';
 
 jest.mock('@/catalogue', () => {
   const actual = jest.requireActual<typeof catalogue>('@/catalogue');
-  return { ...actual, filterGuides: jest.fn(actual.filterGuides) };
+  return {
+    ...actual,
+    filterGuides: jest.fn(actual.filterGuides),
+    featuredGuide: () => actual.getGuide('bow-season'),
+  };
 });
 
 const press = (name: string | RegExp) =>
@@ -35,6 +39,22 @@ describe('GuidesScreen', () => {
     expect(screen).toHavePathname('/guide/cherry-milk');
     await testRouter.back();
     expect(screen).toHavePathname('/');
+  });
+
+  it('opens with the design of the week, which is not in the list again', async () => {
+    const all = screen.getAllByRole('button', { name: /Bow Season/ });
+    expect(all).toHaveLength(1);
+    await userEvent.press(
+      screen.getByRole('button', {
+        name: 'Design of the week: Bow Season, Medium, 1 hour 15 minutes',
+      }),
+    );
+    expect(screen).toHavePathname('/guide/bow-season');
+  });
+
+  it('lists the design of the week with the others of its theme', async () => {
+    await press('Sweet');
+    expect(screen.getByRole('button', { name: /^Bow Season/ })).toBeOnTheScreen();
   });
 
   it('opens the photo tab', async () => {

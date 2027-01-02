@@ -13,6 +13,8 @@ import { starChrome } from './guides/starChrome';
 import { strawberryFields } from './guides/strawberryFields';
 import { tortoiseshell } from './guides/tortoiseshell';
 
+export { featuredGuide } from './featuredGuide';
+
 /** Built-in guides in the order the gallery shows them. */
 export const guides: readonly Guide[] = [
   cherryMilk,

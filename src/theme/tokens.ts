@@ -68,6 +68,8 @@ export const touchTarget = {
 export const typography = {
   display: { fontFamily: fontFamilies.display, fontSize: 38, lineHeight: 42 },
   title: { fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 31 },
+  /** The name of a design in a list. */
+  name: { fontFamily: fontFamilies.display, fontSize: 21, lineHeight: 26 },
   heading: { fontFamily: fontFamilies.strong, fontSize: 18, lineHeight: 24 },
   body: { fontFamily: fontFamilies.regular, fontSize: 16, lineHeight: 23 },
   label: { fontFamily: fontFamilies.strong, fontSize: 15, lineHeight: 20 },
