@@ -83,7 +83,7 @@ function DrawingProgress({ draft, soFar }: DrawingProgressProps) {
       <AppText tone="muted" style={styles.centered} accessibilityLiveRegion="polite">
         {soFar
           ? `${soFar.nails.length} of ${frames.length} nails are ready.`
-          : 'An AI is redrawing your nails. This can take a minute.'}
+          : 'This can take a minute.'}
       </AppText>
     </>
   );
@@ -123,7 +123,7 @@ export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
   const cancel = isEasier ? backToFaithful : backToOutlines;
   return (
     <Screen
-      title={title}
+      title="Drawing your nails"
       scroll
       footer={<Button label="Cancel" variant="secondary" onPress={cancel} />}
     >
@@ -132,7 +132,7 @@ export function AnalysisView({ title, draft, dispatch }: AnalysisViewProps) {
         <DrawingProgress draft={draft} soFar={soFar} />
       ) : (
         <AppText tone="muted" style={styles.centered}>
-          Finding the colours and shapes. This can take a few seconds.
+          This can take a few seconds.
         </AppText>
       )}
     </Screen>

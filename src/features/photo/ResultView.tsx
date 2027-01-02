@@ -35,8 +35,8 @@ const levels: readonly { value: DrawingLevel; label: string }[] = [
 
 /** What the user has to look for when they compare the drawing with the photo. */
 const checkingAdvice: Record<DrawingLevel, string> = {
-  faithful: 'A draft to check, not a perfect copy. Fix any colour that looks off.',
-  easier: 'A draft to check, with simpler shapes. Fix any colour that looks off.',
+  faithful: 'Not a perfect copy. Fix any colour that looks off.',
+  easier: 'Drawn with simpler shapes. Fix any colour that looks off.',
 };
 
 type ResultViewProps = {

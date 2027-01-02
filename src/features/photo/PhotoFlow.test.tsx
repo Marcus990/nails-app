@@ -98,7 +98,7 @@ async function openMarking() {
 async function openResult() {
   await openMarking();
   await press('Get my steps');
-  await screen.findByText(/draft to check/, {}, { timeout: 20_000 });
+  await screen.findByText(/Fix any colour/, {}, { timeout: 20_000 });
 }
 
 async function storedSets(): Promise<SavedSet[]> {
@@ -395,7 +395,7 @@ describe('a photo redrawn by an artist', () => {
     await press('Choose a photo');
     await findHeader('Mark the nails');
     await press('Get my steps');
-    await screen.findByText(/draft to check/, {}, { timeout: 20_000 });
+    await screen.findByText(/Fix any colour/, {}, { timeout: 20_000 });
   }
 
   it('says where the photo goes instead of promising that it stays', async () => {
@@ -479,7 +479,7 @@ describe('a photo redrawn by an artist', () => {
     expect(screen.getAllByLabelText(/nail as drawn$/)).toHaveLength(1);
     expect(screen.getAllByLabelText(/nail not drawn yet$/)).toHaveLength(3);
     await act(async () => finish());
-    expect(await screen.findByText(/draft to check/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Fix any colour/)).toBeOnTheScreen();
   });
 
   it('says so when the phone had to do it, and can ask again', async () => {
@@ -545,11 +545,11 @@ describe('a photo redrawn by an artist', () => {
 describe('checking the result', () => {
   const colours = () => screen.getAllByRole('button', { name: /of the design$/ });
 
-  it('shows each nail in the photo and as drawn, and calls it a draft', async () => {
+  it('shows each nail in the photo and as drawn, and says it is no perfect copy', async () => {
     await openResult();
     expect(screen.getAllByRole('image', { name: /nail in the photo$/ })).toHaveLength(4);
     expect(screen.getAllByRole('image', { name: /nail as drawn$/ })).toHaveLength(4);
-    expect(screen.getByText(/not a perfect copy/)).toBeOnTheScreen();
+    expect(screen.getByText(/Not a perfect copy/)).toBeOnTheScreen();
     expect(colours().length).toBeGreaterThanOrEqual(3);
   });
 

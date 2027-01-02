@@ -21,7 +21,7 @@ import { useNailSearch } from './useNailSearch';
 const TITLE = 'Mark the nails';
 const PLACE_OUTLINES =
   'Drag an outline onto each nail. Use the round handles to turn and resize it.';
-const CHECK_OUTLINES = 'Is there an outline on every nail? Drag any that is off.';
+const CHECK_OUTLINES = 'Is there an outline on every nail? Drag any that looks off.';
 /** Of the window, which leaves room for the controls below the photo. */
 const STAGE_HEIGHT = 0.42;
 
@@ -44,7 +44,6 @@ function MarkSteps({ draft, dispatch }: MarkStepsProps) {
     return <MarkTool draft={draft} dispatch={dispatch} width={width} height={height} />;
   return (
     <SearchView
-      title={TITLE}
       photo={draft.photo}
       size={{ width, height }}
       onSkip={() => dispatch({ type: 'searchChanged', search: 'closed' })}
