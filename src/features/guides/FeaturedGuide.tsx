@@ -39,20 +39,20 @@ export function FeaturedGuide({ guide, onOpen }: FeaturedGuideProps) {
         </View>
       </View>
       <View style={[styles.caption, { backgroundColor: colors.feature }]}>
-        <View style={styles.text}>
-          <AppText style={{ color: colors.onFeature }}>Design of the week</AppText>
-          <AppText variant="display" style={{ color: colors.onFeature }}>
-            {title}
-          </AppText>
+        <AppText style={{ color: colors.onFeature }}>Design of the week</AppText>
+        <AppText variant="display" style={{ color: colors.onFeature }}>
+          {title}
+        </AppText>
+        <View style={styles.actionRow}>
           <AppText style={{ color: colors.onFeature }}>
             {`${difficultyName}, ${formatDuration(minutes)}`}
           </AppText>
-        </View>
-        {/* Looks like a button, but the whole picture is one. */}
-        <View style={[styles.action, { backgroundColor: colors.highlight }]}>
-          <AppText variant="label" style={{ color: colors.onHighlight }}>
-            Paint it
-          </AppText>
+          {/* Looks like a button, but the whole picture is one. */}
+          <View style={[styles.action, { backgroundColor: colors.highlight }]}>
+            <AppText variant="label" style={{ color: colors.onHighlight }}>
+              Paint it
+            </AppText>
+          </View>
         </View>
       </View>
     </Pressable>
@@ -67,15 +67,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   nails: { transform: [{ rotate: TILT }] },
-  caption: {
+  caption: { padding: spacing.md, paddingBottom: spacing.lg },
+  /** The button moves below the time when the text is too large for both. */
+  actionRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    padding: spacing.md,
-    paddingBottom: spacing.lg,
   },
-  text: { flex: 1 },
   action: {
     minHeight: touchTarget.comfortable,
     justifyContent: 'center',

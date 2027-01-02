@@ -42,4 +42,15 @@ describe('AppText', () => {
     );
     expect(screen.queryByRole('header')).not.toBeOnTheScreen();
   });
+
+  it('lets body text grow without a limit, but not titles, whose words would break', async () => {
+    await render(
+      <>
+        <AppText>Instruction</AppText>
+        <AppText variant="display">Strawberry Fields</AppText>
+      </>,
+    );
+    expect(screen.getByText('Instruction').props.maxFontSizeMultiplier).toBeUndefined();
+    expect(screen.getByText('Strawberry Fields').props.maxFontSizeMultiplier).toBeGreaterThan(1);
+  });
 });
