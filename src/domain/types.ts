@@ -50,11 +50,12 @@ export type Mark =
   /** Closed loops filled with the even-odd rule, such as an area traced from a photo. */
   | { kind: 'contour'; loops: Point[][] };
 
+export const FADE_ORIGINS = ['tip', 'cuticle', 'center'] as const;
 /**
  * Fades a layer out: from the tip, from the cuticle, or outwards from the centre. The colour is gone
  * after `extent` nail widths.
  */
-export type Fade = { from: 'tip' | 'cuticle' | 'center'; extent: number };
+export type Fade = { from: (typeof FADE_ORIGINS)[number]; extent: number };
 
 export type Layer = {
   stepId: string;

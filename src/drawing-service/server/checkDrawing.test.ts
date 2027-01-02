@@ -76,6 +76,12 @@ describe('checking a drawing', () => {
     expect(asked().task).toContain(JSON.stringify(nail('index', shape)));
   });
 
+  it('shows the model how far its fades reach, in its own sizes', async () => {
+    const fade = { kind: 'fade', color: 'red', from: 'tip', extent: 15 };
+    await check({ ...order, drawing: { colors: [red], nails: [nail('ring', fade)] } });
+    expect(asked().task).toContain(JSON.stringify({ ...fade, extent: 450 }));
+  });
+
   it('says when shapes were left out on purpose', async () => {
     await check(order);
     await check({ ...order, level: 'easier' });

@@ -30,6 +30,12 @@ const block = (color: string, left: number, top: number, right: number, bottom: 
   ]);
 
 const HEXES = { cream: '#E6E0D2', pink: '#E3A6AE', black: '#15100D', red: '#B3122D' };
+const fade = (color: string, from: string, extent: number) => ({
+  kind: 'fade',
+  color,
+  from,
+  extent,
+});
 type Nail = { base: string; shapes?: object[] };
 
 const frameFor = (finger: Finger): NailFrame => ({
@@ -173,6 +179,33 @@ describe('analyzeDrawing', () => {
     // A fifth of the height, and more of the area as the cuticle is rounded.
     expect(red!.share).toBeGreaterThan(0.2);
     expect(red!.share).toBeLessThan(0.25);
+  });
+
+  it('sponges on fades, and paints what lies on them afterwards', () => {
+    // The dot lies where little is left of the red, but still has to wait for it.
+    const shapes = [fade('red', 'tip', 15), dot('black', [[5, 8]])];
+    const analysis = analyze({ base: 'cream', shapes }, { base: 'cream', shapes });
+    expect(outline(analysis)).toEqual(['cream base', 'red fade', 'black dots']);
+    const guide = build(analysis);
+    expect(validateGuide(guide)).toEqual([]);
+    expect(guide.steps[1]?.tools).toEqual(['sponge']);
+    expect(guide.nails[0]?.layers[1]).toMatchObject({
+      mark: { kind: 'fill' },
+      fade: { from: 'tip', extent: 1.5 },
+    });
+  });
+
+  it.each(['tip', 'cuticle'])('counts a fade from the %s as its colour up to halfway', (from) => {
+    // The nails are 1.5 times as long as wide, so the fade is half gone in the middle.
+    const analysis = analyze({ base: 'cream', shapes: [fade('red', from, 15)] });
+    const red = analysis.palette.find(({ name }) => name === 'Red')!;
+    expect(red.share).toBeGreaterThan(0.45);
+    expect(red.share).toBeLessThan(0.55);
+  });
+
+  it('counts a glow in the middle as less than what is around it', () => {
+    const analysis = analyze({ base: 'cream', shapes: [fade('red', 'center', 6)] });
+    expect(analysis.palette.map(({ name }) => name)).toEqual(['Cream', 'Red']);
   });
 
   it('builds a valid guide that keeps the drawn shapes', () => {

@@ -16,6 +16,7 @@ const FINISH = topCoat(
 /** How much careful brushwork one shape takes, next to a single line. */
 const CARE_PER_PIECE: Record<Technique, number> = {
   base: 0,
+  fade: 1,
   dots: 0.2,
   lines: 1,
   details: 1,
@@ -80,7 +81,7 @@ function layersFor(steps: PaintingStep[], frameId: string): NailArt['layers'] {
   return steps.flatMap(({ id, regions }) =>
     regions
       .filter((region) => region.frameId === frameId)
-      .map(({ swatchId, mark }) => ({ stepId: id, swatchId, mark })),
+      .map(({ swatchId, mark, fade }) => ({ stepId: id, swatchId, mark, ...(fade && { fade }) })),
   );
 }
 
