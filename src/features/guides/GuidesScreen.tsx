@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import { filterGuides } from '@/catalogue';
-import { EmptyState, IconButton, ListScreen } from '@/components';
+import { EmptyState, ListScreen } from '@/components';
 import type { Guide, Theme } from '@/domain/types';
 
 import { GuideCard } from './GuideCard';
@@ -31,10 +31,7 @@ export function GuidesScreen() {
   return (
     <ListScreen
       {...MOUNTED_CARDS}
-      title="Guides"
-      titleAction={
-        <IconButton icon="settings" label="Settings" onPress={() => router.navigate('/settings')} />
-      }
+      title="Discover"
       header={
         <>
           <PhotoEntry onPress={() => router.navigate('/photo')} />

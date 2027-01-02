@@ -4,15 +4,16 @@ import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 const APP_DIR = 'src/app';
 
 describe('navigation', () => {
-  it('opens on the Guides tab', async () => {
+  it('opens on the Discover tab', async () => {
     await renderRouter(APP_DIR);
     expect(screen).toHavePathname('/');
-    expect(screen.getByRole('header', { name: 'Guides' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Discover' })).toBeOnTheScreen();
   });
 
   it.each([
-    ['/photo', 'From photo'],
+    ['/photo', 'Create'],
     ['/sets', 'My sets'],
+    ['/you', 'You'],
     ['/guide/cherry-bows', 'Guide'],
     ['/paint/set-1', 'Paint'],
     ['/trace/set-1', 'Trace'],
@@ -29,12 +30,12 @@ describe('navigation', () => {
     expect(await screen.findByRole('header', { name: 'Set not found' })).toBeOnTheScreen();
   });
 
-  it('opens settings from Guides and goes back', async () => {
-    await renderRouter(APP_DIR);
-    await userEvent.press(screen.getByRole('button', { name: 'Settings' }));
+  it('opens settings from You and goes back', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/you' });
+    await userEvent.press(screen.getByRole('button', { name: 'Polish and nail sizes' }));
     expect(screen).toHavePathname('/settings');
     await testRouter.back();
-    expect(screen).toHavePathname('/');
+    expect(screen).toHavePathname('/you');
   });
 
   it('goes back to the tabs from a deep link', async () => {

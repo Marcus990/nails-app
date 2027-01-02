@@ -8,6 +8,7 @@ export { contentLayout, fullBleed, useContentWidth } from './contentLayout';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Icon, type IconName, type IconProps } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { LinkRow, type LinkRowProps } from './LinkRow';
 export { ListScreen, type ListScreenProps } from './ListScreen';
 export { LoadingState, type LoadingStateProps } from './LoadingState';
 export { Notice, type NoticeProps } from './Notice';

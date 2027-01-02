@@ -10,7 +10,7 @@ export function PhotoNeeded({ title }: { title: string }) {
       <EmptyState
         title="There is no photo yet"
         message="Choose a photo of nails to start."
-        action={{ label: 'Go to From photo', onPress: () => router.dismissTo('/photo') }}
+        action={{ label: 'Go to Create', onPress: () => router.dismissTo('/photo') }}
       />
     </Screen>
   );

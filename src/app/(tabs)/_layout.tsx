@@ -1,18 +1,25 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { useTheme } from '@/theme';
+import { fontFamilies, useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const colors = useTheme();
   return (
-    <NativeTabs tintColor={colors.text}>
+    <NativeTabs
+      tintColor={colors.text}
+      backgroundColor={colors.background}
+      labelStyle={{ fontFamily: fontFamilies.strong }}
+    >
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Guides</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
+        <NativeTabs.Trigger.Label>Discover</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="photo">
-        <NativeTabs.Trigger.Label>From photo</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'photo', selected: 'photo.fill' }} md="image" />
+        <NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'camera', selected: 'camera.fill' }}
+          md="photo_camera"
+        />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="sets">
         <NativeTabs.Trigger.Label>My sets</NativeTabs.Trigger.Label>
@@ -20,6 +27,10 @@ export default function TabsLayout() {
           sf={{ default: 'bookmark', selected: 'bookmark.fill' }}
           md="bookmark"
         />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="you">
+        <NativeTabs.Trigger.Label>You</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'person', selected: 'person.fill' }} md="person" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

@@ -291,7 +291,7 @@ describe('marking the nails', () => {
 
   it.each(['/photo/mark', '/photo/check'])('asks for a photo at %s without one', async (path) => {
     await renderRouter(APP_DIR, { initialUrl: path });
-    await press('Go to From photo');
+    await press('Go to Create');
     expect(screen).toHavePathname('/photo');
   });
 });
