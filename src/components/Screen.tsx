@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { spacing, useTheme } from '@/theme';
 
-import { contentLayout } from './contentLayout';
+import { contentLayout, fullBleed } from './contentLayout';
 import { ScreenTitle } from './ScreenTitle';
 
 export type ScreenProps = {
@@ -16,6 +16,8 @@ export type ScreenProps = {
   scroll?: boolean;
   /** Stays above the content while it scrolls. Use it for a drawing the content refers to. */
   pinned?: ReactNode;
+  /** A white page below the children that fills the rest of a scrolling screen. For reading. */
+  sheet?: ReactNode;
   /** Stays at the bottom of the screen, below the content. Use it for the main action. */
   footer?: ReactNode;
 };
@@ -30,6 +32,7 @@ export function Screen({
   titleAction,
   scroll = false,
   pinned,
+  sheet,
   footer,
 }: ScreenProps) {
   const colors = useTheme();
@@ -54,9 +57,12 @@ export function Screen({
           contentInsetAdjustmentBehavior="automatic"
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, sheet !== undefined && styles.aboveSheet]}
         >
           {content}
+          {sheet && (
+            <View style={[styles.sheet, { backgroundColor: colors.surface }]}>{sheet}</View>
+          )}
         </ScrollView>
       ) : (
         <SafeAreaView edges={{ top: !pinned, bottom: !footer }}>
@@ -64,12 +70,20 @@ export function Screen({
         </SafeAreaView>
       )}
       {footer && (
-        <SafeAreaView
-          edges={{ bottom: true }}
-          style={[styles.footer, background, { borderTopColor: colors.border }]}
+        // The colour is on a view of its own, because the safe area leaves its inset bare.
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: sheet ? colors.surface : colors.background,
+              borderTopColor: colors.border,
+            },
+          ]}
         >
-          <View style={styles.footerContent}>{footer}</View>
-        </SafeAreaView>
+          <SafeAreaView edges={{ bottom: true }} style={styles.footerInset}>
+            <View style={styles.footerContent}>{footer}</View>
+          </SafeAreaView>
+        </View>
       )}
     </View>
   );
@@ -79,8 +93,12 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: contentLayout,
   scrollContent: { ...contentLayout, flexGrow: 1 },
+  /** The sheet ends where the screen ends. */
+  aboveSheet: { paddingBottom: 0 },
+  sheet: { ...contentLayout, ...fullBleed, flexGrow: 1, paddingVertical: spacing.lg },
   pinned: { flex: 0 },
   pinnedContent: contentLayout,
-  footer: { flex: 0, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: { borderTopWidth: StyleSheet.hairlineWidth },
+  footerInset: { flex: 0 },
   footerContent: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
 });

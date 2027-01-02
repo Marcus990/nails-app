@@ -27,7 +27,7 @@ export function ProgressBar({ progress, label, valueText }: ProgressBarProps) {
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: percent, text: valueText }}
-      style={[styles.track, { backgroundColor: colors.surfaceStrong }]}
+      style={[styles.track, { backgroundColor: colors.border }]}
     >
       <View style={[styles.fill, { width: `${percent}%`, backgroundColor: colors.text }]} />
     </View>

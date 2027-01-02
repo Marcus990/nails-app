@@ -47,3 +47,18 @@ describe.each([true, false])('Screen with scroll %s', (scroll) => {
     expect(screen.getByRole('button', { name: 'Start painting' })).toBeOnTheScreen();
   });
 });
+
+it('puts a sheet below the content of a scrolling screen, in one piece with the footer', async () => {
+  await render(
+    <Screen
+      scroll
+      sheet={<AppText>Instructions</AppText>}
+      footer={<Button label="Next" onPress={jest.fn()} />}
+    >
+      <AppText>Picture</AppText>
+    </Screen>,
+  );
+  expect(screen.getByText('Picture')).toBeOnTheScreen();
+  expect(screen.getByText('Instructions')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Next' })).toBeOnTheScreen();
+});

@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, ButtonRow, ProgressBar, Screen, SwatchDot } from '@/components';
-import { listTools } from '@/domain/labels';
+import { AppText, Button, ButtonRow, ProgressBar, Screen } from '@/components';
 import { stepText } from '@/domain/stepText';
 import type { Finger, SavedSet, Step } from '@/domain/types';
 import { spacing } from '@/theme';
 
 import { hasMarks, swatchesInStep } from './stepDetails';
+import { StepFacts } from './StepFacts';
+import { StepNumeral } from './StepNumeral';
 import { StepPicture } from './StepPicture';
 
 type StepViewProps = {
@@ -42,51 +43,33 @@ export function StepView({ set, step, onBack, onNext, children }: StepViewProps)
           <Button label={number === total ? 'Finish' : 'Next'} onPress={onNext} />
         </ButtonRow>
       }
+      sheet={
+        <>
+          <AppText variant="title">{stepText(step.title, guide.swatches)}</AppText>
+          <StepFacts swatches={swatches} tools={step.tools} />
+          <AppText>{stepText(step.instruction, guide.swatches)}</AppText>
+          {step.tip && (
+            <AppText tone="muted">{`Tip: ${stepText(step.tip, guide.swatches)}`}</AppText>
+          )}
+          {children}
+          {hasMarks(guide, step.id) && (
+            <Button label="Trace this step" variant="secondary" onPress={trace} />
+          )}
+        </>
+      }
     >
-      <View style={styles.group}>
-        <AppText variant="label" tone="muted">{`Step ${number} of ${total}`}</AppText>
+      <StepNumeral number={number} />
+      <View style={styles.progress}>
+        <AppText variant="label">{`Step ${number} of ${total}`}</AppText>
         <ProgressBar
           label="Painting progress"
           progress={completedStepIds.length / total}
           valueText={`${completedStepIds.length} of ${total} steps done`}
         />
-        <AppText variant="title">{stepText(step.title, guide.swatches)}</AppText>
       </View>
-
       <StepPicture guide={guide} step={step} finger={finger} onChangeFinger={setFinger} />
-
-      <View style={styles.group}>
-        {swatches.length > 0 && (
-          <View style={styles.swatches}>
-            {swatches.map(({ id, name, hex }) => (
-              <View key={id} accessible accessibilityLabel={name} style={styles.swatch}>
-                <SwatchDot hex={hex} name={name} />
-                <AppText variant="label" style={styles.swatchName}>
-                  {name}
-                </AppText>
-              </View>
-            ))}
-          </View>
-        )}
-        <AppText variant="label" tone="muted">
-          {`${step.tools.length > 1 ? 'Tools' : 'Tool'}: ${listTools(step.tools)}`}
-        </AppText>
-        <AppText>{stepText(step.instruction, guide.swatches)}</AppText>
-        {step.tip && <AppText tone="muted">{`Tip: ${stepText(step.tip, guide.swatches)}`}</AppText>}
-      </View>
-
-      {children}
-
-      {hasMarks(guide, step.id) && (
-        <Button label="Trace this step" variant="secondary" onPress={trace} />
-      )}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.sm },
-  swatch: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, maxWidth: '100%' },
-  swatchName: { flexShrink: 1 },
-});
+const styles = StyleSheet.create({ progress: { gap: spacing.sm } });
